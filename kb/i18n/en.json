@@ -1,0 +1,34 @@
+{
+  "errors": {
+    "AUTH_FAILED": "Session is invalid or expired",
+    "FORBIDDEN": "You are not allowed to perform this action",
+    "NOT_FOUND": "Resource not found",
+    "INTERNAL_ERROR": "Internal server error",
+    "ATTACHMENT_TOO_LARGE": "File exceeds the upload size limit",
+    "CONNECTOR_INVALID_CREDENTIALS": "Invalid credentials",
+    "CONNECTOR_NOT_FOUND": "Configuration not found",
+    "KNOWLEDGE_BASE_LIMIT": "Knowledge base limit reached",
+    "KNOWLEDGE_DOC_LIMIT": "Document limit reached",
+    "KNOWLEDGE_DOC_TOO_LARGE": "Document exceeds the size limit",
+    "KNOWLEDGE_FEATURE_DISABLED": "Knowledge bases are disabled",
+    "KNOWLEDGE_FORBIDDEN": "No access to this knowledge base",
+    "KNOWLEDGE_GRAPH_NOT_READY": "Knowledge graph is not ready yet",
+    "KNOWLEDGE_MOVE_BUSY": "Target folder is missing or being moved",
+    "KNOWLEDGE_MOVE_INVALID": "Cannot move into itself or a subfolder",
+    "KNOWLEDGE_MOVE_NAME_TAKEN": "A file with the same name exists",
+    "KNOWLEDGE_NAME_INVALID": "Invalid name",
+    "KNOWLEDGE_NAME_TAKEN": "A knowledge base with this name exists",
+    "KNOWLEDGE_NOT_FOUND": "Knowledge base not found",
+    "KNOWLEDGE_PREREQUISITES_FAILED": "Knowledge model services are unavailable",
+    "KNOWLEDGE_PREREQUISITES_RESTART_REQUIRED": "Configuration updated; restart the service and retry",
+    "KNOWLEDGE_RERANK_NOT_READY": "Rerank model is unavailable",
+    "KNOWLEDGE_UNSUPPORTED_TYPE": "Unsupported file type"
+  },
+  "knowledge": {
+    "retrieval": {
+      "citation_anchor": "[Knowledge base: {name} | Source: {filename} | {anchor}]",
+      "citation_chunk": "[Knowledge base: {name} | Source: {filename} | chunk {ordinal}]",
+      "citation_page": "[Knowledge base: {name} | Source: {filename} | p.{page}]"
+    }
+  }
+}
