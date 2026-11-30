@@ -20,7 +20,7 @@ export interface KbUser {
   company_id: string;
   company_name?: string;
   departments: KbDepartment[];
-  isAdmin: boolean;
+  is_admin: boolean;
 }
 
 /** Page-shell compatible alias (KB page consumes this type). */

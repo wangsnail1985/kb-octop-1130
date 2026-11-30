@@ -39,7 +39,7 @@ import {
   SharedResourceBadge,
 } from "../../components/SharedResourceBadge";
 import {
-  Check,
+
   ChevronLeft,
   ChevronRight,
   Download,
@@ -53,8 +53,8 @@ import {
   List as ListIcon,
   ListTree,
   Maximize2,
-  MessageSquarePlus,
   Minimize2,
+  Building2,
   MoreHorizontal,
   Pencil,
   PencilLine,
@@ -71,6 +71,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import cx from "classnames";
 
+import { orgApi, type OrgCompany, type OrgDepartment } from "../../api/modules/org";
 import { useCurrentUser } from "../../hooks/useCurrentUser";
 import { userCan } from "../../utils/permissions";
 import type { OctopUser } from "../../api/modules/auth";
@@ -124,7 +125,6 @@ import {
   stripMdInlineMarks,
   type MdOutlineItem,
 } from "./mdOutline";
-import { setPendingAttachKnowledgeBaseId } from "../../utils/pendingAttachKnowledgeBase";
 import skillStyles from "../Agent/Skills/index.module.less";
 import { KnowledgeBaseAvatar } from "./knowledgeIcons";
 import {
@@ -280,31 +280,6 @@ function DocumentFormatIcon({
   );
 }
 
-function ReadinessRow({
-  label,
-  ok,
-  okText,
-  failText,
-}: {
-  label: string;
-  ok: boolean;
-  okText: string;
-  failText: string;
-}) {
-  return (
-    <div className={styles.onnxReadinessRow}>
-      <span className={styles.onnxReadinessLabel}>{label}</span>
-      {ok ? (
-        <Check size={13} color="var(--fn-color-success)" />
-      ) : (
-        <X size={13} color="var(--fn-color-warning)" />
-      )}
-      <Typography.Text type={ok ? "success" : "warning"}>
-        {ok ? okText : failText}
-      </Typography.Text>
-    </div>
-  );
-}
 
 export default function KnowledgeBasesPage() {
   const { t } = useTranslation();
@@ -321,6 +296,10 @@ export default function KnowledgeBasesPage() {
     loadDocsViewMode(),
   );
   const [bases, setBases] = useState<KnowledgeBase[]>([]);
+  const [orgCompanies, setOrgCompanies] = useState<OrgCompany[]>([]);
+  const [selectedCompanyId, setSelectedCompanyId] = useState<string>("");
+  const [orgDepartments, setOrgDepartments] = useState<OrgDepartment[]>([]);
+  const [selectedDepartmentId, setSelectedDepartmentId] = useState<string>("");
   const [selected, setSelected] = useState<KnowledgeBase | null>(null);
   const selectedIdRef = useRef<string | null>(null);
   selectedIdRef.current = selected?.id ?? null;
@@ -371,23 +350,17 @@ export default function KnowledgeBasesPage() {
   const [baseDrawerOpen, setBaseDrawerOpen] = useState(false);
   const [editingBaseId, setEditingBaseId] = useState<string | null>(null);
   const [featureModalOpen, setFeatureModalOpen] = useState(false);
-  const [onnxProbe, setOnnxProbe] = useState<{
-    ok: boolean;
-    latency_ms?: number | null;
-    dim?: number | null;
-    error?: string | null;
-  } | null>(null);
-  const [onnxProbing, setOnnxProbing] = useState(false);
   const [featureEnabledDraft, setFeatureEnabledDraft] = useState(false);
   const [featureSaving, setFeatureSaving] = useState(false);
   const [featureModel, setFeatureModel] = useState<string>();
+  // 独立服务仅支持远程嵌入;本地区块保留状态但不再渲染入口。
   const [featureBackend, setFeatureBackend] = useState<"onnx" | "remote">(
-    "onnx",
+    "remote",
   );
   const [featureProviderId, setFeatureProviderId] = useState<string>();
   const [featureOptionsLoading, setFeatureOptionsLoading] = useState(false);
   const [ocrEnabledDraft, setOcrEnabledDraft] = useState(false);
-  const [ocrBackend, setOcrBackend] = useState<"onnx" | "remote">("onnx");
+  const [ocrBackend, setOcrBackend] = useState<"onnx" | "remote">("remote");
   const [ocrModel, setOcrModel] = useState<string>();
   const [ocrProviderId, setOcrProviderId] = useState<string>();
   const [graphEnabledDraft, setGraphEnabledDraft] = useState(false);
@@ -908,6 +881,24 @@ export default function KnowledgeBasesPage() {
     return keys;
   }, [moveTree, selected?.id]);
 
+  // 顶栏组织选择:系统管理员选公司,公司管理员选部门(需求 §角色视图)。
+  const isAdminRole = user?.role === "system_admin";
+  const isCompanyAdminRole = user?.role === "company_admin";
+  useEffect(() => {
+    if (!user) return;
+    if (user.role === "system_admin") {
+      orgApi
+        .companies()
+        .then((rows) => setOrgCompanies(rows))
+        .catch(() => setOrgCompanies([]));
+    } else if (user.role === "company_admin" && user.company_id) {
+      orgApi
+        .departments(user.company_id)
+        .then((rows) => setOrgDepartments(rows))
+        .catch(() => setOrgDepartments([]));
+    }
+  }, [user]);
+
   const loadBases = useCallback(async () => {
     try {
       const rows = await knowledgeBasesApi.list();
@@ -929,8 +920,8 @@ export default function KnowledgeBasesPage() {
       setFeatureProviderId(nextCapability.provider_id || undefined);
       setFeatureEnabledDraft(Boolean(nextCapability.feature_enabled));
       setOcrEnabledDraft(Boolean(nextCapability.ocr?.enabled));
-      setOcrBackend(nextCapability.ocr?.backend ?? "onnx");
-      setOcrModel(nextCapability.ocr?.model || "rapidocr");
+      setOcrBackend(nextCapability.ocr?.backend ?? "remote");
+      setOcrModel(nextCapability.ocr?.model || "");
       setOcrProviderId(nextCapability.ocr?.provider_id || undefined);
       setRerankEnabledDraft(Boolean(nextCapability.rerank?.enabled));
       setRerankProviderId(nextCapability.rerank?.provider_id || undefined);
@@ -1333,29 +1324,10 @@ export default function KnowledgeBasesPage() {
     });
   };
 
-  const addBaseToChat = (base: KnowledgeBase) => {
-    setPendingAttachKnowledgeBaseId(base.id);
-    navigate("/chat", { state: { attachKnowledgeBaseId: base.id } });
-  };
-
   const baseMenuItems = (base: KnowledgeBase): MenuProps["items"] => {
     const canManage = canManageKnowledgeBase(base, user);
     const items: MenuProps["items"] = [];
-    if (usable) {
-      items.push({
-        key: "addToChat",
-        icon: <MessageSquarePlus size={14} />,
-        label: t("knowledgeBases.addToChat"),
-        onClick: ({ domEvent }) => {
-          domEvent.stopPropagation();
-          addBaseToChat(base);
-        },
-      });
-    }
     if (canManage) {
-      if (items.length > 0) {
-        items.push({ type: "divider" });
-      }
       items.push(
         {
           key: "edit",
@@ -1379,26 +1351,6 @@ export default function KnowledgeBasesPage() {
       );
     }
     return items;
-  };
-
-  // A probe describes one model; drop it as soon as the draft points elsewhere.
-  useEffect(() => {
-    setOnnxProbe(null);
-  }, [featureModel, featureBackend]);
-
-  const runOnnxProbe = async () => {
-    if (!featureModel) return;
-    setOnnxProbing(true);
-    try {
-      setOnnxProbe(await knowledgeBasesApi.testOnnx(featureModel));
-    } catch (error) {
-      setOnnxProbe({
-        ok: false,
-        error: error instanceof Error ? error.message : String(error),
-      });
-    } finally {
-      setOnnxProbing(false);
-    }
   };
 
   const saveFeature = async (confirmed = false) => {
@@ -2323,11 +2275,56 @@ export default function KnowledgeBasesPage() {
     );
   };
 
+  // 系统管理员按公司过滤;公司管理员按部门过滤;其他角色服务端已限定范围。
+  const visibleBases = useMemo(() => {
+    if (isAdminRole && selectedCompanyId) {
+      return bases.filter((base) => base.company_id === selectedCompanyId);
+    }
+    if (isCompanyAdminRole && selectedDepartmentId) {
+      return bases.filter(
+        (base) =>
+          base.scope === "department" &&
+          base.department_id === selectedDepartmentId,
+      );
+    }
+    return bases;
+  }, [bases, isAdminRole, selectedCompanyId, isCompanyAdminRole, selectedDepartmentId]);
+  const orgPicker =
+    isAdminRole && orgCompanies.length > 0 ? (
+      <Select
+        value={selectedCompanyId}
+        onChange={(value) => setSelectedCompanyId(value)}
+        style={{ minWidth: 170 }}
+        suffixIcon={<Building2 size={14} />}
+        options={[
+          { value: "", label: t("knowledgeBases.allCompanies", "全部公司") },
+          ...orgCompanies.map((company) => ({
+            value: company.company_id,
+            label: company.name || company.company_id,
+          })),
+        ]}
+      />
+    ) : isCompanyAdminRole && orgDepartments.length > 0 ? (
+      <Select
+        value={selectedDepartmentId}
+        onChange={(value) => setSelectedDepartmentId(value)}
+        style={{ minWidth: 170 }}
+        suffixIcon={<Building2 size={14} />}
+        options={[
+          { value: "", label: t("knowledgeBases.allDepartments", "全部部门") },
+          ...orgDepartments.map((department) => ({
+            value: department.dept_id,
+            label: department.name || department.dept_id,
+          })),
+        ]}
+      />
+    ) : null;
+
   const showListPane = !isMobile || mobilePane === "list";
   const showDetailPane = !isMobile || mobilePane === "detail";
   const showListPanel = showListPane && (isMobile || !listPanelCollapsed);
   const showEnableGuide = !loading && !usable;
-  const showEmptyGuide = !loading && usable && bases.length === 0;
+  const showEmptyGuide = !loading && usable && visibleBases.length === 0;
   const emptyLayoutClassName = styles.emptyLayout;
   const setupMascot = <OctopEmptyMascot />;
 
@@ -2343,11 +2340,14 @@ export default function KnowledgeBasesPage() {
       subtitle={t("knowledgeBases.subtitle")}
       fill
       actions={
-        canConfigureKb ? (
-          <Button icon={<Settings size={15} />} onClick={openSettings}>
-            {t("knowledgeBases.settingsTitle")}
-          </Button>
-        ) : undefined
+        <>
+          {orgPicker}
+          {canConfigureKb ? (
+            <Button icon={<Settings size={15} />} onClick={openSettings}>
+              {t("knowledgeBases.settingsTitle")}
+            </Button>
+          ) : null}
+        </>
       }
     >
       {loading ? (
@@ -2478,7 +2478,7 @@ export default function KnowledgeBasesPage() {
                 <List
                   className={styles.list}
                   split={false}
-                  dataSource={bases}
+                  dataSource={visibleBases}
                   locale={{
                     emptyText: (
                       <Empty
@@ -2535,6 +2535,21 @@ export default function KnowledgeBasesPage() {
                               copyTitle={t("knowledgeBases.copyBaseId")}
                             />
                           </div>
+                          {canManageKnowledgeBase(base, user) ? (
+                            <Tooltip title={t("common.edit")} placement="top">
+                              <button
+                                type="button"
+                                className={styles.listMoreBtn}
+                                aria-label={t("common.edit")}
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  openEdit(base);
+                                }}
+                              >
+                                <Pencil size={14} />
+                              </button>
+                            </Tooltip>
+                          ) : null}
                           {canManageKnowledgeBase(base, user) || usable ? (
                             <Dropdown
                               menu={{ items: baseMenuItems(base) }}
@@ -4070,7 +4085,6 @@ export default function KnowledgeBasesPage() {
                   setFeatureModel(undefined);
                 }}
               >
-                <Radio value="onnx">{t("knowledgeBases.localOnnx")}</Radio>
                 <Radio value="remote">
                   {t("knowledgeBases.remoteEmbedding")}
                 </Radio>
@@ -4200,54 +4214,6 @@ export default function KnowledgeBasesPage() {
                   ) : null}
                 </div>
               )}
-              {featureBackend === "onnx" && featureModel ? (
-                <div className={styles.onnxReadiness}>
-                  <ReadinessRow
-                    label={t("knowledgeBases.checkRuntime")}
-                    ok={Boolean(capability?.checks.deps_available)}
-                    okText={t("knowledgeBases.checkInstalled")}
-                    failText={t("knowledgeBases.checkRuntimeMissing")}
-                  />
-                  <ReadinessRow
-                    label={t("knowledgeBases.checkWeights")}
-                    ok={Boolean(
-                      catalog.find((model) => model.id === featureModel)
-                        ?.downloaded,
-                    )}
-                    okText={t("knowledgeBases.checkDownloaded")}
-                    failText={t("knowledgeBases.notDownloaded")}
-                  />
-                  <div className={styles.onnxReadinessRow}>
-                    <span className={styles.onnxReadinessLabel}>
-                      {t("knowledgeBases.checkEncode")}
-                    </span>
-                    {onnxProbe ? (
-                      <Typography.Text
-                        type={onnxProbe.ok ? "success" : "danger"}
-                      >
-                        {onnxProbe.ok
-                          ? t("knowledgeBases.probeOk", {
-                              dim: onnxProbe.dim ?? "?",
-                              ms: Math.round(onnxProbe.latency_ms ?? 0),
-                            })
-                          : onnxProbe.error ?? t("knowledgeBases.probeFailed")}
-                      </Typography.Text>
-                    ) : (
-                      <Typography.Text type="secondary">
-                        {t("knowledgeBases.probeIdle")}
-                      </Typography.Text>
-                    )}
-                    <Button
-                      type="link"
-                      size="small"
-                      loading={onnxProbing}
-                      onClick={() => void runOnnxProbe()}
-                    >
-                      {t("knowledgeBases.probeRun")}
-                    </Button>
-                  </div>
-                </div>
-              ) : null}
               <span className={styles.settingsHint}>
                 {t("knowledgeBases.enableDescription")}
               </span>
@@ -4286,7 +4252,6 @@ export default function KnowledgeBasesPage() {
                         setOcrProviderId(undefined);
                       }}
                     >
-                      <Radio value="onnx">{t("knowledgeBases.ocrLocal")}</Radio>
                       <Radio value="remote">
                         {t("knowledgeBases.ocrRemote")}
                       </Radio>

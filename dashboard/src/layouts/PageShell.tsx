@@ -43,7 +43,9 @@ export default function PageShell({
           justifyContent: "space-between",
           gap: 12,
           padding: "14px 24px",
-          borderBottom: "1px solid rgba(0,0,0,0.08)",
+          background: "var(--ant-color-bg-container)",
+          color: "var(--ant-color-text)",
+          borderBottom: "1px solid var(--ant-color-border-secondary)",
           flexShrink: 0,
         }}
       >

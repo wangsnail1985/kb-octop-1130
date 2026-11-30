@@ -746,7 +746,9 @@
     "featureSaveFailed": "Failed to update knowledge base feature",
     "retrievalModeBasicShort": "Basic",
     "retrievalModeAdvancedShort": "Adv",
-    "retrievalModePickerHint": "Retrieval mode for this conversation: Basic = vector + keyword, zero model calls; Advanced = small-model node picking and graph entity linking — more precise, slower. Applies to attached bases only."
+    "retrievalModePickerHint": "Retrieval mode for this conversation: Basic = vector + keyword, zero model calls; Advanced = small-model node picking and graph entity linking — more precise, slower. Applies to attached bases only.",
+    "allCompanies": "All companies",
+    "allDepartments": "All departments"
   },
   "setupWizard": {
     "title": "Setup Wizard",

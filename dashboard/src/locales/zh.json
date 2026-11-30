@@ -746,7 +746,9 @@
     "featureSaveFailed": "更新知识库功能失败",
     "retrievalModeBasicShort": "一般",
     "retrievalModeAdvancedShort": "高级",
-    "retrievalModePickerHint": "本库本对话的检索方式:一般 = 向量 + 关键词,检索过程不调用模型;高级 = 小模型智能选节与图谱语义链接,更准但更慢。仅对已勾选的知识库生效。"
+    "retrievalModePickerHint": "本库本对话的检索方式:一般 = 向量 + 关键词,检索过程不调用模型;高级 = 小模型智能选节与图谱语义链接,更准但更慢。仅对已勾选的知识库生效。",
+    "allCompanies": "全部公司",
+    "allDepartments": "全部部门"
   },
   "setupWizard": {
     "title": "设置向导",

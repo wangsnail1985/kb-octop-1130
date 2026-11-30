@@ -214,18 +214,27 @@ class KnowledgeRepo:
                 "kb.scope = 'company' AND kb.company_id <> '' AND kb.company_id = "
                 "(SELECT u.company_id FROM users u WHERE u.id = ?) "
                 ") OR ("
-                "kb.scope = 'department' AND kb.department_id <> '' AND kb.department_id IN ("
+                "kb.scope = 'department' AND kb.department_id <> '' AND ("
+                "kb.department_id IN ("
                 "SELECT json_extract(je.value, '$.dept_id') FROM users u, "
                 "json_each(u.departments_json) je WHERE u.id = ?) "
+                "OR ("
+                "(SELECT u2.role FROM users u2 WHERE u2.id = ?) IN "
+                "('system_admin', 'company_admin') AND kb.company_id = "
+                "(SELECT u3.company_id FROM users u3 WHERE u3.id = ?) "
+                ") "
+                ") "
                 ") OR ("
                 "kb.scope = 'personal' AND ("
-                "kb.shared = 1 AND kb.company_id = "
-                "(SELECT u.company_id FROM users u WHERE u.id = ?) "
+                "(kb.shared = 1 AND kb.company_id = "
+                "(SELECT u.company_id FROM users u WHERE u.id = ?) AND "
+                "(SELECT u2.role FROM users u2 WHERE u2.id = ?) IN "
+                "('system_admin', 'company_admin')) "
                 "OR EXISTS (SELECT 1 FROM knowledge_base_members m "
                 "WHERE m.kb_id = kb.knowledge_base_id AND m.user_id = ?) "
                 ") "
                 ") ORDER BY kb.name",
-                (user_id, user_id, user_id, user_id, user_id),
+                (user_id, user_id, user_id, user_id, user_id, user_id, user_id, user_id),
             ).fetchall()
         return map_rows(rows, KnowledgeBaseRow)
 

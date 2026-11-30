@@ -60,13 +60,13 @@ class UserRow:
             "sub": self.sub,
             "name": self.name,
             "role": self.role,
-            "companyId": self.company_id,
-            "companyName": next(
-                (str(d.get("name") or "") for d in self.departments if d.get("company_name")),
+            "company_id": self.company_id,
+            "company_name": next(
+                (str(d.get("company_name") or "") for d in self.departments if d.get("company_name")),
                 "",
             ),
             "departments": list(self.departments),
-            "isAdmin": self.is_admin,
+            "is_admin": self.is_admin,
         }
 
 

@@ -71,7 +71,8 @@ class TestVisibilityMatrix:
     def seeded(self, client: Any, actors: Any) -> dict[str, str]:
         company_a = create_base(client, actors.co_admin_a, "A公司公共库").json()
         dept_a1 = create_base(client, actors.dept_admin_a1, "A1部门库").json()
-        personal = create_base(client, actors.dept_user_a1, "甲的个人库", shared=True).json()
+        # 共享个人库由 dept_admin 创建,检验"部门角色看不到他人共享的个人库"
+        personal = create_base(client, actors.dept_admin_a1, "甲的个人库", scope="personal", shared=True).json()
         return {"company": company_a["knowledge_base_id"],
                 "dept": dept_a1["knowledge_base_id"],
                 "personal": personal["knowledge_base_id"]}
@@ -80,19 +81,16 @@ class TestVisibilityMatrix:
         self, client: Any, actors: Any, seeded: dict[str, str]
     ) -> None:
         visible = set(list_base_ids(client, actors.dept_user_a1))
-        assert seeded["company"] in visible
-        assert seeded["dept"] in visible
-        assert seeded["personal"] in visible
+        # 部门用户只见:公共库 + 本部门库
+        assert visible == {seeded["company"], seeded["dept"]}
 
     def test_dept_user_of_other_dept_excluded(
         self, client: Any, actors: Any, seeded: dict[str, str]
     ) -> None:
         # A2 部门管理员看得到公司公共库,看不到 A1 部门库
         visible = set(list_base_ids(client, actors.dept_admin_a2))
-        assert seeded["company"] in visible
-        assert seeded["dept"] not in visible
-        # 共享的个人库对同公司成员可见(§4.2 附注),本部门库不可见
-        assert seeded["personal"] in visible
+        # 部门管理员只见:公共库 + 本部门库(不含他人共享的个人库)
+        assert visible == {seeded["company"]}
 
     def test_other_company_admin_sees_only_their_own(
         self, client: Any, actors: Any, seeded: dict[str, str]
@@ -104,6 +102,13 @@ class TestVisibilityMatrix:
     ) -> None:
         visible = set(list_base_ids(client, actors.sysadmin))
         assert set(seeded.values()) <= visible
+
+    def test_company_admin_lists_company_and_dept_bases(
+        self, client: Any, actors: Any, seeded: dict[str, str]
+    ) -> None:
+        visible = set(list_base_ids(client, actors.co_admin_a))
+        assert seeded["company"] in visible
+        assert seeded["dept"] in visible
 
     def test_company_admin_writes_company_base(
         self, client: Any, actors: Any, seeded: dict[str, str]

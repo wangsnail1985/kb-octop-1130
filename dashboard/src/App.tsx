@@ -1,7 +1,27 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ConfigProvider } from "antd";
+import { ConfigProvider, theme as antdTheme } from "antd";
 import zhCN from "antd/locale/zh_CN";
 import enUS from "antd/locale/en_US";
+
+/** Follow the OS/browser light-dark preference for the whole app shell. */
+function usePreferredColorScheme(): "light" | "dark" {
+  const [scheme, setScheme] = useState<"light" | "dark">(() =>
+    window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light",
+  );
+  useEffect(() => {
+    const media = window.matchMedia?.("(prefers-color-scheme: dark)");
+    if (!media) return;
+    const onChange = (event: MediaQueryListEvent) =>
+      setScheme(event.matches ? "dark" : "light");
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
+  // Drive the ported Octop design tokens (--fn-*) together with antd.
+  useEffect(() => {
+    document.documentElement.dataset.theme = scheme;
+  }, [scheme]);
+  return scheme;
+}
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { authApi, type OctopUser } from "./api/modules/auth";
 import { clearAuthToken, getAuthToken, UNAUTHORIZED_EVENT } from "./api/request";
@@ -54,6 +74,7 @@ function Protected({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   const { user, setUser, ready } = useAuthBootstrap();
+  const colorScheme = usePreferredColorScheme();
   const locale: UiLocale = useMemo(() => {
     const stored = resolveInitialLocale();
     void ensureLocaleBundle(stored);
@@ -73,7 +94,14 @@ export default function App() {
   if (!ready) return null;
 
   return (
-    <ConfigProvider locale={locale === "zh" ? zhCN : enUS} theme={{ cssVar: true }}>
+    <ConfigProvider
+      locale={locale === "zh" ? zhCN : enUS}
+      theme={{
+        cssVar: true,
+        algorithm:
+          colorScheme === "dark" ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
+      }}
+    >
       <CurrentUserProvider user={compatUser} setUser={setUser}>
         <Routes>
           <Route path="/login" element={<LoginPage />} />

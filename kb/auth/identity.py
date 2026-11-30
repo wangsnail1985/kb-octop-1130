@@ -36,11 +36,11 @@ class Identity:
             "sub": self.sub,
             "name": self.name,
             "role": self.role,
-            "companyId": self.company_id,
-            "companyName": self.company_name,
+            "company_id": self.company_id,
+            "company_name": self.company_name,
             "departments": list(self.departments),
-            "isAdmin": self.is_admin,
-            "userId": self.user_id,
+            "is_admin": self.is_admin,
+            "user_id": self.user_id,
         }
 
 

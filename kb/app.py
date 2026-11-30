@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from kb.api.routers import apikeys, auth, knowledge_bases, mcp, settings
+from kb.api.routers import apikeys, auth, knowledge_bases, mcp, org, settings
 from kb.auth.deps import http_error_handler
 from kb.config import AppConfig, load_config
 from kb.db.services import build_services, set_services
@@ -53,6 +53,7 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
     )
 
     app.include_router(auth.router, prefix="/api")
+    app.include_router(org.router, prefix="/api")
     app.include_router(apikeys.router, prefix="/api")
     app.include_router(settings.router, prefix="/api")
     app.include_router(knowledge_bases.router, prefix="/api")

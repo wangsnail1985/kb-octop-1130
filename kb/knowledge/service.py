@@ -393,16 +393,22 @@ class KnowledgeService:
         if actor is not None:
             if base.scope == "company" and base.company_id and base.company_id == actor.company_id:
                 return base
-            if base.scope == "department" and base.department_id in actor.department_ids:
-                return base
-        if base.scope == "personal" and (
-            (
-                base.shared
-                and base.company_id
-                and actor is not None
-                and base.company_id == actor.company_id
-            )
-            or self._repo.is_member(kb_id, actor_user_id)
+            if base.scope == "department" and base.department_id:
+                if actor.role in ("system_admin", "company_admin") and (
+                    base.company_id == actor.company_id
+                ):
+                    return base
+                if base.department_id in actor.department_ids:
+                    return base
+        if base.scope == "personal" and self._repo.is_member(kb_id, actor_user_id):
+            return base
+        if (
+            base.scope == "personal"
+            and base.shared
+            and base.company_id
+            and actor is not None
+            and actor.company_id == base.company_id
+            and actor.role in ("system_admin", "company_admin")
         ):
             return base
         raise PermissionError("knowledge base read access is required")

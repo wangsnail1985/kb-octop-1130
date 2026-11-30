@@ -115,12 +115,15 @@ export default function LoginPage() {
                   { value: "dept_user", label: "部门用户" },
                 ]}
                 onChange={(role) => {
-                  if (role === "dept_admin" || role === "dept_user") {
-                    form.setFieldsValue({
-                      departments: [{ dept_id: "d_demo", name: "演示部门", company_id: "c_demo", company_name: "演示公司" }],
-                    });
-                  } else {
-                    form.setFieldValue("departments", []);
+                  // 仅当部门字段为空时填演示值;用户先填的内容不被覆盖。
+                  if (
+                    (role === "dept_admin" || role === "dept_user") &&
+                    !String(form.getFieldValue("departments") || "").trim()
+                  ) {
+                    form.setFieldValue(
+                      "departments",
+                      '[{"dept_id":"d_demo","name":"演示部门","company_id":"c_demo","company_name":"演示公司"}]' as unknown as DevLoginBody["departments"],
+                    );
                   }
                 }}
               />
