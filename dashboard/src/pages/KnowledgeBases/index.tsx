@@ -55,6 +55,7 @@ import {
   Maximize2,
   Minimize2,
   Building2,
+  FileStack,
   MoreHorizontal,
   Pencil,
   PencilLine,
@@ -98,13 +99,7 @@ import DocumentPreviewLoading from "../../components/DocumentPreviewLoading";
 import Markdown from "../../components/Markdown";
 import StreamSetupGuide from "../../components/StreamSetupGuide/StreamSetupGuide";
 import { CopyableResourceId } from "../../components/CopyableResourceId";
-import {
-  ResourceVisibilityFields,
-  ResourceVisibilityGate,
-  useMySyncGroupId,
-} from "../../components/ResourceVisibilityFields";
 import { TextAssistBar } from "../../components/TextAssistBar";
-import type { ResourceVisibilityMode } from "../../api/modules/userGroups";
 import { useCardTableView } from "../../hooks/useCardTableView";
 import { useHorizontalResize } from "../../hooks/useHorizontalResize";
 import { useIsMobile } from "../../hooks/useIsMobile";
@@ -290,7 +285,6 @@ export default function KnowledgeBasesPage() {
   const isMobile = useIsMobile();
   const timeZone = useServerTimezone();
   const user = useCurrentUser();
-  const mySyncGroupId = useMySyncGroupId();
   const canConfigureKb = userCan(user, "knowledge_settings");
   const { viewMode, setViewMode, showCardView } = useCardTableView(
     loadDocsViewMode(),
@@ -709,10 +703,9 @@ export default function KnowledgeBasesPage() {
   const iconUrl = Form.useWatch("icon_url", baseForm);
   const [pendingAvatarFile, setPendingAvatarFile] = useState<File | null>(null);
   const [avatarBusy, setAvatarBusy] = useState(false);
-  const [defaultOpenChecked, setDefaultOpenChecked] = useState(false);
-  const [baseVisibility, setBaseVisibility] =
-    useState<ResourceVisibilityMode>("owner");
-  const [baseGroupIds, setBaseGroupIds] = useState<string[]>([]);
+  // 个人库可见范围:本部门 / 所有人(公司)/ 管理层 / 普通员工。
+  type BaseAudience = "self" | "department" | "company" | "role_manager" | "role_staff";
+  const [baseAudience, setBaseAudience] = useState<BaseAudience>("self");
   const [uploadState, setUploadState] = useState<{
     baseId: string;
     filename: string;
@@ -1209,9 +1202,7 @@ export default function KnowledgeBasesPage() {
       icon_url: "",
       max_documents: 100,
     });
-    setDefaultOpenChecked(false);
-    setBaseVisibility("owner");
-    setBaseGroupIds([]);
+    setBaseAudience("self");
     setEditingBaseId(null);
     setBaseDrawerOpen(true);
   };
@@ -1225,26 +1216,18 @@ export default function KnowledgeBasesPage() {
       icon_url: base.icon_url || "",
       max_documents: base.max_documents,
     });
-    setDefaultOpenChecked(base.default_open);
-    const rawVisibility = base.visibility ?? (base.shared ? "all" : "owner");
-    // A share scoped to exactly my role group is displayed as 「本部门可见」.
-    const isDepartmentShare =
-      rawVisibility === "groups" &&
-      mySyncGroupId != null &&
-      (base.group_ids ?? []).length === 1 &&
-      base.group_ids?.[0] === mySyncGroupId;
-    setBaseVisibility(isDepartmentShare ? "department" : rawVisibility);
-    setBaseGroupIds(base.group_ids ?? []);
+    const raw = (base as { visibility?: string }).visibility;
+    const audience: BaseAudience =
+      raw === "department" || raw === "company" || raw === "role_manager" || raw === "role_staff"
+        ? raw
+        : "self";
+    setBaseAudience(audience);
     setEditingBaseId(base.id);
     setBaseDrawerOpen(true);
   };
 
   const saveBase = async () => {
     const values = await baseForm.validateFields();
-    if (baseVisibility === "groups" && baseGroupIds.length === 0) {
-      message.error(t("resourceVisibility.needGroup"));
-      return;
-    }
     const payload = {
       ...values,
       // Blob previews are local-only; upload runs after create/update.
@@ -1253,10 +1236,8 @@ export default function KnowledgeBasesPage() {
         : values.icon_url?.startsWith("blob:")
         ? ""
         : values.icon_url?.trim() || "",
-      default_open: defaultOpenChecked,
-      shared: baseVisibility !== "owner",
-      visibility: baseVisibility,
-      group_ids: baseGroupIds,
+      visibility: baseAudience,
+      scope: "personal",
     };
     try {
       let next = editingBaseId
@@ -2404,34 +2385,24 @@ export default function KnowledgeBasesPage() {
         </div>
       ) : showEmptyGuide ? (
         <div className={emptyLayoutClassName}>
-          <StreamSetupGuide
-            className={styles.emptyGuide}
-            wide
-            plain
-            icon={setupMascot}
-            title={t("knowledgeBases.emptyGuideTitle")}
-            description={t("knowledgeBases.emptyGuideDesc")}
-            steps={[
-              {
-                label: t("knowledgeBases.emptyGuideStepWhat"),
-                detail: t("knowledgeBases.emptyGuideStepWhatDetail"),
-              },
-              {
-                label: t("knowledgeBases.emptyGuideStepHow"),
-                detail: t("knowledgeBases.emptyGuideStepHowDetail"),
-              },
-              {
-                label: t("knowledgeBases.emptyGuideStepShare"),
-                detail: t("knowledgeBases.emptyGuideStepShareDetail"),
-              },
-            ]}
-            primaryAction={{
-              label: t("knowledgeBases.create"),
-              onClick: openCreate,
-              icon: <Plus size={14} />,
-              disabled: atBaseLimit,
-            }}
-          />
+          <div className={styles.emptyDocsState}>
+            <div className={styles.emptyDocsIcon}>
+              <FileStack size={36} strokeWidth={1.5} />
+            </div>
+            <div className={styles.emptyDocsTitle}>
+              {t("knowledgeBases.emptyGuideTitle")}
+            </div>
+            <div className={styles.emptyDocsHint}>
+              {t("knowledgeBases.emptyDocsHint", "上传文档建立索引,支持拖拽到本页上传。")}
+            </div>
+            <Button
+              icon={<Plus size={14} />}
+              onClick={openCreate}
+              disabled={atBaseLimit}
+            >
+              {t("knowledgeBases.create")}
+            </Button>
+          </div>
         </div>
       ) : (
         <div
@@ -3012,66 +2983,39 @@ export default function KnowledgeBasesPage() {
                       ) : null}
                       {folderEntries.length === 0 ? (
                         !currentFolder && documents.length === 0 ? (
-                          <StreamSetupGuide
-                            className={styles.emptyGuide}
-                            wide
-                            plain
-                            icon={<OctopEmptyMascot />}
-                            title={t("knowledgeBases.emptyDocumentsTitle")}
-                            description={
-                              canWriteSelected
+                          <div className={styles.emptyDocsState}>
+                            <div className={styles.emptyDocsIcon}>
+                              <FileStack size={36} strokeWidth={1.5} />
+                            </div>
+                            <div className={styles.emptyDocsTitle}>
+                              {t("knowledgeBases.emptyDocumentsTitle")}
+                            </div>
+                            <div className={styles.emptyDocsHint}>
+                              {canWriteSelected
                                 ? t("knowledgeBases.emptyDocumentsDesc")
-                                : t("knowledgeBases.emptyDocumentsReadonlyDesc")
-                            }
-                            steps={[
-                              {
-                                label: t(
-                                  "knowledgeBases.emptyDocumentsStepUpload",
-                                ),
-                                detail: t(
-                                  "knowledgeBases.emptyDocumentsStepUploadDetail",
-                                ),
-                              },
-                              {
-                                label: t(
-                                  "knowledgeBases.emptyDocumentsStepWrite",
-                                ),
-                                detail: t(
-                                  "knowledgeBases.emptyDocumentsStepWriteDetail",
-                                ),
-                              },
-                              {
-                                label: t(
-                                  "knowledgeBases.emptyDocumentsStepUse",
-                                ),
-                                detail: t(
-                                  "knowledgeBases.emptyDocumentsStepUseDetail",
-                                ),
-                              },
-                            ]}
-                            primaryAction={
-                              canWriteSelected
-                                ? {
-                                    label: t("knowledgeBases.upload"),
-                                    onClick: () => uploadRef.current?.click(),
-                                    icon: <FileUp size={14} />,
-                                    loading: uploadingThisBase,
-                                    disabled: isAtDocumentLimit || uploadBusy,
-                                  }
-                                : undefined
-                            }
-                            secondaryAction={
-                              canWriteSelected
-                                ? {
-                                    label: t("knowledgeBases.createFile"),
-                                    onClick: openCreateTextDocument,
-                                    icon: <FilePlus size={14} />,
-                                    type: "default",
-                                    disabled: isAtDocumentLimit,
-                                  }
-                                : undefined
-                            }
-                          />
+                                : t("knowledgeBases.emptyDocumentsReadonlyDesc")}
+                            </div>
+                            {canWriteSelected ? (
+                              <div className={styles.emptyDocsActions}>
+                                <Button
+                                  type="primary"
+                                  icon={<FileUp size={14} />}
+                                  loading={uploadingThisBase}
+                                  disabled={isAtDocumentLimit || uploadBusy}
+                                  onClick={() => uploadRef.current?.click()}
+                                >
+                                  {t("knowledgeBases.upload")}
+                                </Button>
+                                <Button
+                                  icon={<FilePlus size={14} />}
+                                  disabled={isAtDocumentLimit}
+                                  onClick={openCreateTextDocument}
+                                >
+                                  {t("knowledgeBases.createFile")}
+                                </Button>
+                              </div>
+                            ) : null}
+                          </div>
                         ) : (
                           <Empty
                             image={Empty.PRESENTED_IMAGE_SIMPLE}
@@ -3970,44 +3914,24 @@ export default function KnowledgeBasesPage() {
             />
           </Form.Item>
           <div className={styles.formOptions}>
-            <div className={styles.formOptionRow}>
+            <div className={styles.formOptionRowVisibility}>
               <div className={styles.formOptionCopy}>
                 <span className={styles.switchLabel}>
-                  {t("knowledgeBases.defaultOpen")}
-                </span>
-                <span className={styles.formOptionHint}>
-                  {t("knowledgeBases.defaultOpenHint")}
+                  {t("knowledgeBases.audienceLabel", "谁可以使用")}
                 </span>
               </div>
-              <Switch
-                size="small"
-                checked={defaultOpenChecked}
-                onChange={setDefaultOpenChecked}
-              />
+              <Radio.Group
+                value={baseAudience}
+                onChange={(event) =>
+                  setBaseAudience(event.target.value as BaseAudience)
+                }
+              >
+                <Radio value="department">{t("knowledgeBases.audienceDepartment", "本部门")}</Radio>
+                <Radio value="company">{t("knowledgeBases.audienceCompany", "所有人")}</Radio>
+                <Radio value="role_manager">{t("knowledgeBases.audienceManager", "管理层")}</Radio>
+                <Radio value="role_staff">{t("knowledgeBases.audienceStaff", "普通员工")}</Radio>
+              </Radio.Group>
             </div>
-            <ResourceVisibilityGate
-              allowOwner
-              allowDepartment
-              visibility={baseVisibility}
-            >
-              <div className={styles.formOptionRowVisibility}>
-                <div className={styles.formOptionCopy}>
-                  <span className={styles.switchLabel}>
-                    {t("resourceVisibility.label")}
-                  </span>
-                </div>
-                <ResourceVisibilityFields
-                  allowOwner
-                  allowDepartment
-                  visibility={baseVisibility}
-                  groupIds={baseGroupIds}
-                  onChange={(next) => {
-                    setBaseVisibility(next.visibility);
-                    setBaseGroupIds(next.groupIds);
-                  }}
-                />
-              </div>
-            </ResourceVisibilityGate>
           </div>
         </Form>
       </Drawer>

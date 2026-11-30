@@ -1878,3 +1878,42 @@
   border: 1px solid var(--fn-border-primary);
   border-radius: 8px;
 }
+
+/* 简洁空文档状态:图标 + 标题 + 一句提示 */
+.emptyDocsState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 72px 24px;
+  text-align: center;
+}
+
+.emptyDocsIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--fn-bg-secondary, rgba(127, 127, 127, 0.08));
+  color: var(--fn-text-tertiary, var(--ant-color-text-tertiary, #999));
+}
+
+.emptyDocsTitle {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--fn-text-primary, var(--ant-color-text, #333));
+}
+
+.emptyDocsHint {
+  font-size: 13px;
+  color: var(--fn-text-secondary, var(--ant-color-text-secondary, #888));
+  margin-bottom: 8px;
+}
+
+.emptyDocsActions {
+  display: flex;
+  gap: 8px;
+}

@@ -116,6 +116,7 @@ class KnowledgeService:
         scope: str = "personal",
         company_id: str = "",
         department_id: str = "",
+        share_scope: str = "",
     ) -> KnowledgeBaseRow:
         assert_knowledge_usable(
             self._services.settings_repo.get, getattr(self._services, "provider_repo", None)
@@ -142,6 +143,9 @@ class KnowledgeService:
                 scope=scope if scope in {"personal", "company", "department"} else "personal",
                 company_id=company_id,
                 department_id=department_id,
+                share_scope=share_scope if share_scope in {
+                    "", "department", "company", "role_manager", "role_staff"
+                } else "",
             ),
         )
         if mode != "basic":
@@ -176,6 +180,7 @@ class KnowledgeService:
         icon_url: str | None = None,
         max_documents: int | None = None,
         retrieval_mode: str | None = None,
+        share_scope: str | None = None,
         is_admin: bool = False,
     ) -> KnowledgeBaseRow:
         self.require_owner(kb_id, actor_user_id=actor_user_id, is_admin=is_admin)
@@ -194,6 +199,7 @@ class KnowledgeService:
             icon_url=icon_url,
             max_documents=max_documents,
             retrieval_mode=mode,
+            share_scope=share_scope,
         )
         return self._require_base(kb_id)
 
@@ -402,15 +408,31 @@ class KnowledgeService:
                     return base
         if base.scope == "personal" and self._repo.is_member(kb_id, actor_user_id):
             return base
-        if (
-            base.scope == "personal"
-            and base.shared
-            and base.company_id
-            and actor is not None
-            and actor.company_id == base.company_id
-            and actor.role in ("system_admin", "company_admin")
-        ):
-            return base
+        if base.scope == "personal":
+            share = getattr(base, "share_scope", "") or ("company" if base.shared else "")
+            if actor is None:
+                raise PermissionError("knowledge base read access is required")
+            if base.company_id and base.company_id == actor.company_id:
+                if share == "company":
+                    return base
+                if share == "role_manager" and actor.role in ("company_admin", "dept_admin"):
+                    return base
+                if share == "role_staff" and actor.role == "dept_user":
+                    return base
+            if (
+                share == "department"
+                and base.department_id
+                and base.department_id in actor.department_ids
+            ):
+                return base
+            # Company-level admins see every shared personal base of their company.
+            if (
+                actor.company_id == base.company_id
+                and actor.role in ("system_admin", "company_admin")
+                and (share != "" or base.shared)
+            ):
+                return base
+            raise PermissionError("knowledge base read access is required")
         raise PermissionError("knowledge base read access is required")
 
     def _can_write_scope(self, base: KnowledgeBaseRow, actor: Any | None) -> bool:

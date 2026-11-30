@@ -200,6 +200,10 @@ class CreateBaseBody(BaseModel):
     description: str = Field(default="", max_length=2000)
     default_open: bool = False
     shared: bool = False
+    visibility: Literal["self", "department", "company", "role_manager", "role_staff"] | None = Field(
+        default=None,
+        description="Personal-base audience: 本部门 / 所有人 / 管理层 / 普通员工 (personal scope only).",
+    )
     scope: Literal["personal", "company", "department"] | None = Field(
         default=None,
         description=(
@@ -256,6 +260,10 @@ class UpdateBaseBody(BaseModel):
     description: str | None = Field(default=None, max_length=2000)
     default_open: bool | None = None
     shared: bool | None = None
+    visibility: Literal["self", "department", "company", "role_manager", "role_staff"] | None = Field(
+        default=None,
+        description="Personal-base audience; see CreateBaseBody.visibility.",
+    )
     icon_name: str | None = Field(default=None, max_length=64)
     icon_url: str | None = Field(default=None, max_length=2048)
     max_documents: int | None = Field(
@@ -345,6 +353,15 @@ def _base_payload(services: Services, row: Any) -> dict[str, Any]:
     payload["icon_url"] = _display_kb_icon_url(services, row)
     # Org-scope visibility replaces the group visibility of the source project.
     payload["visibility"] = row.scope
+    if row.scope == "personal":
+        share = row.share_scope or ("company" if row.shared else "")
+        payload["visibility"] = {
+            "": "self",
+            "department": "department",
+            "company": "company",
+            "role_manager": "role_manager",
+            "role_staff": "role_staff",
+        }.get(share, "self")
     return {**payload, **_owner_fields(services, row.owner_user_id)}
 
 
@@ -447,6 +464,15 @@ def _capability_payload(services: Services) -> dict[str, Any]:
     return payload
 
 
+VISIBILITY_TO_SHARE: dict[str, tuple[bool, str]] = {
+    "self": (False, ""),
+    "department": (False, "department"),
+    "company": (True, "company"),
+    "role_manager": (True, "role_manager"),
+    "role_staff": (True, "role_staff"),
+}
+
+
 def _resolve_create_scope(services: Services, user: Identity, body: CreateBaseBody) -> tuple[str, str, str]:
     """Pick (scope, company_id, department_id) honoring role rules and body hints."""
     scope = body.scope or default_scope_for_create(user)[0]
@@ -472,6 +498,7 @@ def _resolve_create_scope(services: Services, user: Identity, body: CreateBaseBo
         company_id = company_id or user.company_id
     else:
         company_id = company_id or user.company_id
+        department_id = department_id or (user.department_ids[0] if user.department_ids else "")
     return scope, company_id, department_id
 
 
@@ -681,12 +708,20 @@ async def create_base(
     try:
         _require_usable(services, request)
         scope, company_id, department_id = _resolve_create_scope(services, user, body)
+        if body.visibility is not None and scope == "personal":
+            shared_v, share_scope_v = VISIBILITY_TO_SHARE[body.visibility]
+        elif scope == "personal":
+            shared_v, share_scope_v = body.shared, "department" if (
+                user.role in ("dept_admin", "dept_user") and user.department_ids
+            ) else ""
+        else:
+            shared_v, share_scope_v = False, ""
         base = _knowledge_service(services).create_base(
             owner_user_id=user.user_id,
             name=body.name.strip(),
             description=body.description.strip(),
             default_open=body.default_open,
-            shared=body.shared if scope == "personal" else False,
+            shared=shared_v,
             icon_name=body.icon_name.strip(),
             icon_url=body.icon_url.strip(),
             max_documents=body.max_documents if body.max_documents is not None else MAX_DOCS_PER_KB,
@@ -694,6 +729,7 @@ async def create_base(
             scope=scope,
             company_id=company_id,
             department_id=department_id,
+            share_scope=share_scope_v,
         )
         return _base_payload(services, base)
     except Exception as exc:
@@ -752,11 +788,20 @@ async def update_base(
             name=body.name.strip() if body.name is not None else None,
             description=body.description.strip() if body.description is not None else None,
             default_open=body.default_open,
-            shared=body.shared,
             icon_name=body.icon_name.strip() if body.icon_name is not None else None,
             icon_url=body.icon_url.strip() if body.icon_url is not None else None,
             max_documents=body.max_documents,
             retrieval_mode=body.retrieval_mode,
+            share_scope=(
+                VISIBILITY_TO_SHARE[body.visibility][1]
+                if body.visibility is not None
+                else None
+            ),
+            shared=(
+                VISIBILITY_TO_SHARE[body.visibility][0]
+                if body.visibility is not None
+                else body.shared
+            ),
             is_admin=_is_admin(user),
         )
         return _base_payload(services, updated)

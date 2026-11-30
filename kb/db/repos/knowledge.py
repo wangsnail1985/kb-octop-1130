@@ -40,6 +40,7 @@ class KnowledgeBaseRow:
     scope: str = "personal"
     company_id: str = ""
     department_id: str = ""
+    share_scope: str = ""
 
     @classmethod
     def from_row(cls, r: DbRow) -> KnowledgeBaseRow:
@@ -50,6 +51,7 @@ class KnowledgeBaseRow:
         scope = str(r["scope"] or "personal") if "scope" in keys else "personal"
         company_id = str(r["company_id"] or "") if "company_id" in keys else ""
         department_id = str(r["department_id"] or "") if "department_id" in keys else ""
+        share_scope = str(r["share_scope"] or "") if "share_scope" in keys else ""
         return cls(
             id=str(r["knowledge_base_id"]),
             pk=int(r["id"]),
@@ -70,6 +72,7 @@ class KnowledgeBaseRow:
             scope=scope if scope in {"personal", "company", "department"} else "personal",
             company_id=company_id,
             department_id=department_id,
+            share_scope=share_scope,
         )
 
 
@@ -137,6 +140,7 @@ class KnowledgeRepo:
         scope: str = "personal",
         company_id: str = "",
         department_id: str = "",
+        share_scope: str = "",
     ) -> KnowledgeBaseRow:
         kb_id = self._allocate_base_id()
         ts = now_ts()
@@ -145,17 +149,18 @@ class KnowledgeRepo:
                 # Rely on the column DEFAULT (100) for max_documents.
                 conn.execute(
                     "INSERT INTO knowledge_bases("
-                    "knowledge_base_id, owner_user_id, scope, company_id, department_id, "
+                    "knowledge_base_id, owner_user_id, scope, company_id, department_id, share_scope, "
                     "name, description, default_open, shared, "
                     "icon_name, icon_url, embedding_model, embedding_dim, doc_count, "
                     "created_at, updated_at"
-                    ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)",
+                    ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)",
                     (
                         kb_id,
                         owner_user_id,
                         scope,
                         company_id,
                         department_id,
+                        share_scope,
                         name,
                         description,
                         bool_int(default_open),
@@ -171,17 +176,18 @@ class KnowledgeRepo:
             else:
                 conn.execute(
                     "INSERT INTO knowledge_bases("
-                    "knowledge_base_id, owner_user_id, scope, company_id, department_id, "
+                    "knowledge_base_id, owner_user_id, scope, company_id, department_id, share_scope, "
                     "name, description, default_open, shared, "
                     "icon_name, icon_url, embedding_model, embedding_dim, doc_count, max_documents, "
                     "created_at, updated_at"
-                    ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)",
+                    ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)",
                     (
                         kb_id,
                         owner_user_id,
                         scope,
                         company_id,
                         department_id,
+                        share_scope,
                         name,
                         description,
                         bool_int(default_open),
@@ -201,11 +207,12 @@ class KnowledgeRepo:
         return row
 
     def list_visible(self, user_id: int) -> list[KnowledgeBaseRow]:
-        """Bases the user can see under the org-scope model (design doc §4.2).
+        """Bases the user can see under the org-scope model.
 
         Own bases always; company bases for same-company users; department
-        bases for members of that department; personal bases shared to the
-        same company or explicitly shared to this user as a member.
+        bases for members of that department; personal bases by their
+        share_scope audience (department / company / role_manager / role_staff;
+        legacy shared=1 rows stay visible to company-level admins).
         """
         with self._db.connect() as conn:
             rows = conn.execute(
@@ -226,15 +233,38 @@ class KnowledgeRepo:
                 ") "
                 ") OR ("
                 "kb.scope = 'personal' AND ("
-                "(kb.shared = 1 AND kb.company_id = "
-                "(SELECT u.company_id FROM users u WHERE u.id = ?) AND "
-                "(SELECT u2.role FROM users u2 WHERE u2.id = ?) IN "
-                "('system_admin', 'company_admin')) "
-                "OR EXISTS (SELECT 1 FROM knowledge_base_members m "
+                "EXISTS (SELECT 1 FROM knowledge_base_members m "
                 "WHERE m.kb_id = kb.knowledge_base_id AND m.user_id = ?) "
+                "OR (kb.share_scope = 'department' AND kb.department_id <> '' AND "
+                "kb.department_id IN ("
+                "SELECT json_extract(je.value, '$.dept_id') FROM users u, "
+                "json_each(u.departments_json) je WHERE u.id = ?) "
+                ") "
+                "OR (kb.share_scope = 'company' AND kb.company_id <> '' AND kb.company_id = "
+                "(SELECT u.company_id FROM users u WHERE u.id = ?) "
+                ") "
+                "OR (kb.share_scope = 'role_manager' AND ("
+                "(SELECT u2.role FROM users u2 WHERE u2.id = ?) IN ('company_admin', 'dept_admin') "
+                ") AND kb.company_id = (SELECT u3.company_id FROM users u3 WHERE u3.id = ?) "
+                ") "
+                "OR (kb.share_scope = 'role_staff' AND "
+                "(SELECT u4.role FROM users u4 WHERE u4.id = ?) = 'dept_user' "
+                "AND kb.company_id = (SELECT u5.company_id FROM users u5 WHERE u5.id = ?) "
+                ") "
+                "OR (kb.share_scope = '' AND kb.shared = 1 AND kb.company_id = "
+                "(SELECT u6.company_id FROM users u6 WHERE u6.id = ?) AND "
+                "(SELECT u7.role FROM users u7 WHERE u7.id = ?) IN "
+                "('system_admin', 'company_admin')) "
+                "OR ("
+                "(SELECT u8.role FROM users u8 WHERE u8.id = ?) IN "
+                "('system_admin', 'company_admin') AND "
+                "(SELECT u9.company_id FROM users u9 WHERE u9.id = ?) = kb.company_id AND "
+                "(kb.share_scope <> '' OR kb.shared = 1) "
+                ") "
                 ") "
                 ") ORDER BY kb.name",
-                (user_id, user_id, user_id, user_id, user_id, user_id, user_id, user_id),
+                (user_id, user_id, user_id, user_id, user_id, user_id, user_id, user_id,
+                 user_id, user_id, user_id, user_id, user_id, user_id, user_id, user_id),
             ).fetchall()
         return map_rows(rows, KnowledgeBaseRow)
 
@@ -290,6 +320,7 @@ class KnowledgeRepo:
         doc_count: int | None = None,
         max_documents: int | None = None,
         retrieval_mode: str | None = None,
+        share_scope: str | None = None,
     ) -> None:
         fields, params = partial_updates(
             [
@@ -304,6 +335,7 @@ class KnowledgeRepo:
                 ("doc_count", doc_count),
                 ("max_documents", max_documents),
                 ("retrieval_mode", retrieval_mode),
+                ("share_scope", share_scope),
             ]
         )
         if not fields:

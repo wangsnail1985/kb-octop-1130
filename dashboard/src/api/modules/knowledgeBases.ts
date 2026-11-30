@@ -4,7 +4,13 @@ import {
   requestBlob,
   requestUpload,
 } from "../request";
-import type { ResourceVisibilityMode } from "./userGroups";
+/** 个人库可见范围:本部门 / 所有人(公司)/ 管理层 / 普通员工;self = 仅自己。 */
+export type KnowledgeAudience =
+  | "self"
+  | "department"
+  | "company"
+  | "role_manager"
+  | "role_staff";
 
 export interface KnowledgeLimits {
   max_bases_per_owner: number;
@@ -76,7 +82,7 @@ export interface KnowledgeBase {
   description: string;
   default_open: boolean;
   shared: boolean;
-  visibility?: ResourceVisibilityMode;
+  visibility?: KnowledgeAudience;
   group_ids?: string[];
   icon_name: string;
   icon_url?: string;
@@ -341,7 +347,7 @@ export const knowledgeBasesApi = {
     description?: string;
     default_open?: boolean;
     shared?: boolean;
-    visibility?: ResourceVisibilityMode;
+    visibility?: KnowledgeAudience;
     group_ids?: string[];
     icon_name?: string;
     icon_url?: string;
@@ -360,7 +366,7 @@ export const knowledgeBasesApi = {
       description?: string;
       default_open?: boolean;
       shared?: boolean;
-      visibility?: ResourceVisibilityMode;
+      visibility?: KnowledgeAudience;
       group_ids?: string[];
       icon_name?: string;
       icon_url?: string;

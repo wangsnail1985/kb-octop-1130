@@ -81,8 +81,9 @@ class TestVisibilityMatrix:
         self, client: Any, actors: Any, seeded: dict[str, str]
     ) -> None:
         visible = set(list_base_ids(client, actors.dept_user_a1))
-        # 部门用户只见:公共库 + 本部门库
-        assert visible == {seeded["company"], seeded["dept"]}
+        # 部门用户:公共库 + 本部门库 + 他人共享个人库按其可见范围
+        # (fixture 的个人库未显式指定 visibility → 部门角色默认「本部门」,A1 部门可见)
+        assert visible == {seeded["company"], seeded["dept"], seeded["personal"]}
 
     def test_dept_user_of_other_dept_excluded(
         self, client: Any, actors: Any, seeded: dict[str, str]
@@ -158,3 +159,41 @@ class TestAdminEndpoints:
             headers={"Authorization": f"Bearer {actors.co_admin_a}"},
         )
         assert response.status_code == 403
+
+
+class TestPersonalShareScope:
+    """个人库可见范围:本部门 / 所有人(公司)/ 管理层 / 普通员工。"""
+
+    def _mk(self, client: Any, actors: Any, visibility: str) -> str:
+        response = client.post(
+            "/api/knowledge-bases",
+            json={"name": f"lib-{visibility}", "scope": "personal", "visibility": visibility},
+            headers={"Authorization": f"Bearer {actors.dept_admin_a1}"},
+        )
+        assert response.status_code == 201, response.text
+        return response.json()["knowledge_base_id"]
+
+    def _sees(self, client: Any, token: str, kb_id: str) -> bool:
+        return kb_id in set(list_base_ids(client, token))
+
+    def test_department_audience(self, client: Any, actors: Any) -> None:
+        kb = self._mk(client, actors, "department")
+        assert self._sees(client, actors.dept_user_a1, kb)      # 同部门
+        assert not self._sees(client, actors.dept_admin_a2, kb)  # 其他部门
+        assert self._sees(client, actors.co_admin_a, kb)         # 公司管理员(管理视图)
+
+    def test_company_audience(self, client: Any, actors: Any) -> None:
+        kb = self._mk(client, actors, "company")
+        assert self._sees(client, actors.dept_user_a1, kb)
+        assert self._sees(client, actors.dept_admin_a2, kb)
+        assert not self._sees(client, actors.co_admin_b, kb)     # 别的公司
+
+    def test_role_manager_audience(self, client: Any, actors: Any) -> None:
+        kb = self._mk(client, actors, "role_manager")
+        assert self._sees(client, actors.dept_admin_a2, kb)      # 管理层(其他部门)
+        assert not self._sees(client, actors.dept_user_a1, kb)   # 普通员工不可见
+
+    def test_role_staff_audience(self, client: Any, actors: Any) -> None:
+        kb = self._mk(client, actors, "role_staff")
+        assert self._sees(client, actors.dept_user_a1, kb)       # 普通员工
+        assert not self._sees(client, actors.dept_admin_a2, kb)  # 管理层不可见
