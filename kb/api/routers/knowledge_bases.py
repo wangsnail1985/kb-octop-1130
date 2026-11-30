@@ -736,21 +736,6 @@ async def create_base(
         raise _map_knowledge_error(exc, locale=locale, services=services) from exc
 
 
-@router.get("/default-open", summary="List current user's default-open knowledge-base IDs")
-async def default_open_bases(
-
-    services: ServicesDep,
-    user: IdentityDep,) -> dict[str, list[str]]:
-    bases = _knowledge_service(services).list_visible_bases(
-        actor_user_id=user.user_id, is_admin=_is_admin(user)
-    )
-    return {
-        "knowledge_base_ids": [
-            base.id
-            for base in bases
-            if base.default_open and int(base.owner_user_id) == int(user.user_id)
-        ]
-    }
 
 
 @router.get("/{kb_id}", summary="Get a visible knowledge base")

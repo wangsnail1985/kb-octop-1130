@@ -16,8 +16,15 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [oidcBusy, setOidcBusy] = useState(false);
   const [oidcMode, setOidcMode] = useState(false);
-  void setOidcMode;
   const [form] = Form.useForm<DevLoginBody>();
+
+  // 外部 OIDC 已配置时展示外部登录按钮;否则用契约式开发登录。
+  useEffect(() => {
+    authApi
+      .mode()
+      .then(({ oidc }) => setOidcMode(oidc))
+      .catch(() => setOidcMode(false));
+  }, []);
 
   useEffect(() => {
     const token = params.get("token");

@@ -117,6 +117,12 @@ async def dev_login(body: DevLoginBody, services: ServicesDep) -> SessionRespons
     return SessionResponse(token=token, user=identity.to_dict())
 
 
+@router.get("/mode", summary="Login mode for the login page (public)")
+async def mode() -> dict[str, bool]:
+    """Unauthenticated probe: which login UI should the page render."""
+    return {"oidc": load_config().oidc.enabled}
+
+
 @router.get("/me", summary="Current session identity")
 async def me(request: Request, services: ServicesDep) -> dict[str, object]:
     authorization = request.headers.get("authorization") or ""

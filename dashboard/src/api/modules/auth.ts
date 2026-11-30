@@ -45,6 +45,9 @@ export interface DevLoginBody {
 }
 
 export const authApi = {
+  async mode(): Promise<{ oidc: boolean }> {
+    return request<{ oidc: boolean }>("/auth/mode");
+  },
   async devLogin(body: DevLoginBody): Promise<SessionResponse> {
     return request<SessionResponse>("/auth/dev-login", { method: "POST", body: JSON.stringify(body) });
   },
