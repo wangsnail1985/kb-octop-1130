@@ -291,11 +291,31 @@ export default function KnowledgeBasesPage() {
     user?.role === "system_admin" ||
     user?.role === "company_admin" ||
     user?.role === "dept_admin";
+  // 列表模式单行标签:创建方归属(部门/公司)名称。
+  const baseOrgLabel = (base: KnowledgeBase): string => {
+    const deptName = base.department_id
+      ? orgDepartments.find((d) => d.dept_id === base.department_id)?.name
+      : "";
+    if (base.scope === "department" || (base.scope === "personal" && base.department_id)) {
+      return deptName ?? base.department_id ?? "";
+    }
+    const companyName = base.company_id
+      ? orgCompanies.find((c) => c.company_id === base.company_id)?.name
+      : undefined;
+    if (base.scope === "company") {
+      return companyName ?? base.company_id ?? "";
+    }
+    return deptName ?? companyName ?? formatKnowledgeOwner(base);
+  };
   const { viewMode, setViewMode, showCardView } = useCardTableView(
     loadDocsViewMode(),
   );
   const [bases, setBases] = useState<KnowledgeBase[]>([]);
+  const BASE_VIEW_STORAGE_KEY = "octop:knowledge-bases:base-view";
   const [orgCompanies, setOrgCompanies] = useState<OrgCompany[]>([]);
+  const [baseViewMode, setBaseViewMode] = useState<"card" | "list">(() =>
+    localStorage.getItem(BASE_VIEW_STORAGE_KEY) === "list" ? "list" : "card",
+  );
   const [selectedCompanyId, setSelectedCompanyId] = useState<string>("");
   const [orgDepartments, setOrgDepartments] = useState<OrgDepartment[]>([]);
   const [selectedDepartmentId, setSelectedDepartmentId] = useState<string>("");
@@ -878,6 +898,16 @@ export default function KnowledgeBasesPage() {
     moveTree.filter((node) => node.kbId === selected?.id).forEach(walk);
     return keys;
   }, [moveTree, selected?.id]);
+
+  // 列表模式显示「创建部门/公司」名称所需的映射(所有角色均可请求自己公司)。
+  useEffect(() => {
+    if (!user) return;
+    orgApi.companies().then(setOrgCompanies).catch(() => setOrgCompanies([]));
+    orgApi
+      .departments(user.company_id)
+      .then(setOrgDepartments)
+      .catch(() => setOrgDepartments([]));
+  }, [user]);
 
   // 顶栏组织选择:系统管理员选公司,公司管理员选部门(需求 §角色视图)。
   const isAdminRole = user?.role === "system_admin";
@@ -2427,21 +2457,19 @@ export default function KnowledgeBasesPage() {
           {showListPanel ? (
             <aside className={styles.baseList}>
               <div className={styles.listPanelHeader}>
-                <span className={styles.listPanelTitle}>
-                  {t("knowledgeBases.title")}
-                </span>
-              </div>
-              <div className={styles.listActions}>
-                {canCreateKnowledge ? (
-                  <Button
-                    type="primary"
-                    icon={<Plus size={15} />}
-                    disabled={!usable || atBaseLimit}
-                    onClick={openCreate}
-                  >
-                    {t("knowledgeBases.create")}
-                  </Button>
-                ) : null}
+                <Segmented
+                  size="small"
+                  value={baseViewMode}
+                  onChange={(value) => {
+                    const mode = value === "list" ? "list" : "card";
+                    setBaseViewMode(mode);
+                    localStorage.setItem(BASE_VIEW_STORAGE_KEY, mode);
+                  }}
+                  options={[
+                    { value: "card", label: t("knowledgeBases.viewCard", "卡片") },
+                    { value: "list", label: t("knowledgeBases.baseViewList", "列表") },
+                  ]}
+                />
                 <div className={styles.listActionsEnd}>
                   {canCreateKnowledge ? (
                     <Tooltip title={t("knowledgeBases.create")}>
@@ -2468,6 +2496,44 @@ export default function KnowledgeBasesPage() {
                 <div className={styles.centered}>
                   <Spin />
                 </div>
+              ) : baseViewMode === "list" ? (
+                <List
+                  className={styles.list}
+                  split={false}
+                  dataSource={visibleBases}
+                  locale={{
+                    emptyText: (
+                      <Empty
+                        image={Empty.PRESENTED_IMAGE_SIMPLE}
+                        description={t("knowledgeBases.empty")}
+                      />
+                    ),
+                  }}
+                  renderItem={(base) => (
+                    <List.Item className={styles.listRow} onClick={() => selectBase(base)}>
+                      <Tooltip title={base.name} placement="right">
+                        <div
+                          className={cx(
+                            styles.listItem,
+                            styles.listItemCompact,
+                            base.id === selected?.id && styles.active,
+                          )}
+                        >
+                          <span className={styles.listIcon}>
+                            <KnowledgeBaseAvatar
+                              iconUrl={base.icon_url}
+                              iconName={base.icon_name}
+                              size={18}
+                            />
+                          </span>
+                          <span className={styles.listItemOrg}>
+                            {baseOrgLabel(base)}
+                          </span>
+                        </div>
+                      </Tooltip>
+                    </List.Item>
+                  )}
+                />
               ) : (
                 <List
                   className={styles.list}

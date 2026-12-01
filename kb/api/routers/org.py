@@ -17,7 +17,10 @@ router = APIRouter(prefix="/org")
 
 
 def _company_name_for(services: Any, company_id: str) -> str:
-    """Best-effort display name from the user mirror's department entries."""
+    """Display name: the mirror column first, then department entries."""
+    for user in services.users_repo.list_by_company(company_id):
+        if user.company_name:
+            return user.company_name
     for user in services.users_repo.list_by_company(company_id):
         for department in user.departments:
             if str(department.get("company_id") or "") == company_id:

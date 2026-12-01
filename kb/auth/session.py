@@ -31,6 +31,7 @@ def issue_session(services: Services, identity: Identity) -> str:
         role=identity.role,
         company_id=identity.company_id,
         departments=[dict(d) for d in identity.departments],
+        company_name=identity.company_name,
     )
     user = services.users_repo.get_by_sub(identity.sub)
     payload: dict[str, Any] = {
@@ -64,6 +65,7 @@ def verify_session(services: Services, token: str) -> Identity:
         name=user.name,
         role=user.role,
         company_id=user.company_id,
+        company_name=user.company_name,
         user_id=user.id,
         departments=user.departments,
     )

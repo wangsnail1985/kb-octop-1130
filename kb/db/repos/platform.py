@@ -24,6 +24,7 @@ class UserRow:
     name: str
     role: str
     company_id: str
+    company_name: str
     departments: tuple[dict[str, str], ...]
     created_at: int
     updated_at: int
@@ -49,6 +50,7 @@ class UserRow:
             name=str(r["name"] or ""),
             role=str(r["role"] or "dept_user"),
             company_id=str(r["company_id"] or ""),
+            company_name=str(r["company_name"] or "") if "company_name" in frozenset(r.keys()) else "",
             departments=tuple(d for d in departments if isinstance(d, dict)),
             created_at=int(r["created_at"]),
             updated_at=int(r["updated_at"]),
@@ -61,10 +63,7 @@ class UserRow:
             "name": self.name,
             "role": self.role,
             "company_id": self.company_id,
-            "company_name": next(
-                (str(d.get("company_name") or "") for d in self.departments if d.get("company_name")),
-                "",
-            ),
+            "company_name": self.company_name,
             "departments": list(self.departments),
             "is_admin": self.is_admin,
         }
@@ -75,19 +74,26 @@ class UserRepo:
         self._db = db
 
     def upsert_from_claims(
-        self, *, sub: str, name: str, role: str, company_id: str, departments: list[dict[str, str]]
+        self,
+        *,
+        sub: str,
+        name: str,
+        role: str,
+        company_id: str,
+        departments: list[dict[str, str]],
+        company_name: str = "",
     ) -> UserRow:
         """Create or refresh the mirror row for one external identity."""
         ts = now_ts()
         with self._db.transaction() as conn:
             conn.execute(
-                "INSERT INTO users(sub, name, role, company_id, departments_json, "
-                "created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?) "
+                "INSERT INTO users(sub, name, role, company_id, company_name, departments_json, "
+                "created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) "
                 "ON CONFLICT(sub) DO UPDATE SET "
                 "name = excluded.name, role = excluded.role, "
-                "company_id = excluded.company_id, "
+                "company_id = excluded.company_id, company_name = excluded.company_name, "
                 "departments_json = excluded.departments_json, updated_at = excluded.updated_at",
-                (sub, name, role, company_id, json.dumps(departments or []), ts, ts),
+                (sub, name, role, company_id, company_name, json.dumps(departments or []), ts, ts),
             )
         row = self.get_by_sub(sub)
         if row is None:

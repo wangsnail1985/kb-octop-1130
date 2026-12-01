@@ -1928,3 +1928,25 @@
   display: flex;
   gap: 8px;
 }
+
+/* 知识库列表模式:单行 = 图标 + 创建部门/公司 */
+.listItemCompact {
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 8px 12px !important;
+  text-align: left;
+}
+
+.listItemCompact .listIcon {
+  flex: none;
+}
+
+.listItemOrg {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  color: var(--fn-text-primary, inherit);
+}
