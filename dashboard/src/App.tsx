@@ -44,6 +44,7 @@ function useAuthBootstrap() {
       const me = await authApi.me();
       setUser({
         ...me,
+        id: me.id ?? me.user_id ?? 0,
         username: me.username || me.sub,
         display_name: me.display_name ?? me.name,
         locale: me.locale || "zh",

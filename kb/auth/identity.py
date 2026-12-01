@@ -33,6 +33,7 @@ class Identity:
 
     def to_dict(self) -> dict[str, Any]:
         return {
+            "id": self.user_id,
             "sub": self.sub,
             "name": self.name,
             "role": self.role,

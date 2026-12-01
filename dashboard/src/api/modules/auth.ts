@@ -11,6 +11,7 @@ export interface KbDepartment {
 
 export interface KbUser {
   id: number;
+  user_id?: number;
   username?: string;
   display_name?: string | null;
   locale?: string;
