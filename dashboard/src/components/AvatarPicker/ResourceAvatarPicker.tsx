@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "antd";
-import { ImagePlus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import cx from "classnames";
 import { message } from "@/utils/antdMessage";
@@ -65,6 +65,29 @@ export function ResourceAvatarPicker({
     setLocalPreview(next);
   };
 
+  const handleUploadClick = () => {
+    if (!onPick) return;
+    void pickImageFile().then(async (file) => {
+      if (!file) return;
+      const err = validateAvatarFile(file, t);
+      if (err) {
+        message.error(err);
+        return;
+      }
+      replaceLocalPreview(URL.createObjectURL(file));
+      try {
+        await onPick(file);
+      } catch {
+        replaceLocalPreview(null);
+      }
+    });
+  };
+
+  const canUpload = Boolean(allowUpload && onPick);
+  const uploadLabel = hasPhoto
+    ? t("experts.avatarChange")
+    : t("experts.avatarUpload");
+
   return (
     <div className={styles.picker}>
       <div className={styles.pickerHead}>
@@ -80,109 +103,99 @@ export function ResourceAvatarPicker({
             icon={presetId}
             presets={presets}
             large={previewLarge}
+            className={cx(!hasPhoto && styles.previewPlain)}
           />
         )}
-        {allowUpload && onPick ? (
-          <div className={styles.actions}>
-            <Button
-              size="small"
-              icon={<ImagePlus size={14} />}
-              disabled={disabled}
-              onClick={() => {
-                void pickImageFile().then(async (file) => {
-                  if (!file) return;
-                  const err = validateAvatarFile(file, t);
-                  if (err) {
-                    message.error(err);
-                    return;
-                  }
-                  replaceLocalPreview(URL.createObjectURL(file));
-                  try {
-                    await onPick(file);
-                  } catch {
-                    replaceLocalPreview(null);
-                  }
-                });
-              }}
-            >
-              {hasPhoto ? t("experts.avatarChange") : t("experts.avatarUpload")}
-            </Button>
-            {hasPhoto && onRemove ? (
-              <Button
-                size="small"
-                disabled={disabled}
-                onClick={() => {
-                  replaceLocalPreview(null);
-                  void Promise.resolve(onRemove()).catch(() => undefined);
-                }}
-              >
-                {t("experts.avatarRemove")}
-              </Button>
-            ) : null}
-            <span className={styles.hint}>{t("experts.avatarHint")}</span>
-          </div>
+        {canUpload && hasPhoto && onRemove ? (
+          <Button
+            type="link"
+            size="small"
+            className={styles.removeBtn}
+            disabled={disabled}
+            onClick={() => {
+              replaceLocalPreview(null);
+              void Promise.resolve(onRemove()).catch(() => undefined);
+            }}
+          >
+            {t("experts.avatarRemove")}
+          </Button>
         ) : null}
       </div>
-      {presets.length > 0 && onSelectPreset ? (
-        <>
-          <div className={styles.presetLabel}>
-            {t("adminUsers.avatarSamples")}
-          </div>
-          <div className={styles.presetGrid}>
-            {presets.map((preset, index) => {
-              const selected =
-                !hasPhoto &&
-                (index === 0
-                  ? !presetId || presetId === preset.id
-                  : presetId === preset.id);
-              const label =
-                index === 0
-                  ? t("adminUsers.avatarDefault")
-                  : preset.labelKey
-                  ? t(preset.labelKey)
-                  : preset.label ?? preset.id;
-              const portrait = Boolean(preset.src);
-              const plain =
-                preset.tone === "plain" || (!portrait && !preset.bg);
-              const PresetIcon = preset.Icon;
-              return (
-                <button
-                  key={preset.id}
-                  type="button"
-                  className={cx(
-                    styles.preset,
-                    plain && styles.presetPlain,
-                    portrait && styles.presetPortrait,
-                    selected && styles.presetActive,
-                  )}
-                  style={
-                    plain || portrait
-                      ? undefined
-                      : { background: preset.bg, color: preset.fg }
-                  }
-                  disabled={disabled}
-                  aria-pressed={selected}
-                  aria-label={label}
-                  title={label}
-                  onClick={() => {
-                    replaceLocalPreview(null);
-                    void Promise.resolve(
-                      onSelectPreset(index === 0 ? null : preset.id),
-                    ).catch(() => undefined);
-                  }}
-                >
-                  {renderPreset ? (
-                    renderPreset({ preset, index, selected })
-                  ) : portrait ? (
-                    <img src={preset.src} alt="" />
-                  ) : PresetIcon ? (
-                    <PresetIcon size={plain ? 22 : 18} />
-                  ) : null}
-                </button>
-              );
-            })}
-          </div>
-        </>
+      {(presets.length > 0 && onSelectPreset) || canUpload ? (
+        <div className={styles.presetGrid}>
+          {onSelectPreset
+            ? presets.map((preset, index) => {
+                const selected =
+                  !hasPhoto &&
+                  (index === 0
+                    ? !presetId || presetId === preset.id
+                    : presetId === preset.id);
+                const label =
+                  index === 0
+                    ? t("adminUsers.avatarDefault")
+                    : preset.labelKey
+                    ? t(preset.labelKey)
+                    : preset.label ?? preset.id;
+                const portrait = Boolean(preset.src);
+                const plain =
+                  preset.tone === "plain" || (!portrait && !preset.bg);
+                const PresetIcon = preset.Icon;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    className={cx(
+                      styles.preset,
+                      plain && styles.presetPlain,
+                      portrait && styles.presetPortrait,
+                      selected && styles.presetActive,
+                    )}
+                    style={
+                      plain || portrait
+                        ? undefined
+                        : { background: preset.bg, color: preset.fg }
+                    }
+                    disabled={disabled}
+                    aria-pressed={selected}
+                    aria-label={label}
+                    title={label}
+                    onClick={() => {
+                      replaceLocalPreview(null);
+                      void Promise.resolve(
+                        onSelectPreset(index === 0 ? null : preset.id),
+                      ).catch(() => undefined);
+                    }}
+                  >
+                    {renderPreset ? (
+                      renderPreset({ preset, index, selected })
+                    ) : portrait ? (
+                      <img src={preset.src} alt="" />
+                    ) : PresetIcon ? (
+                      <PresetIcon size={plain ? 20 : 18} />
+                    ) : null}
+                  </button>
+                );
+              })
+            : null}
+          {canUpload ? (
+            <button
+              type="button"
+              className={cx(
+                styles.preset,
+                styles.presetPlain,
+                styles.presetUpload,
+                hasPhoto && styles.presetActive,
+              )}
+              disabled={disabled}
+              aria-pressed={hasPhoto}
+              aria-label={uploadLabel}
+              title={uploadLabel}
+              onClick={handleUploadClick}
+            >
+              <Plus size={20} />
+            </button>
+          ) : null}
+        </div>
       ) : null}
     </div>
   );

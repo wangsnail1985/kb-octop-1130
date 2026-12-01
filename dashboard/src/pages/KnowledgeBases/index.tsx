@@ -98,7 +98,6 @@ import DocumentPreviewCore from "../../components/DocumentPreviewCore";
 import DocumentPreviewLoading from "../../components/DocumentPreviewLoading";
 import Markdown from "../../components/Markdown";
 import StreamSetupGuide from "../../components/StreamSetupGuide/StreamSetupGuide";
-import { CopyableResourceId } from "../../components/CopyableResourceId";
 import { TextAssistBar } from "../../components/TextAssistBar";
 import { useCardTableView } from "../../hooks/useCardTableView";
 import { useHorizontalResize } from "../../hooks/useHorizontalResize";
@@ -2596,19 +2595,6 @@ export default function KnowledgeBasesPage() {
                             owned
                             ownerName={formatKnowledgeOwner(base)}
                           />
-                          <div
-                            className={styles.listId}
-                            onClick={(event) => event.stopPropagation()}
-                          >
-                            <CopyableResourceId
-                              inline
-                              valueOnly
-                              className={styles.listIdButton}
-                              label={t("knowledgeBases.baseId")}
-                              value={base.id}
-                              copyTitle={t("knowledgeBases.copyBaseId")}
-                            />
-                          </div>
                           {canManageKnowledgeBase(base, user) ? (
                             <Tooltip title={t("common.edit")} placement="top">
                               <button
@@ -2624,7 +2610,7 @@ export default function KnowledgeBasesPage() {
                               </button>
                             </Tooltip>
                           ) : null}
-                          {canManageKnowledgeBase(base, user) || usable ? (
+                          {canManageKnowledgeBase(base, user) ? (
                             <Dropdown
                               menu={{ items: baseMenuItems(base) }}
                               trigger={["click"]}
@@ -2665,11 +2651,6 @@ export default function KnowledgeBasesPage() {
                             })}
                           </span>
                           <div className={styles.listMetaEnd}>
-                            <Tag className={styles.listCountTag}>
-                              {t("knowledgeBases.documentCount", {
-                                count: base.doc_count,
-                              })}
-                            </Tag>
                             {base.default_open ? (
                               <div className={styles.listMetaBadges}>
                                 <span
@@ -2682,6 +2663,14 @@ export default function KnowledgeBasesPage() {
                                 </span>
                               </div>
                             ) : null}
+                            <span
+                              className={styles.listFileCount}
+                              title={t("knowledgeBases.fileCount", {
+                                count: base.doc_count,
+                              })}
+                            >
+                              {base.doc_count}
+                            </span>
                           </div>
                         </div>
                       </div>
@@ -4030,9 +4019,9 @@ export default function KnowledgeBasesPage() {
                 }
               >
                 <Radio value="department">{t("knowledgeBases.audienceDepartment", "本部门")}</Radio>
-                <Radio value="company">{t("knowledgeBases.audienceCompany", "所有人")}</Radio>
-                <Radio value="role_manager">{t("knowledgeBases.audienceManager", "管理层")}</Radio>
-                <Radio value="role_staff">{t("knowledgeBases.audienceStaff", "普通员工")}</Radio>
+                <Radio value="company">{t("knowledgeBases.audienceCompany", "不限")}</Radio>
+                <Radio value="role_manager">{t("knowledgeBases.audienceManager", "老师")}</Radio>
+                <Radio value="role_staff">{t("knowledgeBases.audienceStaff", "学生")}</Radio>
               </Radio.Group>
             </div>
           </div>

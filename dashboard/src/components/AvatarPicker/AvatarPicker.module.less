@@ -5,11 +5,12 @@
 
 .picker {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
   /* Spacing comes from the wrapping Form.Item — avoid double gap. */
   margin-bottom: 0;
-  padding: 12px;
+  padding: 12px 14px;
   border: 1px solid var(--fn-card-border-normal);
   border-radius: 14px;
   background: var(--fn-bg-primary);
@@ -17,13 +18,18 @@
 
 .pickerHead {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding-right: 14px;
+  border-right: 1px solid var(--fn-border-secondary);
 }
 
 .preview {
-  width: 56px;
-  height: 56px;
+  width: 60px;
+  height: 60px;
   border-radius: 16px;
   display: inline-flex;
   align-items: center;
@@ -38,9 +44,22 @@
   }
 
   svg {
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
   }
+}
+
+.previewPlain {
+  color: var(--fn-color-brand, #1570ef);
+  background: color-mix(in srgb, var(--fn-color-brand, #1570ef) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--fn-color-brand, #1570ef) 24%, transparent);
+}
+
+.removeBtn {
+  height: auto !important;
+  padding: 0 !important;
+  font-size: 12px !important;
+  line-height: 1.4 !important;
 }
 
 .previewLarge {
@@ -84,22 +103,28 @@
 }
 
 .presetGrid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
 }
 
 .preset {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  border: 2px solid transparent;
+  border: 1.5px solid transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 0;
   cursor: pointer;
   background: transparent;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 
   svg {
     width: 18px;
@@ -128,24 +153,61 @@
 .presetActive {
   border-color: var(--fn-color-brand, #1570ef);
   box-shadow: 0 0 0 2px
-    color-mix(in srgb, var(--fn-color-brand, #1570ef) 24%, transparent);
+    color-mix(in srgb, var(--fn-color-brand, #1570ef) 20%, transparent);
 }
 
 .presetPlain {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 10px;
   background: transparent;
   color: var(--fn-text-secondary);
   overflow: hidden;
 
   svg {
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
+  }
+
+  &:hover:not(:disabled) {
+    background: var(--fn-bg-hover);
+    color: var(--fn-text-primary);
   }
 
   &.presetActive {
-    background: transparent;
+    background: color-mix(in srgb, var(--fn-color-brand, #1570ef) 10%, transparent);
     color: var(--fn-color-brand, #1570ef);
+  }
+}
+
+.presetUpload {
+  border-color: var(--fn-border-secondary);
+  border-style: dashed;
+
+  &:hover:not(:disabled) {
+    border-color: var(--fn-color-brand, #1570ef);
+    color: var(--fn-color-brand, #1570ef);
+  }
+
+  &.presetActive {
+    border-style: solid;
+    border-color: var(--fn-color-brand, #1570ef);
+  }
+}
+
+@media (max-width: 480px) {
+  .picker {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pickerHead {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding-right: 0;
+    padding-bottom: 10px;
+    border-right: none;
+    border-bottom: 1px solid var(--fn-border-secondary);
   }
 }

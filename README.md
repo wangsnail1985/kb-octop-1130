@@ -23,7 +23,7 @@ cp .env.example .env
 # 启动（自动加载项目根目录 .env；默认 SQLite ./data/kb.db，端口 8100）
 uv run kb-octop
 
-# 导入校园 Mock 数据（1 系统管理员 / 5 所学校 / 25 部门 / 125 知识库）
+# 导入校园 Mock 数据（1 系统管理员 / 5 所学校 / 25 部门 / 125 知识库，详见 mock/README.md）
 uv run python scripts/seed_mock.py --reset
 ```
 

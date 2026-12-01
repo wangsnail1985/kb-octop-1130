@@ -2,6 +2,23 @@
 
 本文件记录 kb-octop-1130 的版本变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## [0.2.2] - 2026-12-01
+
+### 变更
+- **知识库卡片精简与文件数展示**（`dashboard/src/pages/KnowledgeBases/index.tsx`、`index.module.less`）：
+  - 移除卡片标题栏中的短 ID 复制按钮（`CopyableResourceId`）和原底部「X 个文档」标签；
+  - 在卡片右下角与「创建者」同行位置以纯数字展示文件数量（悬停保留「X 个文件」提示）；
+  - 修正「更多」（`...`）菜单按钮的权限判断为 `canManageKnowledgeBase`，对只读用户不再渲染空白下拉菜单。
+- **头像选择器紧凑布局改版**（`dashboard/src/components/AvatarPicker/ResourceAvatarPicker.tsx`、`AvatarPicker.module.less`）：
+  - 移除头像上传说明文案（`experts.avatarHint`）与顶部文字上传按钮；
+  - 将自定义上传入口改为虚线圆角 `+` 图标按钮，放置在示例图标网格末尾（「文」字图标右侧），已上传时高亮为选中态并在预览下方提供紧凑「移除」按钮；
+  - 整体重构为紧凑的左右两栏布局：左侧 60×60 结果预览槽（默认图标带柔和品牌淡底）加竖向分割线，右侧 2 行 × 7 列对称网格（13 个预设图标 + 1 个 `+` 按钮），窄屏自动回落为上下排列。
+- **「谁可以使用」选项校园化文案**（`dashboard/src/pages/KnowledgeBases/index.tsx`、`zh.json`、`en.json`）：
+  - 「所有人」改为「不限」（`Unlimited`），「管理层」改为「老师」（`Teachers`），「普通员工」改为「学生」（`Students`），同步补充 `fileCount` 及四档可见范围的中英文翻译键。
+
+### 新增
+- **智慧校园 Mock 数据使用说明文档**（`mock/README.md`，并在 `README.md` 补充引用）：包含数据集结构、导入/重置命令、5 校 25 部门账号速查表、开发登录页表单填写示例（含避免默认 `c_demo` 覆盖的注意事项）、各角色预期权限结果及 `curl` 校验示例。
+
 ## [0.2.1] - 2026-12-01
 
 ### 变更
