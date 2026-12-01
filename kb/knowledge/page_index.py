@@ -261,9 +261,12 @@ def _parse_node_ids(reply: str) -> list[str]:
 
 
 def _provider(provider_repo: Any, provider_id: str) -> Any | None:
-    if provider_repo is None or not provider_id.isdigit():
+    if provider_repo is None or not provider_id:
         return None
-    return provider_repo.get(int(provider_id))
+    try:
+        return provider_repo.get(provider_id)
+    except (TypeError, ValueError):
+        return None
 
 
 def get_pageindex_llm_capability(settings_get: Any, provider_repo: Any = None) -> dict[str, Any]:

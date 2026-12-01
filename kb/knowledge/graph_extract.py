@@ -66,9 +66,12 @@ def _as_bool(value: str | None) -> bool:
 
 
 def _provider(provider_repo: Any, provider_id: str) -> Any | None:
-    if provider_repo is None or not provider_id.isdigit():
+    if provider_repo is None or not provider_id:
         return None
-    return provider_repo.get(int(provider_id))
+    try:
+        return provider_repo.get(provider_id)
+    except (TypeError, ValueError):
+        return None
 
 
 def graph_models(provider: Any) -> list[dict[str, str]]:

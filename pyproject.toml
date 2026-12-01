@@ -1,6 +1,6 @@
 [project]
 name = "kb-octop"
-version = "0.1.0"
+version = "0.2.0"
 description = "Standalone multi-tenant knowledge-base service (extracted from Octop, kb-octop-1130)"
 requires-python = ">=3.12"
 dependencies = [

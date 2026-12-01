@@ -17,15 +17,11 @@ uv venv && uv pip install -e .
 # 前端(产物输出到 dashboard/dist,服务自动挂载)
 cd dashboard && npm install && npm run build && cd ..
 
-# 配置(可选;默认 SQLite ./data/kb.db,端口 8100)
-export KB_DATA_DIR=./data
-export KB_PORT=8110
+# 配置模型（复制模板为 .env 并填入 Key，启动后自动启用知识库，Key 不落库）
+cp .env.example .env
 
-# 启动
+# 启动（自动加载项目根目录 .env；默认 SQLite ./data/kb.db，端口 8100）
 uv run kb-octop
-
-# 初始配置:从 Octop 实例库迁移模型 provider 与知识库设置
-uv run python scripts/seed_provider.py --from-octop "D:/octop-origin/.octop-data/octop.db" --provider-name qwen
 ```
 
 登录:未配置外部 OIDC 时,`/login` 提供**开发登录**(按外部系统契约填 sub/角色/公司/部门);配置后走 OIDC 授权码流程:
@@ -100,6 +96,12 @@ tests/                  pytest(内存 SQLite + 假嵌入,无需网络)
 | `KB_SECRET_KEY` | 派生值 | 会话 JWT 签名密钥(生产必设) |
 | `KB_OIDC_*` | — | 外部用户系统 OIDC 配置 |
 | `KB_DEFAULT_TIMEZONE` | `Asia/Shanghai` | 展示时区 |
+| `KB_ENV_FILE` | `./.env` | 自定义 `.env` 路径（设为空串可禁用自动加载） |
+| `KB_MODEL_PROVIDER` | `env` | 模型服务商名称 |
+| `KB_MODEL_BASE_URL` | — | OpenAI 兼容模型接口地址 |
+| `KB_MODEL_API_KEY` | — | 模型 API Key（仅保留在环境变量/`.env`，不存入数据库） |
+| `KB_EMBEDDING_MODEL` | — | 远程向量模型 ID（与上两项配齐后自动启用知识库） |
+| `KB_OCR_MODEL` / `KB_RERANK_MODEL` / `KB_GRAPH_MODEL` / `KB_PAGEINDEX_LLM_MODEL` | — | 可选扩展模型（各自支持 `KB_<ROLE>_BASE_URL` / `KB_<ROLE>_API_KEY` 覆盖） |
 
 ## 与设计文档的偏差
 

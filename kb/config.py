@@ -86,6 +86,9 @@ def _env(name: str, default: str = "") -> str:
 
 
 def load_config() -> AppConfig:
+    from kb.model_config import load_env_file
+
+    load_env_file()
     data_dir = Path(_env("KB_DATA_DIR", "./data")).expanduser().resolve()
     url = os.environ.get("KB_DATABASE_URL") or None
     if url:

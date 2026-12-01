@@ -53,9 +53,12 @@ def rerank_models(provider: Any) -> list[dict[str, str]]:
 
 
 def _provider(provider_repo: Any, provider_id: str) -> Any | None:
-    if provider_repo is None or not provider_id.isdigit():
+    if provider_repo is None or not provider_id:
         return None
-    return provider_repo.get(int(provider_id))
+    try:
+        return provider_repo.get(provider_id)
+    except (TypeError, ValueError):
+        return None
 
 
 def _ready(provider: Any | None, model: str) -> bool:
@@ -116,7 +119,9 @@ def rerank_scores(services: Any, query: str, texts: list[str]) -> list[float] | 
     capability = get_rerank_capability(services.settings_repo.get, services.provider_repo)
     if not capability["usable"] or not texts:
         return None
-    provider = services.provider_repo.get(int(capability["provider_id"]))
+    provider = _provider(services.provider_repo, capability["provider_id"])
+    if provider is None:
+        return None
     headers: dict[str, str] = {"Authorization": f"Bearer {provider.api_key}"}
     extra = ensure_opencode_session_header(
         getattr(provider, "name", None),

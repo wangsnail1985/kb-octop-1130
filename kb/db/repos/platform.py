@@ -365,17 +365,27 @@ class ProviderRepo:
             raise RuntimeError(f"provider upsert failed: {name}")
         return row
 
+    @staticmethod
+    def _hydrate(row: ProviderRow) -> ProviderRow:
+        from dataclasses import replace
+        from kb.model_config import resolve_provider_api_key
+
+        resolved_key = resolve_provider_api_key(row)
+        if resolved_key == row.api_key:
+            return row
+        return replace(row, api_key=resolved_key)
+
     def get(self, provider_id: str) -> ProviderRow | None:
         with self._db.connect() as conn:
             r = conn.execute(
                 "SELECT * FROM model_providers WHERE provider_id = ?", (provider_id,)
             ).fetchone()
-        return ProviderRow.from_row(r) if r else None
+        return self._hydrate(ProviderRow.from_row(r)) if r else None
 
     def list_all(self) -> list[ProviderRow]:
         with self._db.connect() as conn:
             rows = conn.execute("SELECT * FROM model_providers ORDER BY id").fetchall()
-        return map_rows(rows, ProviderRow)
+        return [self._hydrate(row) for row in map_rows(rows, ProviderRow)]
 
     def delete(self, provider_id: str) -> bool:
         with self._db.transaction() as conn:

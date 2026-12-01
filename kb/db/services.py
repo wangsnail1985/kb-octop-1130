@@ -28,7 +28,7 @@ def build_services(config: AppConfig) -> Services:
     config.data_dir.mkdir(parents=True, exist_ok=True)
     db = open_database(config)
     run_migrations(db)
-    return Services(
+    services = Services(
         config=config,
         db=db,
         knowledge_repo=KnowledgeRepo(db),
@@ -37,6 +37,10 @@ def build_services(config: AppConfig) -> Services:
         users_repo=UserRepo(db),
         apikey_repo=ApiKeyRepo(db),
     )
+    from kb.model_config import apply_env_model_config
+
+    apply_env_model_config(services)
+    return services
 
 
 _services: Services | None = None
