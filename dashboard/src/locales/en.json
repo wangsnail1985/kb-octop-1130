@@ -446,8 +446,8 @@
     "allowDownloadHint": "When off, other users who can view this package cannot export it as a ZIP. The creator and admins can still download it."
   },
   "knowledgeBases": {
-    "title": "Knowledge Bases",
-    "subtitle": "Upload and index documents for retrieval in chat, and share them if needed",
+    "title": "Campus Knowledge Base",
+    "subtitle": "Smart Campus Data Foundation",
     "featureTitle": "Enable Knowledge Bases",
     "settingsTitle": "Knowledge base settings",
     "settingsLead": "Instance-wide switch. When on, configure an embedding model. When off, knowledge bases are unavailable for everyone.",

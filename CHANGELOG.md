@@ -2,6 +2,19 @@
 
 本文件记录 kb-octop-1130 的版本变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## [0.2.1] - 2026-12-01
+
+### 变更
+- **页面标题与副标题**：中文主标题调整为「校级知识库」，副标题调整为「智慧校园数据底座」（同步更新英文文案与浏览器标签标题）。
+
+### 新增
+- **智慧校园 Mock 数据集与导入脚本**（`mock/campus_mock.json`、`scripts/seed_mock.py`）：
+  - 1 个系统管理员：`admin`（`system_admin`）
+  - 5 所学校（`school01`~`school05`），对应学校管理员 `sadmin01`~`sadmin05`（`company_admin`）
+  - 每校 5 个部门（共 25 个部门），部门管理员显示名 `padmin01`~`padmin05`（全局唯一登录账号 `s01_padmin01`~`s05_padmin05`，`dept_admin`）
+  - 每部门 5 个知识库：`kb01`~`kb05`（共 125 个部门级知识库，`scope=department`）
+  - 支持幂等导入（`uv run python scripts/seed_mock.py`）与清空重建（`--reset`，保留模型配置）。
+
 ## [0.2.0] - 2026-12-01
 
 ### 新增
