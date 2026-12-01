@@ -2442,13 +2442,27 @@ export default function KnowledgeBasesPage() {
                     {t("knowledgeBases.create")}
                   </Button>
                 ) : null}
-                <Tooltip title={t("common.refresh")}>
-                  <Button
-                    icon={<RefreshCw size={15} />}
-                    loading={refreshing}
-                    onClick={() => void refresh()}
-                  />
-                </Tooltip>
+                <div className={styles.listActionsEnd}>
+                  {canCreateKnowledge ? (
+                    <Tooltip title={t("knowledgeBases.create")}>
+                      <Button
+                        className={styles.listActionIconBtn}
+                        icon={<Plus size={15} />}
+                        aria-label={t("knowledgeBases.create")}
+                        disabled={!usable || atBaseLimit}
+                        onClick={openCreate}
+                      />
+                    </Tooltip>
+                  ) : null}
+                  <Tooltip title={t("common.refresh")}>
+                    <Button
+                      className={styles.listActionIconBtn}
+                      icon={<RefreshCw size={15} />}
+                      loading={refreshing}
+                      onClick={() => void refresh()}
+                    />
+                  </Tooltip>
+                </div>
               </div>
               {loading ? (
                 <div className={styles.centered}>
