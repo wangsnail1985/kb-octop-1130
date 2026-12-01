@@ -12,8 +12,9 @@ from kb.auth.identity import Identity
 from kb.errors import ErrorCode, OctopError
 
 # Roles allowed to create each scope of knowledge base.
+# 部门用户(dept_user)不建库:纯只读消费者(§角色视图需求)。
 CREATE_ALLOWED: dict[str, set[str]] = {
-    "personal": {"system_admin", "company_admin", "dept_admin", "dept_user"},
+    "personal": {"system_admin", "company_admin", "dept_admin"},
     "company": {"system_admin", "company_admin"},
     "department": {"system_admin", "dept_admin"},
 }

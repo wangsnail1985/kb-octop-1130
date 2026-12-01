@@ -286,6 +286,11 @@ export default function KnowledgeBasesPage() {
   const timeZone = useServerTimezone();
   const user = useCurrentUser();
   const canConfigureKb = userCan(user, "knowledge_settings");
+  // 部门用户不建库,纯只读消费者;管理员三角色可建(与后端 CREATE_ALLOWED 对齐)。
+  const canCreateKnowledge =
+    user?.role === "system_admin" ||
+    user?.role === "company_admin" ||
+    user?.role === "dept_admin";
   const { viewMode, setViewMode, showCardView } = useCardTableView(
     loadDocsViewMode(),
   );
@@ -2395,13 +2400,15 @@ export default function KnowledgeBasesPage() {
             <div className={styles.emptyDocsHint}>
               {t("knowledgeBases.emptyDocsHint", "上传文档建立索引,支持拖拽到本页上传。")}
             </div>
-            <Button
-              icon={<Plus size={14} />}
-              onClick={openCreate}
-              disabled={atBaseLimit}
-            >
-              {t("knowledgeBases.create")}
-            </Button>
+            {canCreateKnowledge ? (
+              <Button
+                icon={<Plus size={14} />}
+                onClick={openCreate}
+                disabled={atBaseLimit}
+              >
+                {t("knowledgeBases.create")}
+              </Button>
+            ) : null}
           </div>
         </div>
       ) : (
@@ -2425,14 +2432,16 @@ export default function KnowledgeBasesPage() {
                 </span>
               </div>
               <div className={styles.listActions}>
-                <Button
-                  type="primary"
-                  icon={<Plus size={15} />}
-                  disabled={!usable || atBaseLimit}
-                  onClick={openCreate}
-                >
-                  {t("knowledgeBases.create")}
-                </Button>
+                {canCreateKnowledge ? (
+                  <Button
+                    type="primary"
+                    icon={<Plus size={15} />}
+                    disabled={!usable || atBaseLimit}
+                    onClick={openCreate}
+                  >
+                    {t("knowledgeBases.create")}
+                  </Button>
+                ) : null}
                 <Tooltip title={t("common.refresh")}>
                   <Button
                     icon={<RefreshCw size={15} />}

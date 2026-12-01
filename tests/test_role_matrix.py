@@ -40,14 +40,18 @@ class TestCreatePermissions:
         assert response.json()["scope"] == "department"
         assert response.json()["department_id"] == "d_a1"
 
-    def test_dept_user_only_personal(self, client: Any, actors: Any) -> None:
-        personal = create_base(client, actors.dept_user_a1, "个人笔记")
-        assert personal.status_code == 201
-        assert personal.json()["scope"] == "personal"
-        forbidden = create_base(client, actors.dept_user_a1, "越权公司库", scope="company")
-        assert forbidden.status_code == 403
-        forbidden_dept = create_base(client, actors.dept_user_a1, "越权部门库", scope="department")
-        assert forbidden_dept.status_code == 403
+    def test_dept_user_cannot_create_any(self, client: Any, actors: Any) -> None:
+        """部门用户不建库:纯只读消费者,任何 scope 都拒绝。"""
+        for scope in (None, "personal", "company", "department"):
+            body: dict[str, Any] = {"name": f"越权建库-{scope or 'default'}"}
+            if scope:
+                body["scope"] = scope
+            response = client.post(
+                "/api/knowledge-bases",
+                json=body,
+                headers={"Authorization": f"Bearer {actors.dept_user_a1}"},
+            )
+            assert response.status_code == 403, (scope, response.text)
 
     def test_company_admin_cannot_create_department(self, client: Any, actors: Any) -> None:
         response = create_base(client, actors.co_admin_a, "越权部门库", scope="department")
