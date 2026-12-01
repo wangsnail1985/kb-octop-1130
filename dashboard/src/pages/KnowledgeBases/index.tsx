@@ -2466,8 +2466,22 @@ export default function KnowledgeBasesPage() {
                     localStorage.setItem(BASE_VIEW_STORAGE_KEY, mode);
                   }}
                   options={[
-                    { value: "card", label: t("knowledgeBases.viewCard", "卡片") },
-                    { value: "list", label: t("knowledgeBases.baseViewList", "列表") },
+                    {
+                      value: "card",
+                      label: (
+                        <span aria-label={t("knowledgeBases.viewCard", "卡片")}>
+                          <LayoutGrid size={14} />
+                        </span>
+                      ),
+                    },
+                    {
+                      value: "list",
+                      label: (
+                        <span aria-label={t("knowledgeBases.baseViewList", "列表")}>
+                          <ListIcon size={14} />
+                        </span>
+                      ),
+                    },
                   ]}
                 />
                 <div className={styles.listActionsEnd}>
