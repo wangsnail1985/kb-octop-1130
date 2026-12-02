@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ConfigProvider, theme as antdTheme } from "antd";
+import { App as AntdApp, ConfigProvider, theme as antdTheme } from "antd";
 import zhCN from "antd/locale/zh_CN";
 import enUS from "antd/locale/en_US";
 
@@ -103,21 +103,23 @@ export default function App() {
           colorScheme === "dark" ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
       }}
     >
-      <CurrentUserProvider user={compatUser} setUser={setUser}>
-        <Routes>
-          <Route path="/login" element={<LoginPage />} />
-          <Route
-            path="/knowledge-bases"
-            element={
-              <Protected>
-                <KnowledgeBasesPage />
-              </Protected>
-            }
-          />
-          <Route path="*" element={<Navigate to="/knowledge-bases" replace />} />
-        </Routes>
-      </CurrentUserProvider>
-    </ConfigProvider>
+      <AntdApp>
+        <CurrentUserProvider user={compatUser} setUser={setUser}>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route
+              path="/knowledge-bases"
+              element={
+                <Protected>
+                  <KnowledgeBasesPage />
+                </Protected>
+              }
+            />
+            <Route path="*" element={<Navigate to="/knowledge-bases" replace />} />
+          </Routes>
+        </CurrentUserProvider>
+      </AntdApp>
+      </ConfigProvider>
   );
 }
 

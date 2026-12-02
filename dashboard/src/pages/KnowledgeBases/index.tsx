@@ -4,7 +4,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type CSSProperties,
   type DragEvent,
 } from "react";
 import {
@@ -12,7 +11,6 @@ import {
   App,
   Button,
   Drawer,
-  Dropdown,
   Empty,
   Form,
   Input,
@@ -31,7 +29,7 @@ import {
   Tree,
   Typography,
 } from "antd";
-import type { MenuProps, TreeDataNode } from "antd";
+import type { TreeDataNode } from "antd";
 import type { InputRef } from "antd/es/input";
 import { ResizableTable } from "@/components/ResizableTable";
 import {
@@ -42,6 +40,8 @@ import {
 
   ChevronLeft,
   ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
   Download,
   Eye,
   FilePlus,
@@ -56,14 +56,12 @@ import {
   Minimize2,
   Building2,
   FileStack,
-  MoreHorizontal,
   Pencil,
   PencilLine,
   Plus,
   RefreshCw,
   Search,
   Settings,
-  Signpost,
   Trash2,
   Waypoints,
   X,
@@ -742,16 +740,6 @@ export default function KnowledgeBasesPage() {
   const dragDepthRef = useRef(0);
   const [dragActive, setDragActive] = useState(false);
   const detailRequestGate = useRef(createDetailRequestGate());
-  const {
-    size: sidebarWidth,
-    isResizing,
-    onResizeStart,
-  } = useHorizontalResize({
-    min: 220,
-    max: 480,
-    defaultSize: 280,
-    storageKey: "octop:knowledge-bases:sidebar-width",
-  });
   const { collapsed: listPanelCollapsed, toggle: toggleListPanel } =
     useListPanelCollapsed("octop:knowledge-bases:list-collapsed");
   const { collapsed: docTreeCollapsed, toggle: toggleDocTree } =
@@ -1337,35 +1325,6 @@ export default function KnowledgeBasesPage() {
       okButtonProps: { danger: true },
       onOk: () => deleteBase(base),
     });
-  };
-
-  const baseMenuItems = (base: KnowledgeBase): MenuProps["items"] => {
-    const canManage = canManageKnowledgeBase(base, user);
-    const items: MenuProps["items"] = [];
-    if (canManage) {
-      items.push(
-        {
-          key: "edit",
-          icon: <Pencil size={14} />,
-          label: t("common.edit"),
-          onClick: ({ domEvent }) => {
-            domEvent.stopPropagation();
-            openEdit(base);
-          },
-        },
-        {
-          key: "delete",
-          icon: <Trash2 size={14} />,
-          label: t("common.delete"),
-          danger: true,
-          onClick: ({ domEvent }) => {
-            domEvent.stopPropagation();
-            confirmDeleteBase(base);
-          },
-        },
-      );
-    }
-    return items;
   };
 
   const saveFeature = async (confirmed = false) => {
@@ -2442,16 +2401,7 @@ export default function KnowledgeBasesPage() {
         </div>
       ) : (
         <div
-          className={cx(
-            styles.layout,
-            isResizing && styles.layoutResizing,
-            isMobile && styles.layoutMobile,
-          )}
-          style={
-            {
-              "--knowledge-bases-sidebar-width": `${sidebarWidth}px`,
-            } as CSSProperties
-          }
+          className={cx(styles.layout, isMobile && styles.layoutMobile)}
         >
           {showListPanel ? (
             <aside className={styles.baseList}>
@@ -2486,22 +2436,33 @@ export default function KnowledgeBasesPage() {
                 <div className={styles.listActionsEnd}>
                   {canCreateKnowledge ? (
                     <Tooltip title={t("knowledgeBases.create")}>
-                      <Button
-                        className={styles.listActionIconBtn}
-                        icon={<Plus size={15} />}
+                      <button
+                        type="button"
+                        className={styles.iconGhostBtn}
                         aria-label={t("knowledgeBases.create")}
                         disabled={!usable || atBaseLimit}
                         onClick={openCreate}
-                      />
+                      >
+                        <Plus size={16} strokeWidth={1.8} />
+                      </button>
                     </Tooltip>
                   ) : null}
                   <Tooltip title={t("common.refresh")}>
-                    <Button
-                      className={styles.listActionIconBtn}
-                      icon={<RefreshCw size={15} />}
-                      loading={refreshing}
+                    <button
+                      type="button"
+                      className={styles.iconGhostBtn}
+                      aria-label={t("common.refresh")}
+                      disabled={refreshing}
                       onClick={() => void refresh()}
-                    />
+                    >
+                      <RefreshCw
+                        size={16}
+                        strokeWidth={1.8}
+                        className={
+                          refreshing ? styles.iconGhostBtnSpin : undefined
+                        }
+                      />
+                    </button>
                   </Tooltip>
                 </div>
               </div>
@@ -2611,20 +2572,25 @@ export default function KnowledgeBasesPage() {
                             </Tooltip>
                           ) : null}
                           {canManageKnowledgeBase(base, user) ? (
-                            <Dropdown
-                              menu={{ items: baseMenuItems(base) }}
-                              trigger={["click"]}
-                              placement="bottomRight"
+                            <Tooltip
+                              title={t("common.delete")}
+                              placement="top"
                             >
                               <button
                                 type="button"
-                                className={styles.listMoreBtn}
-                                aria-label={t("common.more")}
-                                onClick={(event) => event.stopPropagation()}
+                                className={cx(
+                                  styles.listMoreBtn,
+                                  styles.listDeleteBtn,
+                                )}
+                                aria-label={t("common.delete")}
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  confirmDeleteBase(base);
+                                }}
                               >
-                                <MoreHorizontal size={15} />
+                                <Trash2 size={14} />
                               </button>
-                            </Dropdown>
+                            </Tooltip>
                           ) : null}
                         </div>
                         <Tooltip
@@ -2679,53 +2645,6 @@ export default function KnowledgeBasesPage() {
                 />
               )}
             </aside>
-          ) : null}
-          {!isMobile ? (
-            <div
-              data-split-divider=""
-              className={cx(
-                styles.splitDivider,
-                listPanelCollapsed && styles.splitDividerCollapsed,
-              )}
-            >
-              {!listPanelCollapsed ? (
-                <div
-                  className={styles.resizeHandle}
-                  role="separator"
-                  aria-orientation="vertical"
-                  aria-label={t("knowledgeBases.resizeSidebar")}
-                  onPointerDown={onResizeStart}
-                />
-              ) : null}
-              <Tooltip
-                title={
-                  listPanelCollapsed
-                    ? t("knowledgeBases.expandListPanel")
-                    : t("knowledgeBases.collapseListPanel")
-                }
-              >
-                <button
-                  type="button"
-                  className={styles.listPanelEdgeToggle}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    toggleListPanel();
-                  }}
-                  onMouseDown={(event) => event.stopPropagation()}
-                  aria-label={
-                    listPanelCollapsed
-                      ? t("knowledgeBases.expandListPanel")
-                      : t("knowledgeBases.collapseListPanel")
-                  }
-                >
-                  {listPanelCollapsed ? (
-                    <ChevronRight size={14} strokeWidth={2} />
-                  ) : (
-                    <ChevronLeft size={14} strokeWidth={2} />
-                  )}
-                </button>
-              </Tooltip>
-            </div>
           ) : null}
           {showDetailPane ? (
             <section className={styles.detail}>
@@ -2790,15 +2709,37 @@ export default function KnowledgeBasesPage() {
                           <ChevronLeft size={18} />
                         </button>
                       ) : null}
+                      {!isMobile ? (
+                        <Tooltip
+                          title={
+                            listPanelCollapsed
+                              ? t("knowledgeBases.expandListPanel")
+                              : t("knowledgeBases.collapseListPanel")
+                          }
+                        >
+                          <button
+                            type="button"
+                            className={styles.iconGhostBtn}
+                            onClick={toggleListPanel}
+                            aria-label={
+                              listPanelCollapsed
+                                ? t("knowledgeBases.expandListPanel")
+                                : t("knowledgeBases.collapseListPanel")
+                            }
+                            aria-expanded={!listPanelCollapsed}
+                          >
+                            {listPanelCollapsed ? (
+                              <ChevronsRight size={16} strokeWidth={1.8} />
+                            ) : (
+                              <ChevronsLeft size={16} strokeWidth={1.8} />
+                            )}
+                          </button>
+                        </Tooltip>
+                      ) : null}
                       <nav
                         className={styles.pathBreadcrumb}
                         aria-label={t("knowledgeBases.pathBreadcrumb")}
                       >
-                        <Signpost
-                          size={14}
-                          className={styles.pathBreadcrumbIcon}
-                          aria-hidden
-                        />
                         {folderCrumbs.map((seg, index) => {
                           const isLast = index === folderCrumbs.length - 1;
                           return (
@@ -2935,24 +2876,6 @@ export default function KnowledgeBasesPage() {
                             max: documentCap,
                           })}
                     </span>
-                    {canWriteSelected ? (
-                      <Typography.Text
-                        type="secondary"
-                        className={styles.uploadHint}
-                        ellipsis={{ tooltip: true }}
-                      >
-                        {t(
-                          capability?.ocr?.usable
-                            ? "knowledgeBases.uploadHintOcr"
-                            : "knowledgeBases.uploadHint",
-                          {
-                            sizeMb: Math.round(
-                              limits.max_document_bytes / (1024 * 1024),
-                            ),
-                          },
-                        )}
-                      </Typography.Text>
-                    ) : null}
                   </div>
                   <div
                     className={cx(
@@ -3157,27 +3080,11 @@ export default function KnowledgeBasesPage() {
                                         ? t("knowledgeBases.folder")
                                         : `${formatBytes(
                                             document.byte_size,
-                                          )} · ${t(
-                                            "knowledgeBases.chunkCount",
-                                            {
-                                              count: document.chunk_count,
-                                            },
+                                          )} · ${formatServerDateTime(
+                                            document.created_at,
+                                            timeZone,
                                           )}`}
                                     </div>
-                                    {document.is_dir ? null : (
-                                      <div
-                                        className={styles.docCardMeta}
-                                        title={formatServerDateTime(
-                                          document.updated_at,
-                                          timeZone,
-                                        )}
-                                      >
-                                        {formatServerDateTime(
-                                          document.updated_at,
-                                          timeZone,
-                                        )}
-                                      </div>
-                                    )}
                                   </div>
                                 </div>
                                 <div className={styles.docCardFooter}>
@@ -3341,6 +3248,23 @@ export default function KnowledgeBasesPage() {
                           ]}
                         />
                       )}
+                      {canWriteSelected ? (
+                        <Typography.Text
+                          type="secondary"
+                          className={styles.uploadHintFooter}
+                        >
+                          {t(
+                            capability?.ocr?.usable
+                              ? "knowledgeBases.uploadHintOcr"
+                              : "knowledgeBases.uploadHint",
+                            {
+                              sizeMb: Math.round(
+                                limits.max_document_bytes / (1024 * 1024),
+                              ),
+                            },
+                          )}
+                        </Typography.Text>
+                      ) : null}
                     </div>
                   </div>
                 </div>

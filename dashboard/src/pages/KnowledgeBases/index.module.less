@@ -305,20 +305,18 @@
   background: var(--fn-bg-container);
 }
 
-.layoutResizing {
-  user-select: none;
-  cursor: col-resize;
-}
-
 .baseList {
   display: flex;
   flex-direction: column;
   gap: 12px;
   flex-shrink: 0;
-  width: var(--knowledge-bases-sidebar-width, 280px);
+  width: 280px;
   min-height: 0;
   padding: 16px;
-  background: var(--fn-bg-secondary);
+  /* Match the page header background (theme container color). */
+  background: var(--ant-color-bg-container);
+  /* Divider against the detail pane (same container background). */
+  border-right: 1px solid var(--fn-border-secondary);
 }
 
 .listPanelHeader {
@@ -327,6 +325,10 @@
   justify-content: space-between;
   gap: 8px;
   flex-shrink: 0;
+  min-height: 28px;
+  /* Center the header row on the same horizontal line as the detail
+     toolbar's fold toggle (detail padding-top 16 + toolbar padding-top 4). */
+  margin-top: 4px;
 }
 
 .listPanelTitle {
@@ -350,8 +352,54 @@
   margin-left: auto;
 }
 
-.listActionIconBtn {
+/* Icon ghost button shared by the list header actions and the sidebar fold
+   toggle (mirrors Octop navFold: borderless 28×28 square, transparent at
+   rest; tint and shadow only on hover/active). */
+.iconGhostBtn {
   flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fn-text-primary);
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover {
+    background: color-mix(in srgb, var(--fn-text-primary) 12%, transparent);
+    box-shadow: 0 1px 4px
+      color-mix(in srgb, var(--fn-text-primary) 16%, transparent);
+  }
+
+  &:active {
+    background: color-mix(in srgb, var(--fn-text-primary) 16%, transparent);
+    box-shadow: 0 1px 2px
+      color-mix(in srgb, var(--fn-text-primary) 12%, transparent);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    color: var(--fn-text-tertiary);
+    box-shadow: none;
+  }
+}
+
+.iconGhostBtnSpin {
+  animation: kbGhostIconSpin 0.8s linear infinite;
+}
+
+@keyframes kbGhostIconSpin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .list {
@@ -461,6 +509,14 @@
   &:hover {
     background: var(--fn-bg-hover);
     color: var(--fn-text-primary);
+  }
+}
+
+/* Delete variant of the list row icon button. */
+.listDeleteBtn {
+  &:hover {
+    background: color-mix(in srgb, var(--fn-color-danger) 15%, transparent);
+    color: var(--fn-color-danger);
   }
 }
 
@@ -575,85 +631,6 @@
   background: #e6f4ff;
 }
 
-.splitDivider {
-  position: relative;
-  flex-shrink: 0;
-  align-self: stretch;
-  width: 8px;
-  margin: 0 -1px;
-  z-index: 2;
-  background: var(--fn-border-secondary);
-}
-
-.splitDividerCollapsed {
-  width: 0;
-  margin: 0;
-  background: transparent;
-}
-
-.listPanelEdgeToggle {
-  position: absolute;
-  // Match the folder-tree toggle, which is centered in the file pane
-  // below the detail padding, toolbar, and path row (16+44+30 = 90).
-  top: calc(50% + 45px);
-  left: 50%;
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 44px;
-  padding: 0;
-  border: 1px solid var(--fn-border-secondary);
-  border-radius: 8px;
-  background: var(--fn-bg-elevated, var(--fn-bg-secondary));
-  color: var(--fn-text-secondary);
-  box-shadow: 0 1px 4px
-    color-mix(in srgb, var(--fn-text-primary) 8%, transparent);
-  cursor: pointer;
-  transform: translate(-50%, -50%);
-
-  &:hover {
-    border-color: var(--fn-border-primary);
-    background: var(--fn-bg-secondary);
-    color: var(--fn-text-primary);
-  }
-}
-
-.splitDividerCollapsed .listPanelEdgeToggle {
-  left: 8px;
-  transform: translate(0, -50%);
-}
-
-.resizeHandle {
-  position: absolute;
-  inset: 0;
-  cursor: col-resize;
-  z-index: 1;
-
-  &::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 2px;
-    height: 36px;
-    border-radius: 2px;
-    background: var(--fn-border-secondary);
-    opacity: 0.55;
-    transition:
-      opacity 0.15s,
-      background 0.15s;
-  }
-
-  &:hover::after,
-  .layoutResizing &::after {
-    opacity: 1;
-    background: var(--fn-text-tertiary);
-  }
-}
-
 .detail {
   position: relative;
   display: flex;
@@ -691,6 +668,10 @@
   gap: 6px;
   min-width: 0;
   overflow: hidden;
+  /* The 32px action buttons on the right make this toolbar row taller than
+     the 28px fold toggle; top-align so the toggle stays on the same
+     horizontal center line as the list header icons. */
+  align-self: flex-start;
 }
 
 .detailBody {
@@ -754,11 +735,8 @@
   flex-shrink: 0;
   min-height: 0;
   overflow: hidden;
-  background: color-mix(
-    in srgb,
-    var(--fn-bg-secondary) 88%,
-    var(--fn-bg-container)
-  );
+  /* Match the page header background (theme container color). */
+  background: var(--ant-color-bg-container);
 }
 
 .docTreeHeader {
@@ -973,14 +951,17 @@
   white-space: nowrap;
 }
 
-.uploadHint {
+/* Upload hint pinned to the bottom of the docs pane. */
+.uploadHintFooter {
   display: block;
-  flex: 1 1 auto;
+  width: 100%;
+  flex: none;
+  margin-top: auto;
   min-width: 0;
-  margin: 0 0 0 auto;
+  padding-top: 8px;
   font-size: 12px;
   line-height: 1.5;
-  text-align: right;
+  text-align: center;
 }
 
 .docsCount {
@@ -1626,14 +1607,6 @@
   display: inline-flex;
   align-items: center;
   min-width: 0;
-}
-
-.pathBreadcrumbIcon {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  margin-right: 6px;
-  color: var(--fn-text-tertiary);
 }
 
 .pathBreadcrumbLabel {

@@ -42,7 +42,7 @@ export default function PageShell({
           alignItems: "center",
           justifyContent: "space-between",
           gap: 12,
-          padding: "14px 24px",
+          padding: "20px 24px",
           background: "var(--ant-color-bg-container)",
           color: "var(--ant-color-text)",
           borderBottom: "1px solid var(--ant-color-border-secondary)",
@@ -88,7 +88,7 @@ export default function PageShell({
           minHeight: 0,
           display: "flex",
           flexDirection: "column",
-          padding: fill ? "16px 24px 24px" : 0,
+          padding: 0,
           overflow: fill ? "hidden" : "auto",
         }}
       >

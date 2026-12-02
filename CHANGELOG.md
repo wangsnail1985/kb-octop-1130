@@ -2,6 +2,28 @@
 
 本文件记录 kb-octop-1130 的版本变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## [0.2.3] - 2026-12-02
+
+### 变更
+- **知识库列表折叠改版**（`dashboard/src/pages/KnowledgeBases/index.tsx`、`index.module.less`）：
+  - 参照 Octop 导航栏折叠按钮（navFold）新增折叠开关，固定在详情工具栏 kb01 路径左侧：展开时为 `«`，收起时同位置变 `»`；
+  - 按钮样式为无边框 28×28 圆角浅底（ghost），静止无阴影，悬浮/按下才显示阴影，深浅主题均随主题变量自适应；
+  - 左侧列表头部的「创建 / 刷新」按钮改为同款 ghost 样式（无边框 28×28、16px 图标），刷新中图标自动旋转；
+  - 折叠状态仍持久化到 localStorage（`octop:knowledge-bases:list-collapsed`）。
+- **移除侧栏拖拽调宽与分隔线边缘折叠按钮**：删除 `useHorizontalResize` 侧栏调用、resizeHandle、splitDivider 及相关样式，侧栏宽度固定 280px；改为在侧栏与详情区之间保留 1px 分隔线（`border-right`，收起侧栏时不渲染）。
+- **页面布局调整**（`dashboard/src/layouts/PageShell.tsx`）：
+  - 页头加高：垂直内边距 14px → 20px（高度 60px → 72px）；
+  - 内容区与页头完全贴合，并去掉左/右/下页边距（fill 内边距归零），内容卡铺满页头以下整个视口区域；
+  - 顶部图标（折叠 / 创建 / 刷新 / 卡片列表切换）水平中心线对齐。
+- **文档卡片信息精简**：meta 行改为「大小 · 创建时间」（使用 `created_at`，移除分块数与原修改时间行）。
+- **上传说明移至文件区底部**：从顶部路径行移除，钉在文件面板底部并水平居中，长文案自动换行完整显示，不再截断靠左。
+- **列表行「更多」菜单改为直接删除按钮**：`Dropdown + …` 换成垃圾桶图标按钮（悬浮变红），点击弹出删除确认；铅笔编辑按钮保留；顺带移除 `baseMenuItems` / `Dropdown` / `MenuProps` / `MoreHorizontal` 无用引用。
+- **区域底色统一**：知识库列表与文件导航底色改用页头同款主题容器色（`var(--ant-color-bg-container)`），浅色主题下整体为白色、深浅模式自适应。
+
+### 修复
+- **删除确认弹窗与全局消息无法弹出**：应用从未挂载 antd `<App>` 上下文，`App.useApp()` 返回的 `modal` / `message` 为空；`App.tsx` 现以 `<AntdApp>` 包裹路由，`modal.confirm`、`message` 恢复可用。
+- 移除路径导航前的路标（Signpost）图标及其样式。
+
 ## [0.2.2] - 2026-12-01
 
 ### 变更
