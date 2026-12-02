@@ -1,1 +1,1 @@
-"""kb-octop-1130: standalone knowledge-base service."""
+"""school-kb: standalone knowledge-base service."""

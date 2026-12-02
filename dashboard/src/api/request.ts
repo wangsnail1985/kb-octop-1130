@@ -1,4 +1,4 @@
-/** Minimal typed fetch layer for kb-octop-1130 (JWT bearer, /api base). */
+/** Minimal typed fetch layer for school-kb (JWT bearer, /api base). */
 
 const AUTH_TOKEN_KEY = "kb_auth_token";
 

@@ -133,9 +133,9 @@ def test_auth_me_exposes_numeric_id_matching_owner_user_id(client: TestClient) -
         json={
             "sub": "test002",
             "name": "test002",
-            "role": "company_admin",
-            "company_id": "c_demo",
-            "company_name": "演示公司",
+            "role": "school_admin",
+            "school_id": "school_demo",
+            "school_name": "演示学校",
             "departments": [],
         },
     )

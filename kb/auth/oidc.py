@@ -113,7 +113,7 @@ def verify_access_token(oidc: OidcConfig, access_token: str) -> Identity:
     except jwt.PyJWTError as exc:
         raise OctopError(ErrorCode.AUTH_FAILED, "external token verification failed") from exc
     identity = identity_from_claims(dict(claims))
-    if oidc.userinfo_fallback and not (identity.company_id or identity.departments):
+    if oidc.userinfo_fallback and not (identity.school_id or identity.departments):
         supplement = _fetch_userinfo_claims(oidc, access_token)
         merged = {**claims, **{k: v for k, v in supplement.items() if v is not None}}
         identity = identity_from_claims(merged)

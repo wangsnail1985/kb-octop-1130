@@ -27,10 +27,10 @@ AdminDep = Annotated[Identity, Depends(require_system_admin)]
 class CreateKeyBody(BaseModel):
     name: str = Field(min_length=1, max_length=120, description="Display name for the key.")
     bound_type: str = Field(
-        pattern="^(system|company|department)$",
-        description="Caller scope: system (all bases), company or department.",
+        pattern="^(system|school|department)$",
+        description="Caller scope: system (all bases), school or department.",
     )
-    company_id: str = Field(default="", description="Company id for company/department keys.")
+    school_id: str = Field(default="", description="School id for school/department keys.")
     department_id: str = Field(default="", description="Department id for department keys.")
 
 
@@ -50,8 +50,8 @@ async def create_key(
     services: ServicesDep,
     admin: AdminDep,
 ) -> CreatedKeyResponse:
-    if body.bound_type == "company" and not body.company_id:
-        raise OctopError(ErrorCode.CONNECTOR_INVALID_CREDENTIALS, "company keys require company_id")
+    if body.bound_type == "school" and not body.school_id:
+        raise OctopError(ErrorCode.CONNECTOR_INVALID_CREDENTIALS, "school keys require school_id")
     if body.bound_type == "department" and not body.department_id:
         raise OctopError(
             ErrorCode.CONNECTOR_INVALID_CREDENTIALS, "department keys require department_id"
@@ -59,7 +59,7 @@ async def create_key(
     row, secret = services.apikey_repo.create(
         name=body.name.strip(),
         bound_type=body.bound_type,
-        company_id=body.company_id.strip(),
+        school_id=body.school_id.strip(),
         department_id=body.department_id.strip(),
         created_by_sub=admin.sub,
     )

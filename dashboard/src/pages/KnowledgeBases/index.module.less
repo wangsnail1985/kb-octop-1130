@@ -546,31 +546,6 @@
   -webkit-line-clamp: 2;
 }
 
-.listId {
-  display: flex;
-  flex: 0 1 auto;
-  align-items: center;
-  min-width: 0;
-  max-width: 46%;
-  margin-left: auto;
-}
-
-.listIdButton {
-  max-width: 100%;
-  border-radius: 4px;
-}
-
-.listId .listIdButton {
-  padding: 0 2px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11px;
-  letter-spacing: 0.02em;
-
-  &:hover {
-    background: var(--fn-bg-hover);
-  }
-}
-
 .listMeta {
   display: flex;
   align-items: center;
@@ -599,13 +574,6 @@
   justify-content: flex-end;
   gap: 4px;
   margin-left: auto;
-}
-
-.listCountTag {
-  margin-inline-end: 0 !important;
-  border-color: var(--fn-border-secondary);
-  background: var(--fn-bg-secondary);
-  color: var(--fn-text-tertiary);
 }
 
 .listMetaBadges {
@@ -1909,7 +1877,7 @@
   gap: 8px;
 }
 
-/* 知识库列表模式:单行 = 图标 + 创建部门/公司 */
+/* 知识库列表模式:单行 = 图标 + 创建部门/学校 */
 .listItemCompact {
   flex-direction: row !important;
   align-items: center !important;

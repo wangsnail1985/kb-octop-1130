@@ -4,11 +4,11 @@ import {
   requestBlob,
   requestUpload,
 } from "../request";
-/** 个人库可见范围:本部门 / 所有人(公司)/ 管理层 / 普通员工;self = 仅自己。 */
+/** 个人库可见范围:本部门 / 所有人(学校)/ 管理层 / 普通员工;self = 仅自己。 */
 export type KnowledgeAudience =
   | "self"
   | "department"
-  | "company"
+  | "school"
   | "role_manager"
   | "role_staff";
 
@@ -94,8 +94,8 @@ export interface KnowledgeBase {
   updated_at: number;
   /** Retrieval cost level; servers without the column report "basic". */
   retrieval_mode?: KnowledgeRetrievalMode;
-  scope?: "personal" | "company" | "department";
-  company_id?: string;
+  scope?: "personal" | "school" | "department";
+  school_id?: string;
   department_id?: string;
 }
 

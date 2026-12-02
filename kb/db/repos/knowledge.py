@@ -38,7 +38,7 @@ class KnowledgeBaseRow:
     updated_at: int
     retrieval_mode: str = "basic"
     scope: str = "personal"
-    company_id: str = ""
+    school_id: str = ""
     department_id: str = ""
     share_scope: str = ""
 
@@ -49,7 +49,7 @@ class KnowledgeBaseRow:
         icon_url = str(r["icon_url"] or "") if "icon_url" in keys else ""
         mode = str(r["retrieval_mode"] or "basic") if "retrieval_mode" in keys else "basic"
         scope = str(r["scope"] or "personal") if "scope" in keys else "personal"
-        company_id = str(r["company_id"] or "") if "company_id" in keys else ""
+        school_id = str(r["school_id"] or "") if "school_id" in keys else ""
         department_id = str(r["department_id"] or "") if "department_id" in keys else ""
         share_scope = str(r["share_scope"] or "") if "share_scope" in keys else ""
         return cls(
@@ -69,8 +69,8 @@ class KnowledgeBaseRow:
             created_at=r["created_at"],
             updated_at=r["updated_at"],
             retrieval_mode=mode if mode in {"basic", "advanced"} else "basic",
-            scope=scope if scope in {"personal", "company", "department"} else "personal",
-            company_id=company_id,
+            scope=scope if scope in {"personal", "school", "department"} else "personal",
+            school_id=school_id,
             department_id=department_id,
             share_scope=share_scope,
         )
@@ -138,7 +138,7 @@ class KnowledgeRepo:
         embedding_dim: int = 0,
         max_documents: int | None = None,
         scope: str = "personal",
-        company_id: str = "",
+        school_id: str = "",
         department_id: str = "",
         share_scope: str = "",
     ) -> KnowledgeBaseRow:
@@ -149,7 +149,7 @@ class KnowledgeRepo:
                 # Rely on the column DEFAULT (100) for max_documents.
                 conn.execute(
                     "INSERT INTO knowledge_bases("
-                    "knowledge_base_id, owner_user_id, scope, company_id, department_id, share_scope, "
+                    "knowledge_base_id, owner_user_id, scope, school_id, department_id, share_scope, "
                     "name, description, default_open, shared, "
                     "icon_name, icon_url, embedding_model, embedding_dim, doc_count, "
                     "created_at, updated_at"
@@ -158,7 +158,7 @@ class KnowledgeRepo:
                         kb_id,
                         owner_user_id,
                         scope,
-                        company_id,
+                        school_id,
                         department_id,
                         share_scope,
                         name,
@@ -176,7 +176,7 @@ class KnowledgeRepo:
             else:
                 conn.execute(
                     "INSERT INTO knowledge_bases("
-                    "knowledge_base_id, owner_user_id, scope, company_id, department_id, share_scope, "
+                    "knowledge_base_id, owner_user_id, scope, school_id, department_id, share_scope, "
                     "name, description, default_open, shared, "
                     "icon_name, icon_url, embedding_model, embedding_dim, doc_count, max_documents, "
                     "created_at, updated_at"
@@ -185,7 +185,7 @@ class KnowledgeRepo:
                         kb_id,
                         owner_user_id,
                         scope,
-                        company_id,
+                        school_id,
                         department_id,
                         share_scope,
                         name,
@@ -209,17 +209,17 @@ class KnowledgeRepo:
     def list_visible(self, user_id: int) -> list[KnowledgeBaseRow]:
         """Bases the user can see under the org-scope model.
 
-        Own bases always; company bases for same-company users; department
+        Own bases always; school bases for same-school users; department
         bases for members of that department; personal bases by their
-        share_scope audience (department / company / role_manager / role_staff;
-        legacy shared=1 rows stay visible to company-level admins).
+        share_scope audience (department / school / role_manager / role_staff;
+        legacy shared=1 rows stay visible to school-level admins).
         """
         with self._db.connect() as conn:
             rows = conn.execute(
                 "SELECT kb.* FROM knowledge_bases kb WHERE "
                 "kb.owner_user_id = ? OR ("
-                "kb.scope = 'company' AND kb.company_id <> '' AND kb.company_id = "
-                "(SELECT u.company_id FROM users u WHERE u.id = ?) "
+                "kb.scope = 'school' AND kb.school_id <> '' AND kb.school_id = "
+                "(SELECT u.school_id FROM users u WHERE u.id = ?) "
                 ") OR ("
                 "kb.scope = 'department' AND kb.department_id <> '' AND ("
                 "kb.department_id IN ("
@@ -227,8 +227,8 @@ class KnowledgeRepo:
                 "json_each(u.departments_json) je WHERE u.id = ?) "
                 "OR ("
                 "(SELECT u2.role FROM users u2 WHERE u2.id = ?) IN "
-                "('system_admin', 'company_admin') AND kb.company_id = "
-                "(SELECT u3.company_id FROM users u3 WHERE u3.id = ?) "
+                "('system_admin', 'school_admin') AND kb.school_id = "
+                "(SELECT u3.school_id FROM users u3 WHERE u3.id = ?) "
                 ") "
                 ") "
                 ") OR ("
@@ -240,25 +240,25 @@ class KnowledgeRepo:
                 "SELECT json_extract(je.value, '$.dept_id') FROM users u, "
                 "json_each(u.departments_json) je WHERE u.id = ?) "
                 ") "
-                "OR (kb.share_scope = 'company' AND kb.company_id <> '' AND kb.company_id = "
-                "(SELECT u.company_id FROM users u WHERE u.id = ?) "
+                "OR (kb.share_scope = 'school' AND kb.school_id <> '' AND kb.school_id = "
+                "(SELECT u.school_id FROM users u WHERE u.id = ?) "
                 ") "
                 "OR (kb.share_scope = 'role_manager' AND ("
-                "(SELECT u2.role FROM users u2 WHERE u2.id = ?) IN ('company_admin', 'dept_admin') "
-                ") AND kb.company_id = (SELECT u3.company_id FROM users u3 WHERE u3.id = ?) "
+                "(SELECT u2.role FROM users u2 WHERE u2.id = ?) IN ('school_admin', 'dept_admin') "
+                ") AND kb.school_id = (SELECT u3.school_id FROM users u3 WHERE u3.id = ?) "
                 ") "
                 "OR (kb.share_scope = 'role_staff' AND "
                 "(SELECT u4.role FROM users u4 WHERE u4.id = ?) = 'dept_user' "
-                "AND kb.company_id = (SELECT u5.company_id FROM users u5 WHERE u5.id = ?) "
+                "AND kb.school_id = (SELECT u5.school_id FROM users u5 WHERE u5.id = ?) "
                 ") "
-                "OR (kb.share_scope = '' AND kb.shared = 1 AND kb.company_id = "
-                "(SELECT u6.company_id FROM users u6 WHERE u6.id = ?) AND "
+                "OR (kb.share_scope = '' AND kb.shared = 1 AND kb.school_id = "
+                "(SELECT u6.school_id FROM users u6 WHERE u6.id = ?) AND "
                 "(SELECT u7.role FROM users u7 WHERE u7.id = ?) IN "
-                "('system_admin', 'company_admin')) "
+                "('system_admin', 'school_admin')) "
                 "OR ("
                 "(SELECT u8.role FROM users u8 WHERE u8.id = ?) IN "
-                "('system_admin', 'company_admin') AND "
-                "(SELECT u9.company_id FROM users u9 WHERE u9.id = ?) = kb.company_id AND "
+                "('system_admin', 'school_admin') AND "
+                "(SELECT u9.school_id FROM users u9 WHERE u9.id = ?) = kb.school_id AND "
                 "(kb.share_scope <> '' OR kb.shared = 1) "
                 ") "
                 ") "

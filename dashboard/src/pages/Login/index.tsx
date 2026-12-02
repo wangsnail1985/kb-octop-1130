@@ -88,7 +88,7 @@ export default function LoginPage() {
           知识库服务
         </Typography.Title>
         <Typography.Paragraph type="secondary">
-          登录以使用公司 / 部门知识库与检索。
+          登录以使用学校 / 部门知识库与检索。
         </Typography.Paragraph>
         {oidcMode ? (
           <Button type="primary" icon={<LogIn size={15} />} loading={oidcBusy} onClick={oidcLogin} block>
@@ -102,9 +102,9 @@ export default function LoginPage() {
             initialValues={{
               sub: "",
               name: "",
-              role: "company_admin",
-              company_id: "c_demo",
-              company_name: "演示公司",
+              role: "school_admin",
+              school_id: "school_demo",
+              school_name: "演示学校",
             }}
           >
             <Form.Item name="sub" label="用户 ID(sub)" rules={[{ required: true }]}>
@@ -117,7 +117,7 @@ export default function LoginPage() {
               <Select
                 options={[
                   { value: "system_admin", label: "系统管理员" },
-                  { value: "company_admin", label: "公司管理员" },
+                  { value: "school_admin", label: "学校管理员" },
                   { value: "dept_admin", label: "部门管理员" },
                   { value: "dept_user", label: "部门用户" },
                 ]}
@@ -129,22 +129,22 @@ export default function LoginPage() {
                   ) {
                     form.setFieldValue(
                       "departments",
-                      '[{"dept_id":"d_demo","name":"演示部门","company_id":"c_demo","company_name":"演示公司"}]' as unknown as DevLoginBody["departments"],
+                      '[{"dept_id":"d_demo","name":"演示部门","school_id":"school_demo","school_name":"演示学校"}]' as unknown as DevLoginBody["departments"],
                     );
                   }
                 }}
               />
             </Form.Item>
-            <Form.Item name="company_id" label="公司 ID">
-              <Input placeholder="c_demo" />
+            <Form.Item name="school_id" label="学校 ID">
+              <Input placeholder="school_demo" />
             </Form.Item>
-            <Form.Item name="company_name" label="公司名称">
-              <Input placeholder="演示公司" />
+            <Form.Item name="school_name" label="学校名称">
+              <Input placeholder="演示学校" />
             </Form.Item>
             <Form.Item
               name="departments"
               label="部门(JSON 数组)"
-              tooltip='例如 [{"dept_id":"d_demo","name":"演示部门","company_id":"c_demo","company_name":"演示公司"}]'
+              tooltip='例如 [{"dept_id":"d_demo","name":"演示部门","school_id":"school_demo","school_name":"演示学校"}]'
             >
               <Input placeholder="留空表示无部门归属" />
             </Form.Item>

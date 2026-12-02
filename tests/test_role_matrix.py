@@ -28,11 +28,11 @@ def list_base_ids(client: Any, token: str) -> list[str]:
 
 
 class TestCreatePermissions:
-    def test_company_admin_creates_company_scope_by_default(self, client: Any, actors: Any) -> None:
-        response = create_base(client, actors.co_admin_a, "公司公共库")
+    def test_school_admin_creates_school_scope_by_default(self, client: Any, actors: Any) -> None:
+        response = create_base(client, actors.co_admin_a, "校级公共库")
         assert response.status_code == 201, response.text
-        assert response.json()["scope"] == "company"
-        assert response.json()["company_id"] == "c_a"
+        assert response.json()["scope"] == "school"
+        assert response.json()["school_id"] == "c_a"
 
     def test_dept_admin_creates_department_scope_by_default(self, client: Any, actors: Any) -> None:
         response = create_base(client, actors.dept_admin_a1, "部门库")
@@ -42,7 +42,7 @@ class TestCreatePermissions:
 
     def test_dept_user_cannot_create_any(self, client: Any, actors: Any) -> None:
         """部门用户不建库:纯只读消费者,任何 scope 都拒绝。"""
-        for scope in (None, "personal", "company", "department"):
+        for scope in (None, "personal", "school", "department"):
             body: dict[str, Any] = {"name": f"越权建库-{scope or 'default'}"}
             if scope:
                 body["scope"] = scope
@@ -53,7 +53,7 @@ class TestCreatePermissions:
             )
             assert response.status_code == 403, (scope, response.text)
 
-    def test_company_admin_cannot_create_department(self, client: Any, actors: Any) -> None:
+    def test_school_admin_cannot_create_department(self, client: Any, actors: Any) -> None:
         response = create_base(client, actors.co_admin_a, "越权部门库", scope="department")
         assert response.status_code == 403
 
@@ -73,31 +73,31 @@ class TestCreatePermissions:
 class TestVisibilityMatrix:
     @pytest.fixture()
     def seeded(self, client: Any, actors: Any) -> dict[str, str]:
-        company_a = create_base(client, actors.co_admin_a, "A公司公共库").json()
+        school_a = create_base(client, actors.co_admin_a, "A校级公共库").json()
         dept_a1 = create_base(client, actors.dept_admin_a1, "A1部门库").json()
         # 共享个人库由 dept_admin 创建,检验"部门角色看不到他人共享的个人库"
         personal = create_base(client, actors.dept_admin_a1, "甲的个人库", scope="personal", shared=True).json()
-        return {"company": company_a["knowledge_base_id"],
+        return {"school": school_a["knowledge_base_id"],
                 "dept": dept_a1["knowledge_base_id"],
                 "personal": personal["knowledge_base_id"]}
 
-    def test_dept_user_sees_company_and_own_dept_and_shared_personal(
+    def test_dept_user_sees_school_and_own_dept_and_shared_personal(
         self, client: Any, actors: Any, seeded: dict[str, str]
     ) -> None:
         visible = set(list_base_ids(client, actors.dept_user_a1))
         # 部门用户:公共库 + 本部门库 + 他人共享个人库按其可见范围
         # (fixture 的个人库未显式指定 visibility → 部门角色默认「本部门」,A1 部门可见)
-        assert visible == {seeded["company"], seeded["dept"], seeded["personal"]}
+        assert visible == {seeded["school"], seeded["dept"], seeded["personal"]}
 
     def test_dept_user_of_other_dept_excluded(
         self, client: Any, actors: Any, seeded: dict[str, str]
     ) -> None:
-        # A2 部门管理员看得到公司公共库,看不到 A1 部门库
+        # A2 部门管理员看得到校级公共库,看不到 A1 部门库
         visible = set(list_base_ids(client, actors.dept_admin_a2))
         # 部门管理员只见:公共库 + 本部门库(不含他人共享的个人库)
-        assert visible == {seeded["company"]}
+        assert visible == {seeded["school"]}
 
-    def test_other_company_admin_sees_only_their_own(
+    def test_other_school_admin_sees_only_their_own(
         self, client: Any, actors: Any, seeded: dict[str, str]
     ) -> None:
         assert list_base_ids(client, actors.co_admin_b) == []
@@ -108,34 +108,34 @@ class TestVisibilityMatrix:
         visible = set(list_base_ids(client, actors.sysadmin))
         assert set(seeded.values()) <= visible
 
-    def test_company_admin_lists_company_and_dept_bases(
+    def test_school_admin_lists_school_and_dept_bases(
         self, client: Any, actors: Any, seeded: dict[str, str]
     ) -> None:
         visible = set(list_base_ids(client, actors.co_admin_a))
-        assert seeded["company"] in visible
+        assert seeded["school"] in visible
         assert seeded["dept"] in visible
 
-    def test_company_admin_writes_company_base(
+    def test_school_admin_writes_school_base(
         self, client: Any, actors: Any, seeded: dict[str, str]
     ) -> None:
         response = client.patch(
-            f"/api/knowledge-bases/{seeded['company']}",
-            json={"description": "公司管理员可改"},
+            f"/api/knowledge-bases/{seeded['school']}",
+            json={"description": "学校管理员可改"},
             headers={"Authorization": f"Bearer {actors.co_admin_a}"},
         )
         assert response.status_code == 200, response.text
 
-    def test_dept_user_cannot_write_company_base(
+    def test_dept_user_cannot_write_school_base(
         self, client: Any, actors: Any, seeded: dict[str, str]
     ) -> None:
         response = client.patch(
-            f"/api/knowledge-bases/{seeded['company']}",
+            f"/api/knowledge-bases/{seeded['school']}",
             json={"description": "越权"},
             headers={"Authorization": f"Bearer {actors.dept_user_a1}"},
         )
         assert response.status_code == 400  # mapped KNOWLEDGE_FORBIDDEN
 
-    def test_dept_admin_reads_other_dept_company_base(
+    def test_dept_admin_reads_other_dept_school_base(
         self, client: Any, actors: Any, seeded: dict[str, str]
     ) -> None:
         response = client.get(
@@ -166,7 +166,7 @@ class TestAdminEndpoints:
 
 
 class TestPersonalShareScope:
-    """个人库可见范围:本部门 / 所有人(公司)/ 管理层 / 普通员工。"""
+    """个人库可见范围:本部门 / 所有人(学校)/ 管理层 / 普通员工。"""
 
     def _mk(self, client: Any, actors: Any, visibility: str) -> str:
         response = client.post(
@@ -184,13 +184,13 @@ class TestPersonalShareScope:
         kb = self._mk(client, actors, "department")
         assert self._sees(client, actors.dept_user_a1, kb)      # 同部门
         assert not self._sees(client, actors.dept_admin_a2, kb)  # 其他部门
-        assert self._sees(client, actors.co_admin_a, kb)         # 公司管理员(管理视图)
+        assert self._sees(client, actors.co_admin_a, kb)         # 学校管理员(管理视图)
 
-    def test_company_audience(self, client: Any, actors: Any) -> None:
-        kb = self._mk(client, actors, "company")
+    def test_school_audience(self, client: Any, actors: Any) -> None:
+        kb = self._mk(client, actors, "school")
         assert self._sees(client, actors.dept_user_a1, kb)
         assert self._sees(client, actors.dept_admin_a2, kb)
-        assert not self._sees(client, actors.co_admin_b, kb)     # 别的公司
+        assert not self._sees(client, actors.co_admin_b, kb)     # 别的学校
 
     def test_role_manager_audience(self, client: Any, actors: Any) -> None:
         kb = self._mk(client, actors, "role_manager")

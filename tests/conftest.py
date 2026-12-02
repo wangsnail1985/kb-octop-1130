@@ -29,14 +29,14 @@ def kb_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return app
 
 
-def _login(client: Any, sub: str, role: str, company_id: str, departments: list[dict] | None = None) -> str:
+def _login(client: Any, sub: str, role: str, school_id: str, departments: list[dict] | None = None) -> str:
     response = client.post(
         "/api/auth/dev-login",
         json={
             "sub": sub,
             "name": sub,
             "role": role,
-            "company_id": company_id,
+            "school_id": school_id,
             "departments": departments or [],
         },
     )
@@ -58,29 +58,29 @@ class Actors:
     def __init__(self, client: Any) -> None:
         self.client = client
         self.sysadmin = _login(client, "u_sys", "system_admin", "")
-        self.co_admin_a = _login(client, "u_co_a", "company_admin", "c_a")
+        self.co_admin_a = _login(client, "u_co_a", "school_admin", "c_a")
         self.dept_admin_a1 = _login(
             client,
             "u_dept_a1",
             "dept_admin",
             "c_a",
-            [{"dept_id": "d_a1", "name": "A1部", "company_id": "c_a", "company_name": "A公司"}],
+            [{"dept_id": "d_a1", "name": "A1部", "school_id": "c_a", "school_name": "A学校"}],
         )
         self.dept_user_a1 = _login(
             client,
             "u_user_a1",
             "dept_user",
             "c_a",
-            [{"dept_id": "d_a1", "name": "A1部", "company_id": "c_a", "company_name": "A公司"}],
+            [{"dept_id": "d_a1", "name": "A1部", "school_id": "c_a", "school_name": "A学校"}],
         )
         self.dept_admin_a2 = _login(
             client,
             "u_dept_a2",
             "dept_admin",
             "c_a",
-            [{"dept_id": "d_a2", "name": "A2部", "company_id": "c_a", "company_name": "A公司"}],
+            [{"dept_id": "d_a2", "name": "A2部", "school_id": "c_a", "school_name": "A学校"}],
         )
-        self.co_admin_b = _login(client, "u_co_b", "company_admin", "c_b")
+        self.co_admin_b = _login(client, "u_co_b", "school_admin", "c_b")
 
     def headers(self, token: str) -> dict[str, str]:
         return {"Authorization": f"Bearer {token}"}

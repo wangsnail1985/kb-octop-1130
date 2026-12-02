@@ -1,9 +1,9 @@
-/** Organization picker endpoints for the header company/department selects. */
+/** Organization picker endpoints for the header school/department selects. */
 
 import { request } from "../request";
 
-export interface OrgCompany {
-  company_id: string;
+export interface OrgSchool {
+  school_id: string;
   name: string;
 }
 
@@ -13,9 +13,9 @@ export interface OrgDepartment {
 }
 
 export const orgApi = {
-  companies: () => request<OrgCompany[]>("/org/companies"),
-  departments: (companyId?: string) =>
+  schools: () => request<OrgSchool[]>("/org/schools"),
+  departments: (schoolId?: string) =>
     request<OrgDepartment[]>(
-      `/org/departments${companyId ? `?company_id=${encodeURIComponent(companyId)}` : ""}`,
+      `/org/departments${schoolId ? `?school_id=${encodeURIComponent(schoolId)}` : ""}`,
     ),
 };

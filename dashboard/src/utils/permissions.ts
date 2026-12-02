@@ -1,16 +1,16 @@
-/** Client-side helpers for the kb-octop-1130 role matrix. */
+/** Client-side helpers for the school-kb role matrix. */
 
 export type PermissionHolder = {
-  role: "system_admin" | "company_admin" | "dept_admin" | "dept_user" | string;
+  role: "system_admin" | "school_admin" | "dept_admin" | "dept_user" | string;
   permissions?: string[] | null;
 };
 
 const ROLE_KEYS: Record<string, readonly string[]> = {
   system_admin: ["*"],
-  company_admin: [
+  school_admin: [
     "knowledge_bases",
     "knowledge_bases_page",
-    "knowledge_settings_company",
+    "knowledge_settings_school",
   ],
   dept_admin: [
     "knowledge_bases",

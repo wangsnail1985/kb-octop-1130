@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-ROLES = ("system_admin", "company_admin", "dept_admin", "dept_user")
+ROLES = ("system_admin", "school_admin", "dept_admin", "dept_user")
 
 
 @dataclass(frozen=True)
@@ -18,8 +18,8 @@ class Identity:
     sub: str
     name: str
     role: str
-    company_id: str = ""
-    company_name: str = ""
+    school_id: str = ""
+    school_name: str = ""
     departments: tuple[dict[str, str], ...] = field(default_factory=tuple)
     user_id: int = 0  # mirror table PK, filled after upsert
 
@@ -37,8 +37,8 @@ class Identity:
             "sub": self.sub,
             "name": self.name,
             "role": self.role,
-            "company_id": self.company_id,
-            "company_name": self.company_name,
+            "school_id": self.school_id,
+            "school_name": self.school_name,
             "departments": list(self.departments),
             "is_admin": self.is_admin,
             "user_id": self.user_id,
@@ -60,8 +60,8 @@ def parse_departments(raw: Any) -> tuple[dict[str, str], ...]:
             {
                 "dept_id": dept_id,
                 "name": str(item.get("name") or ""),
-                "company_id": str(item.get("company_id") or ""),
-                "company_name": str(item.get("company_name") or ""),
+                "school_id": str(item.get("school_id") or ""),
+                "school_name": str(item.get("school_name") or ""),
             }
         )
     return tuple(out)
@@ -76,17 +76,17 @@ def identity_from_claims(claims: dict[str, Any]) -> Identity:
     if role not in ROLES:
         role = "dept_user"
     departments = parse_departments(claims.get("departments"))
-    company_id = str(claims.get("company_id") or "").strip()
-    if not company_id and departments:
-        company_id = departments[0].get("company_id", "")
-    company_name = str(claims.get("company_name") or "")
-    if not company_name and departments:
-        company_name = departments[0].get("company_name", "")
+    school_id = str(claims.get("school_id") or "").strip()
+    if not school_id and departments:
+        school_id = departments[0].get("school_id", "")
+    school_name = str(claims.get("school_name") or "")
+    if not school_name and departments:
+        school_name = departments[0].get("school_name", "")
     return Identity(
         sub=sub,
         name=str(claims.get("name") or sub),
         role=role,
-        company_id=company_id,
-        company_name=company_name,
+        school_id=school_id,
+        school_name=school_name,
         departments=departments,
     )

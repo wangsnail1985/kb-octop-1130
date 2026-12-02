@@ -29,10 +29,10 @@ class DevLoginBody(BaseModel):
     name: str = Field(default="", description="Display name.")
     role: str = Field(
         default="dept_user",
-        pattern="^(system_admin|company_admin|dept_admin|dept_user)$",
+        pattern="^(system_admin|school_admin|dept_admin|dept_user)$",
     )
-    company_id: str = ""
-    company_name: str = ""
+    school_id: str = ""
+    school_name: str = ""
     departments: list[dict[str, str]] = Field(default_factory=list)
 
 
@@ -43,10 +43,6 @@ class TokenBody(BaseModel):
 class SessionResponse(BaseModel):
     token: str
     user: dict[str, object]
-
-
-def _frontend_origin() -> str:
-    return (load_config().oidc.issuer_url and "") or ""
 
 
 @router.get("/login-url", summary="External login redirect URL (OIDC mode)")
@@ -108,8 +104,8 @@ async def dev_login(body: DevLoginBody, services: ServicesDep) -> SessionRespons
             "sub": body.sub,
             "name": body.name or body.sub,
             "role": body.role,
-            "company_id": body.company_id,
-            "company_name": body.company_name,
+            "school_id": body.school_id,
+            "school_name": body.school_name,
             "departments": body.departments,
         }
     )

@@ -114,7 +114,7 @@ class KnowledgeService:
         max_documents: int = MAX_DOCS_PER_KB,
         retrieval_mode: str = "basic",
         scope: str = "personal",
-        company_id: str = "",
+        school_id: str = "",
         department_id: str = "",
         share_scope: str = "",
     ) -> KnowledgeBaseRow:
@@ -140,11 +140,11 @@ class KnowledgeService:
                 icon_url=icon_url,
                 embedding_model=model,
                 max_documents=max_documents,
-                scope=scope if scope in {"personal", "company", "department"} else "personal",
-                company_id=company_id,
+                scope=scope if scope in {"personal", "school", "department"} else "personal",
+                school_id=school_id,
                 department_id=department_id,
                 share_scope=share_scope if share_scope in {
-                    "", "department", "company", "role_manager", "role_staff"
+                    "", "department", "school", "role_manager", "role_staff"
                 } else "",
             ),
         )
@@ -397,11 +397,11 @@ class KnowledgeService:
             return base
         actor = self._actor(actor_user_id)
         if actor is not None:
-            if base.scope == "company" and base.company_id and base.company_id == actor.company_id:
+            if base.scope == "school" and base.school_id and base.school_id == actor.school_id:
                 return base
             if base.scope == "department" and base.department_id:
-                if actor.role in ("system_admin", "company_admin") and (
-                    base.company_id == actor.company_id
+                if actor.role in ("system_admin", "school_admin") and (
+                    base.school_id == actor.school_id
                 ):
                     return base
                 if base.department_id in actor.department_ids:
@@ -409,13 +409,13 @@ class KnowledgeService:
         if base.scope == "personal" and self._repo.is_member(kb_id, actor_user_id):
             return base
         if base.scope == "personal":
-            share = getattr(base, "share_scope", "") or ("company" if base.shared else "")
+            share = getattr(base, "share_scope", "") or ("school" if base.shared else "")
             if actor is None:
                 raise PermissionError("knowledge base read access is required")
-            if base.company_id and base.company_id == actor.company_id:
-                if share == "company":
+            if base.school_id and base.school_id == actor.school_id:
+                if share == "school":
                     return base
-                if share == "role_manager" and actor.role in ("company_admin", "dept_admin"):
+                if share == "role_manager" and actor.role in ("school_admin", "dept_admin"):
                     return base
                 if share == "role_staff" and actor.role == "dept_user":
                     return base
@@ -425,10 +425,10 @@ class KnowledgeService:
                 and base.department_id in actor.department_ids
             ):
                 return base
-            # Company-level admins see every shared personal base of their company.
+            # School-level admins see every shared personal base of their school.
             if (
-                actor.company_id == base.company_id
-                and actor.role in ("system_admin", "company_admin")
+                actor.school_id == base.school_id
+                and actor.role in ("system_admin", "school_admin")
                 and (share != "" or base.shared)
             ):
                 return base
@@ -436,14 +436,14 @@ class KnowledgeService:
         raise PermissionError("knowledge base read access is required")
 
     def _can_write_scope(self, base: KnowledgeBaseRow, actor: Any | None) -> bool:
-        """Company admins write company bases; department admins write their dept bases."""
+        """School admins write school bases; department admins write their dept bases."""
         if actor is None:
             return False
-        if base.scope == "company":
+        if base.scope == "school":
             return (
-                actor.role == "company_admin"
-                and bool(base.company_id)
-                and base.company_id == actor.company_id
+                actor.role == "school_admin"
+                and bool(base.school_id)
+                and base.school_id == actor.school_id
             )
         if base.scope == "department":
             return (

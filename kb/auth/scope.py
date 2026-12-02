@@ -14,8 +14,8 @@ from kb.errors import ErrorCode, OctopError
 # Roles allowed to create each scope of knowledge base.
 # 部门用户(dept_user)不建库:纯只读消费者(§角色视图需求)。
 CREATE_ALLOWED: dict[str, set[str]] = {
-    "personal": {"system_admin", "company_admin", "dept_admin"},
-    "company": {"system_admin", "company_admin"},
+    "personal": {"system_admin", "school_admin", "dept_admin"},
+    "school": {"system_admin", "school_admin"},
     "department": {"system_admin", "dept_admin"},
 }
 
@@ -48,8 +48,8 @@ def resolve_key_scope(services: Any, raw_key: str, locale: str = "zh") -> KeySco
 
     Binding shapes (design doc §5.3):
     - ``system``: search every base;
-    - ``company``: that company's company-scope (public) bases;
-    - ``department``: the bound department's bases + that company's public bases.
+    - ``school``: that school's school-scope (public) bases;
+    - ``department``: the bound department's bases + that school's public bases.
     """
     row = services.apikey_repo.find_by_raw_key(raw_key)
     if row is None or not row.active:
@@ -62,7 +62,7 @@ def resolve_key_scope(services: Any, raw_key: str, locale: str = "zh") -> KeySco
         base_rows = [
             base
             for base in all_rows
-            if (base.scope == "company" and base.company_id == row.company_id)
+            if (base.scope == "school" and base.school_id == row.school_id)
             or (
                 base.scope == "department"
                 and bool(row.department_id)
@@ -79,9 +79,9 @@ def resolve_key_scope(services: Any, raw_key: str, locale: str = "zh") -> KeySco
 
 
 def default_scope_for_create(identity: Identity) -> tuple[str, str, str]:
-    """The (scope, company_id, department_id) implied by a creator's role."""
-    if identity.role == "company_admin" and identity.company_id:
-        return ("company", identity.company_id, "")
+    """The (scope, school_id, department_id) implied by a creator's role."""
+    if identity.role == "school_admin" and identity.school_id:
+        return ("school", identity.school_id, "")
     if identity.role == "dept_admin" and identity.department_ids:
-        return ("department", identity.company_id, identity.department_ids[0])
-    return ("personal", identity.company_id, "")
+        return ("department", identity.school_id, identity.department_ids[0])
+    return ("personal", identity.school_id, "")

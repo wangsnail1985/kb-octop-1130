@@ -12,7 +12,7 @@ from kb.db.services import Services
 from kb.errors import ErrorCode, OctopError
 
 SESSION_TTL_SECONDS = 12 * 3600
-_ISSUER = "kb-octop-1130"
+_ISSUER = "school-kb"
 
 
 def _secret(services: Services) -> str:
@@ -21,7 +21,7 @@ def _secret(services: Services) -> str:
         return secret
     # Dev fallback: derive a stable per-deployment secret so sessions survive
     # restarts without configuration. Production deployments set KB_SECRET_KEY.
-    return f"kb-octop-1130:{services.config.data_dir}"
+    return f"school-kb:{services.config.data_dir}"
 
 
 def issue_session(services: Services, identity: Identity) -> str:
@@ -29,9 +29,9 @@ def issue_session(services: Services, identity: Identity) -> str:
         sub=identity.sub,
         name=identity.name,
         role=identity.role,
-        company_id=identity.company_id,
+        school_id=identity.school_id,
         departments=[dict(d) for d in identity.departments],
-        company_name=identity.company_name,
+        school_name=identity.school_name,
     )
     user = services.users_repo.get_by_sub(identity.sub)
     payload: dict[str, Any] = {
@@ -39,7 +39,7 @@ def issue_session(services: Services, identity: Identity) -> str:
         "sub": identity.sub,
         "name": identity.name,
         "role": identity.role,
-        "company_id": identity.company_id,
+        "school_id": identity.school_id,
         "iat": int(time.time()),
         "exp": int(time.time()) + SESSION_TTL_SECONDS,
     }
@@ -64,8 +64,8 @@ def verify_session(services: Services, token: str) -> Identity:
         sub=user.sub,
         name=user.name,
         role=user.role,
-        company_id=user.company_id,
-        company_name=user.company_name,
+        school_id=user.school_id,
+        school_name=user.school_name,
         user_id=user.id,
         departments=user.departments,
     )

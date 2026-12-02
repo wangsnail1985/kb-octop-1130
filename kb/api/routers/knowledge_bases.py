@@ -1,4 +1,4 @@
-"""HTTP API for org-scoped knowledge bases (personal / company / department)."""
+"""HTTP API for org-scoped knowledge bases (personal / school / department)."""
 
 from __future__ import annotations
 
@@ -200,18 +200,18 @@ class CreateBaseBody(BaseModel):
     description: str = Field(default="", max_length=2000)
     default_open: bool = False
     shared: bool = False
-    visibility: Literal["self", "department", "company", "role_manager", "role_staff"] | None = Field(
+    visibility: Literal["self", "department", "school", "role_manager", "role_staff"] | None = Field(
         default=None,
         description="Personal-base audience: 本部门 / 所有人 / 管理层 / 普通员工 (personal scope only).",
     )
-    scope: Literal["personal", "company", "department"] | None = Field(
+    scope: Literal["personal", "school", "department"] | None = Field(
         default=None,
         description=(
             "Knowledge-base scope. Defaults follow the creator's role: "
-            "company_admin → company, dept_admin → department, others → personal."
+            "school_admin → school, dept_admin → department, others → personal."
         ),
     )
-    company_id: str | None = Field(default=None, description="Company scope target (admin only).")
+    school_id: str | None = Field(default=None, description="School scope target (admin only).")
     department_id: str | None = Field(
         default=None, description="Department scope target (admin only)."
     )
@@ -260,7 +260,7 @@ class UpdateBaseBody(BaseModel):
     description: str | None = Field(default=None, max_length=2000)
     default_open: bool | None = None
     shared: bool | None = None
-    visibility: Literal["self", "department", "company", "role_manager", "role_staff"] | None = Field(
+    visibility: Literal["self", "department", "school", "role_manager", "role_staff"] | None = Field(
         default=None,
         description="Personal-base audience; see CreateBaseBody.visibility.",
     )
@@ -354,11 +354,11 @@ def _base_payload(services: Services, row: Any) -> dict[str, Any]:
     # Org-scope visibility replaces the group visibility of the source project.
     payload["visibility"] = row.scope
     if row.scope == "personal":
-        share = row.share_scope or ("company" if row.shared else "")
+        share = row.share_scope or ("school" if row.shared else "")
         payload["visibility"] = {
             "": "self",
             "department": "department",
-            "company": "company",
+            "school": "school",
             "role_manager": "role_manager",
             "role_staff": "role_staff",
         }.get(share, "self")
@@ -467,24 +467,24 @@ def _capability_payload(services: Services) -> dict[str, Any]:
 VISIBILITY_TO_SHARE: dict[str, tuple[bool, str]] = {
     "self": (False, ""),
     "department": (False, "department"),
-    "company": (True, "company"),
+    "school": (True, "school"),
     "role_manager": (True, "role_manager"),
     "role_staff": (True, "role_staff"),
 }
 
 
 def _resolve_create_scope(services: Services, user: Identity, body: CreateBaseBody) -> tuple[str, str, str]:
-    """Pick (scope, company_id, department_id) honoring role rules and body hints."""
+    """Pick (scope, school_id, department_id) honoring role rules and body hints."""
     scope = body.scope or default_scope_for_create(user)[0]
     require_can_create(user, scope)
-    company_id = (body.company_id or "").strip()
+    school_id = (body.school_id or "").strip()
     department_id = (body.department_id or "").strip()
-    if scope == "company":
-        company_id = company_id or (user.company_id if not user.is_admin else company_id)
-        if not user.is_admin and company_id != user.company_id:
-            raise OctopError(ErrorCode.FORBIDDEN, "company admins create bases in their own company")
-        if not company_id:
-            raise OctopError(ErrorCode.KNOWLEDGE_NAME_INVALID, "company scope requires company_id")
+    if scope == "school":
+        school_id = school_id or (user.school_id if not user.is_admin else school_id)
+        if not user.is_admin and school_id != user.school_id:
+            raise OctopError(ErrorCode.FORBIDDEN, "school admins create bases in their own school")
+        if not school_id:
+            raise OctopError(ErrorCode.KNOWLEDGE_NAME_INVALID, "school scope requires school_id")
     elif scope == "department":
         department_id = department_id or (user.department_ids[0] if user.department_ids else "")
         if not user.is_admin and department_id not in user.department_ids:
@@ -495,11 +495,11 @@ def _resolve_create_scope(services: Services, user: Identity, body: CreateBaseBo
             raise OctopError(
                 ErrorCode.KNOWLEDGE_NAME_INVALID, "department scope requires department_id"
             )
-        company_id = company_id or user.company_id
+        school_id = school_id or user.school_id
     else:
-        company_id = company_id or user.company_id
+        school_id = school_id or user.school_id
         department_id = department_id or (user.department_ids[0] if user.department_ids else "")
-    return scope, company_id, department_id
+    return scope, school_id, department_id
 
 
 @router.get("/capability", summary="Get knowledge-base feature capability")
@@ -707,7 +707,7 @@ async def create_base(
     locale = resolve_request_locale(request)
     try:
         _require_usable(services, request)
-        scope, company_id, department_id = _resolve_create_scope(services, user, body)
+        scope, school_id, department_id = _resolve_create_scope(services, user, body)
         if body.visibility is not None and scope == "personal":
             shared_v, share_scope_v = VISIBILITY_TO_SHARE[body.visibility]
         elif scope == "personal":
@@ -727,7 +727,7 @@ async def create_base(
             max_documents=body.max_documents if body.max_documents is not None else MAX_DOCS_PER_KB,
             retrieval_mode=body.retrieval_mode,
             scope=scope,
-            company_id=company_id,
+            school_id=school_id,
             department_id=department_id,
             share_scope=share_scope_v,
         )

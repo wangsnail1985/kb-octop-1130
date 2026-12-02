@@ -1,7 +1,7 @@
-"""Organization endpoints: company / department lists for the header pickers.
+"""Organization endpoints: school / department lists for the header pickers.
 
 Sources are the login-refreshed user mirror (authoritative names) plus
-knowledge-base rows (companies/departments that exist only as KB owners).
+knowledge-base rows (schools/departments that exist only as KB owners).
 """
 
 from __future__ import annotations
@@ -16,50 +16,50 @@ from kb.auth.deps import IdentityDep, ServicesDep
 router = APIRouter(prefix="/org")
 
 
-def _company_name_for(services: Any, company_id: str) -> str:
+def _school_name_for(services: Any, school_id: str) -> str:
     """Display name: the mirror column first, then department entries."""
-    for user in services.users_repo.list_by_company(company_id):
-        if user.company_name:
-            return user.company_name
-    for user in services.users_repo.list_by_company(company_id):
+    for user in services.users_repo.list_by_school(school_id):
+        if user.school_name:
+            return user.school_name
+    for user in services.users_repo.list_by_school(school_id):
         for department in user.departments:
-            if str(department.get("company_id") or "") == company_id:
-                name = str(department.get("company_name") or "")
+            if str(department.get("school_id") or "") == school_id:
+                name = str(department.get("school_name") or "")
                 if name:
                     return name
     return ""
 
 
-@router.get("/companies", summary="List companies for the header picker")
-async def companies(services: ServicesDep, identity: IdentityDep) -> list[dict[str, str]]:
+@router.get("/schools", summary="List schools for the header picker")
+async def schools(services: ServicesDep, identity: IdentityDep) -> list[dict[str, str]]:
     if not identity.is_admin:
-        # Non-admins operate inside their own company only.
+        # Non-admins operate inside their own school only.
         return [
-            {"company_id": identity.company_id, "name": identity.company_name}
-        ] if identity.company_id else []
+            {"school_id": identity.school_id, "name": identity.school_name}
+        ] if identity.school_id else []
     ids: list[str] = []
     for user in services.users_repo.list_all():
-        if user.company_id and user.company_id not in ids:
-            ids.append(user.company_id)
+        if user.school_id and user.school_id not in ids:
+            ids.append(user.school_id)
     for base in services.knowledge_repo.list_all():
-        if base.company_id and base.company_id not in ids:
-            ids.append(base.company_id)
-    return [{"company_id": cid, "name": _company_name_for(services, cid) or cid} for cid in ids]
+        if base.school_id and base.school_id not in ids:
+            ids.append(base.school_id)
+    return [{"school_id": cid, "name": _school_name_for(services, cid) or cid} for cid in ids]
 
 
-@router.get("/departments", summary="List departments of one company for the header picker")
+@router.get("/departments", summary="List departments of one school for the header picker")
 async def departments(
     services: ServicesDep,
     identity: IdentityDep,
-    company_id: str = Query(default="", description="Defaults to the caller's company."),
+    school_id: str = Query(default="", description="Defaults to the caller's school."),
 ) -> list[dict[str, str]]:
-    target = company_id or identity.company_id
-    if not identity.is_admin and target != identity.company_id:
-        target = identity.company_id
+    target = school_id or identity.school_id
+    if not identity.is_admin and target != identity.school_id:
+        target = identity.school_id
     if not target:
         return []
     seen: dict[str, str] = {}
-    for user in services.users_repo.list_by_company(target):
+    for user in services.users_repo.list_by_school(target):
         for department in user.departments:
             dept_id = str(department.get("dept_id") or "")
             if dept_id and dept_id not in seen:
@@ -67,7 +67,7 @@ async def departments(
     for base in services.knowledge_repo.list_all():
         if (
             base.scope == "department"
-            and base.company_id == target
+            and base.school_id == target
             and base.department_id
             and base.department_id not in seen
         ):

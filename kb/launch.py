@@ -1,4 +1,4 @@
-"""Entry point: ``kb-octop`` (uvicorn)."""
+"""Entry point: ``school-kb`` (uvicorn)."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ def main() -> None:
     from kb.config import load_config
 
     logging.basicConfig(level=logging.INFO)
-    parser = argparse.ArgumentParser(description="kb-octop-1130 standalone knowledge service")
+    parser = argparse.ArgumentParser(description="school-kb standalone knowledge service")
     parser.add_argument("--host", default=None)
     parser.add_argument("--port", type=int, default=None)
     args = parser.parse_args()

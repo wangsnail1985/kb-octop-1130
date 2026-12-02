@@ -1,7 +1,7 @@
 [project]
-name = "kb-octop"
-version = "0.2.3"
-description = "Standalone multi-tenant knowledge-base service (extracted from Octop, kb-octop-1130)"
+name = "school-kb"
+version = "202"
+description = "校级知识库（智慧校园数据底座）：多租户独立知识库服务"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",
@@ -23,7 +23,7 @@ pg = ["psycopg[binary]>=3.1", "psycopg-pool>=3.2"]
 ocr = ["pymupdf>=1.24"]
 
 [project.scripts]
-kb-octop = "kb.launch:main"
+school-kb = "kb.launch:main"
 
 [build-system]
 requires = ["hatchling"]

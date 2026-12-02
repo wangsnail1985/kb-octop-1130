@@ -23,8 +23,8 @@ class UserRow:
     sub: str
     name: str
     role: str
-    company_id: str
-    company_name: str
+    school_id: str
+    school_name: str
     departments: tuple[dict[str, str], ...]
     created_at: int
     updated_at: int
@@ -49,8 +49,8 @@ class UserRow:
             sub=str(r["sub"]),
             name=str(r["name"] or ""),
             role=str(r["role"] or "dept_user"),
-            company_id=str(r["company_id"] or ""),
-            company_name=str(r["company_name"] or "") if "company_name" in frozenset(r.keys()) else "",
+            school_id=str(r["school_id"] or ""),
+            school_name=str(r["school_name"] or "") if "school_name" in frozenset(r.keys()) else "",
             departments=tuple(d for d in departments if isinstance(d, dict)),
             created_at=int(r["created_at"]),
             updated_at=int(r["updated_at"]),
@@ -62,8 +62,8 @@ class UserRow:
             "sub": self.sub,
             "name": self.name,
             "role": self.role,
-            "company_id": self.company_id,
-            "company_name": self.company_name,
+            "school_id": self.school_id,
+            "school_name": self.school_name,
             "departments": list(self.departments),
             "is_admin": self.is_admin,
         }
@@ -79,21 +79,21 @@ class UserRepo:
         sub: str,
         name: str,
         role: str,
-        company_id: str,
+        school_id: str,
         departments: list[dict[str, str]],
-        company_name: str = "",
+        school_name: str = "",
     ) -> UserRow:
         """Create or refresh the mirror row for one external identity."""
         ts = now_ts()
         with self._db.transaction() as conn:
             conn.execute(
-                "INSERT INTO users(sub, name, role, company_id, company_name, departments_json, "
+                "INSERT INTO users(sub, name, role, school_id, school_name, departments_json, "
                 "created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) "
                 "ON CONFLICT(sub) DO UPDATE SET "
                 "name = excluded.name, role = excluded.role, "
-                "company_id = excluded.company_id, company_name = excluded.company_name, "
+                "school_id = excluded.school_id, school_name = excluded.school_name, "
                 "departments_json = excluded.departments_json, updated_at = excluded.updated_at",
-                (sub, name, role, company_id, company_name, json.dumps(departments or []), ts, ts),
+                (sub, name, role, school_id, school_name, json.dumps(departments or []), ts, ts),
             )
         row = self.get_by_sub(sub)
         if row is None:
@@ -115,10 +115,10 @@ class UserRepo:
             rows = conn.execute("SELECT * FROM users ORDER BY id").fetchall()
         return map_rows(rows, UserRow)
 
-    def list_by_company(self, company_id: str) -> list[UserRow]:
+    def list_by_school(self, school_id: str) -> list[UserRow]:
         with self._db.connect() as conn:
             rows = conn.execute(
-                "SELECT * FROM users WHERE company_id = ? ORDER BY id", (company_id,)
+                "SELECT * FROM users WHERE school_id = ? ORDER BY id", (school_id,)
             ).fetchall()
         return map_rows(rows, UserRow)
 
@@ -136,7 +136,7 @@ class ApiKeyRow:
     key_hash: str
     key_prefix: str
     bound_type: str
-    company_id: str
+    school_id: str
     department_id: str
     created_by_sub: str
     created_at: int
@@ -156,7 +156,7 @@ class ApiKeyRow:
             key_hash=str(r["key_hash"]),
             key_prefix=str(r["key_prefix"] or ""),
             bound_type=str(r["bound_type"] or "system"),
-            company_id=str(r["company_id"] or ""),
+            school_id=str(r["school_id"] or ""),
             department_id=str(r["department_id"] or ""),
             created_by_sub=str(r["created_by_sub"] or ""),
             created_at=int(r["created_at"]),
@@ -170,7 +170,7 @@ class ApiKeyRow:
             "name": self.name,
             "keyPrefix": self.key_prefix,
             "boundType": self.bound_type,
-            "companyId": self.company_id,
+            "schoolId": self.school_id,
             "departmentId": self.department_id,
             "createdBy": self.created_by_sub,
             "createdAt": self.created_at,
@@ -193,7 +193,7 @@ class ApiKeyRepo:
         *,
         name: str,
         bound_type: str,
-        company_id: str = "",
+        school_id: str = "",
         department_id: str = "",
         created_by_sub: str = "",
     ) -> tuple[ApiKeyRow, str]:
@@ -205,7 +205,7 @@ class ApiKeyRepo:
         with self._db.transaction() as conn:
             conn.execute(
                 "INSERT INTO mcp_api_keys("
-                "key_id, name, key_hash, key_prefix, bound_type, company_id, department_id, "
+                "key_id, name, key_hash, key_prefix, bound_type, school_id, department_id, "
                 "created_by_sub, created_at"
                 ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
@@ -214,7 +214,7 @@ class ApiKeyRepo:
                     hash_api_key(raw),
                     prefix,
                     bound_type,
-                    company_id,
+                    school_id,
                     department_id,
                     created_by_sub,
                     ts,

@@ -1,4 +1,4 @@
-/** API base helpers for kb-octop-1130 (same-origin /api). */
+/** API base helpers for school-kb (same-origin /api). */
 
 export function getApiUrl(path: string): string {
   const apiPrefix = "/api";

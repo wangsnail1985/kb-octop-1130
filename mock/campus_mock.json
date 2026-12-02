@@ -11,7 +11,7 @@
   },
   "schools": [
     {
-      "company_id": "school01",
+      "school_id": "school01",
       "name": "第一实验学校",
       "admin_sub": "sadmin01",
       "departments": [
@@ -83,7 +83,7 @@
       ]
     },
     {
-      "company_id": "school02",
+      "school_id": "school02",
       "name": "第二实验学校",
       "admin_sub": "sadmin02",
       "departments": [
@@ -155,7 +155,7 @@
       ]
     },
     {
-      "company_id": "school03",
+      "school_id": "school03",
       "name": "第三实验学校",
       "admin_sub": "sadmin03",
       "departments": [
@@ -227,7 +227,7 @@
       ]
     },
     {
-      "company_id": "school04",
+      "school_id": "school04",
       "name": "第四实验学校",
       "admin_sub": "sadmin04",
       "departments": [
@@ -299,7 +299,7 @@
       ]
     },
     {
-      "company_id": "school05",
+      "school_id": "school05",
       "name": "第五实验学校",
       "admin_sub": "sadmin05",
       "departments": [
@@ -376,30 +376,30 @@
       "sub": "admin",
       "name": "admin",
       "role": "system_admin",
-      "company_id": "",
-      "company_name": "",
+      "school_id": "",
+      "school_name": "",
       "departments": []
     },
     {
       "sub": "sadmin01",
       "name": "sadmin01",
-      "role": "company_admin",
-      "company_id": "school01",
-      "company_name": "第一实验学校",
+      "role": "school_admin",
+      "school_id": "school01",
+      "school_name": "第一实验学校",
       "departments": []
     },
     {
       "sub": "s01_padmin01",
       "name": "padmin01",
       "role": "dept_admin",
-      "company_id": "school01",
-      "company_name": "第一实验学校",
+      "school_id": "school01",
+      "school_name": "第一实验学校",
       "departments": [
         {
           "dept_id": "school01_dept01",
           "name": "教务处",
-          "company_id": "school01",
-          "company_name": "第一实验学校"
+          "school_id": "school01",
+          "school_name": "第一实验学校"
         }
       ]
     },
@@ -407,14 +407,14 @@
       "sub": "s01_padmin02",
       "name": "padmin02",
       "role": "dept_admin",
-      "company_id": "school01",
-      "company_name": "第一实验学校",
+      "school_id": "school01",
+      "school_name": "第一实验学校",
       "departments": [
         {
           "dept_id": "school01_dept02",
           "name": "德育处",
-          "company_id": "school01",
-          "company_name": "第一实验学校"
+          "school_id": "school01",
+          "school_name": "第一实验学校"
         }
       ]
     },
@@ -422,14 +422,14 @@
       "sub": "s01_padmin03",
       "name": "padmin03",
       "role": "dept_admin",
-      "company_id": "school01",
-      "company_name": "第一实验学校",
+      "school_id": "school01",
+      "school_name": "第一实验学校",
       "departments": [
         {
           "dept_id": "school01_dept03",
           "name": "信息中心",
-          "company_id": "school01",
-          "company_name": "第一实验学校"
+          "school_id": "school01",
+          "school_name": "第一实验学校"
         }
       ]
     },
@@ -437,14 +437,14 @@
       "sub": "s01_padmin04",
       "name": "padmin04",
       "role": "dept_admin",
-      "company_id": "school01",
-      "company_name": "第一实验学校",
+      "school_id": "school01",
+      "school_name": "第一实验学校",
       "departments": [
         {
           "dept_id": "school01_dept04",
           "name": "科研处",
-          "company_id": "school01",
-          "company_name": "第一实验学校"
+          "school_id": "school01",
+          "school_name": "第一实验学校"
         }
       ]
     },
@@ -452,37 +452,37 @@
       "sub": "s01_padmin05",
       "name": "padmin05",
       "role": "dept_admin",
-      "company_id": "school01",
-      "company_name": "第一实验学校",
+      "school_id": "school01",
+      "school_name": "第一实验学校",
       "departments": [
         {
           "dept_id": "school01_dept05",
           "name": "总务处",
-          "company_id": "school01",
-          "company_name": "第一实验学校"
+          "school_id": "school01",
+          "school_name": "第一实验学校"
         }
       ]
     },
     {
       "sub": "sadmin02",
       "name": "sadmin02",
-      "role": "company_admin",
-      "company_id": "school02",
-      "company_name": "第二实验学校",
+      "role": "school_admin",
+      "school_id": "school02",
+      "school_name": "第二实验学校",
       "departments": []
     },
     {
       "sub": "s02_padmin01",
       "name": "padmin01",
       "role": "dept_admin",
-      "company_id": "school02",
-      "company_name": "第二实验学校",
+      "school_id": "school02",
+      "school_name": "第二实验学校",
       "departments": [
         {
           "dept_id": "school02_dept01",
           "name": "教务处",
-          "company_id": "school02",
-          "company_name": "第二实验学校"
+          "school_id": "school02",
+          "school_name": "第二实验学校"
         }
       ]
     },
@@ -490,14 +490,14 @@
       "sub": "s02_padmin02",
       "name": "padmin02",
       "role": "dept_admin",
-      "company_id": "school02",
-      "company_name": "第二实验学校",
+      "school_id": "school02",
+      "school_name": "第二实验学校",
       "departments": [
         {
           "dept_id": "school02_dept02",
           "name": "德育处",
-          "company_id": "school02",
-          "company_name": "第二实验学校"
+          "school_id": "school02",
+          "school_name": "第二实验学校"
         }
       ]
     },
@@ -505,14 +505,14 @@
       "sub": "s02_padmin03",
       "name": "padmin03",
       "role": "dept_admin",
-      "company_id": "school02",
-      "company_name": "第二实验学校",
+      "school_id": "school02",
+      "school_name": "第二实验学校",
       "departments": [
         {
           "dept_id": "school02_dept03",
           "name": "信息中心",
-          "company_id": "school02",
-          "company_name": "第二实验学校"
+          "school_id": "school02",
+          "school_name": "第二实验学校"
         }
       ]
     },
@@ -520,14 +520,14 @@
       "sub": "s02_padmin04",
       "name": "padmin04",
       "role": "dept_admin",
-      "company_id": "school02",
-      "company_name": "第二实验学校",
+      "school_id": "school02",
+      "school_name": "第二实验学校",
       "departments": [
         {
           "dept_id": "school02_dept04",
           "name": "科研处",
-          "company_id": "school02",
-          "company_name": "第二实验学校"
+          "school_id": "school02",
+          "school_name": "第二实验学校"
         }
       ]
     },
@@ -535,37 +535,37 @@
       "sub": "s02_padmin05",
       "name": "padmin05",
       "role": "dept_admin",
-      "company_id": "school02",
-      "company_name": "第二实验学校",
+      "school_id": "school02",
+      "school_name": "第二实验学校",
       "departments": [
         {
           "dept_id": "school02_dept05",
           "name": "总务处",
-          "company_id": "school02",
-          "company_name": "第二实验学校"
+          "school_id": "school02",
+          "school_name": "第二实验学校"
         }
       ]
     },
     {
       "sub": "sadmin03",
       "name": "sadmin03",
-      "role": "company_admin",
-      "company_id": "school03",
-      "company_name": "第三实验学校",
+      "role": "school_admin",
+      "school_id": "school03",
+      "school_name": "第三实验学校",
       "departments": []
     },
     {
       "sub": "s03_padmin01",
       "name": "padmin01",
       "role": "dept_admin",
-      "company_id": "school03",
-      "company_name": "第三实验学校",
+      "school_id": "school03",
+      "school_name": "第三实验学校",
       "departments": [
         {
           "dept_id": "school03_dept01",
           "name": "教务处",
-          "company_id": "school03",
-          "company_name": "第三实验学校"
+          "school_id": "school03",
+          "school_name": "第三实验学校"
         }
       ]
     },
@@ -573,14 +573,14 @@
       "sub": "s03_padmin02",
       "name": "padmin02",
       "role": "dept_admin",
-      "company_id": "school03",
-      "company_name": "第三实验学校",
+      "school_id": "school03",
+      "school_name": "第三实验学校",
       "departments": [
         {
           "dept_id": "school03_dept02",
           "name": "德育处",
-          "company_id": "school03",
-          "company_name": "第三实验学校"
+          "school_id": "school03",
+          "school_name": "第三实验学校"
         }
       ]
     },
@@ -588,14 +588,14 @@
       "sub": "s03_padmin03",
       "name": "padmin03",
       "role": "dept_admin",
-      "company_id": "school03",
-      "company_name": "第三实验学校",
+      "school_id": "school03",
+      "school_name": "第三实验学校",
       "departments": [
         {
           "dept_id": "school03_dept03",
           "name": "信息中心",
-          "company_id": "school03",
-          "company_name": "第三实验学校"
+          "school_id": "school03",
+          "school_name": "第三实验学校"
         }
       ]
     },
@@ -603,14 +603,14 @@
       "sub": "s03_padmin04",
       "name": "padmin04",
       "role": "dept_admin",
-      "company_id": "school03",
-      "company_name": "第三实验学校",
+      "school_id": "school03",
+      "school_name": "第三实验学校",
       "departments": [
         {
           "dept_id": "school03_dept04",
           "name": "科研处",
-          "company_id": "school03",
-          "company_name": "第三实验学校"
+          "school_id": "school03",
+          "school_name": "第三实验学校"
         }
       ]
     },
@@ -618,37 +618,37 @@
       "sub": "s03_padmin05",
       "name": "padmin05",
       "role": "dept_admin",
-      "company_id": "school03",
-      "company_name": "第三实验学校",
+      "school_id": "school03",
+      "school_name": "第三实验学校",
       "departments": [
         {
           "dept_id": "school03_dept05",
           "name": "总务处",
-          "company_id": "school03",
-          "company_name": "第三实验学校"
+          "school_id": "school03",
+          "school_name": "第三实验学校"
         }
       ]
     },
     {
       "sub": "sadmin04",
       "name": "sadmin04",
-      "role": "company_admin",
-      "company_id": "school04",
-      "company_name": "第四实验学校",
+      "role": "school_admin",
+      "school_id": "school04",
+      "school_name": "第四实验学校",
       "departments": []
     },
     {
       "sub": "s04_padmin01",
       "name": "padmin01",
       "role": "dept_admin",
-      "company_id": "school04",
-      "company_name": "第四实验学校",
+      "school_id": "school04",
+      "school_name": "第四实验学校",
       "departments": [
         {
           "dept_id": "school04_dept01",
           "name": "教务处",
-          "company_id": "school04",
-          "company_name": "第四实验学校"
+          "school_id": "school04",
+          "school_name": "第四实验学校"
         }
       ]
     },
@@ -656,14 +656,14 @@
       "sub": "s04_padmin02",
       "name": "padmin02",
       "role": "dept_admin",
-      "company_id": "school04",
-      "company_name": "第四实验学校",
+      "school_id": "school04",
+      "school_name": "第四实验学校",
       "departments": [
         {
           "dept_id": "school04_dept02",
           "name": "德育处",
-          "company_id": "school04",
-          "company_name": "第四实验学校"
+          "school_id": "school04",
+          "school_name": "第四实验学校"
         }
       ]
     },
@@ -671,14 +671,14 @@
       "sub": "s04_padmin03",
       "name": "padmin03",
       "role": "dept_admin",
-      "company_id": "school04",
-      "company_name": "第四实验学校",
+      "school_id": "school04",
+      "school_name": "第四实验学校",
       "departments": [
         {
           "dept_id": "school04_dept03",
           "name": "信息中心",
-          "company_id": "school04",
-          "company_name": "第四实验学校"
+          "school_id": "school04",
+          "school_name": "第四实验学校"
         }
       ]
     },
@@ -686,14 +686,14 @@
       "sub": "s04_padmin04",
       "name": "padmin04",
       "role": "dept_admin",
-      "company_id": "school04",
-      "company_name": "第四实验学校",
+      "school_id": "school04",
+      "school_name": "第四实验学校",
       "departments": [
         {
           "dept_id": "school04_dept04",
           "name": "科研处",
-          "company_id": "school04",
-          "company_name": "第四实验学校"
+          "school_id": "school04",
+          "school_name": "第四实验学校"
         }
       ]
     },
@@ -701,37 +701,37 @@
       "sub": "s04_padmin05",
       "name": "padmin05",
       "role": "dept_admin",
-      "company_id": "school04",
-      "company_name": "第四实验学校",
+      "school_id": "school04",
+      "school_name": "第四实验学校",
       "departments": [
         {
           "dept_id": "school04_dept05",
           "name": "总务处",
-          "company_id": "school04",
-          "company_name": "第四实验学校"
+          "school_id": "school04",
+          "school_name": "第四实验学校"
         }
       ]
     },
     {
       "sub": "sadmin05",
       "name": "sadmin05",
-      "role": "company_admin",
-      "company_id": "school05",
-      "company_name": "第五实验学校",
+      "role": "school_admin",
+      "school_id": "school05",
+      "school_name": "第五实验学校",
       "departments": []
     },
     {
       "sub": "s05_padmin01",
       "name": "padmin01",
       "role": "dept_admin",
-      "company_id": "school05",
-      "company_name": "第五实验学校",
+      "school_id": "school05",
+      "school_name": "第五实验学校",
       "departments": [
         {
           "dept_id": "school05_dept01",
           "name": "教务处",
-          "company_id": "school05",
-          "company_name": "第五实验学校"
+          "school_id": "school05",
+          "school_name": "第五实验学校"
         }
       ]
     },
@@ -739,14 +739,14 @@
       "sub": "s05_padmin02",
       "name": "padmin02",
       "role": "dept_admin",
-      "company_id": "school05",
-      "company_name": "第五实验学校",
+      "school_id": "school05",
+      "school_name": "第五实验学校",
       "departments": [
         {
           "dept_id": "school05_dept02",
           "name": "德育处",
-          "company_id": "school05",
-          "company_name": "第五实验学校"
+          "school_id": "school05",
+          "school_name": "第五实验学校"
         }
       ]
     },
@@ -754,14 +754,14 @@
       "sub": "s05_padmin03",
       "name": "padmin03",
       "role": "dept_admin",
-      "company_id": "school05",
-      "company_name": "第五实验学校",
+      "school_id": "school05",
+      "school_name": "第五实验学校",
       "departments": [
         {
           "dept_id": "school05_dept03",
           "name": "信息中心",
-          "company_id": "school05",
-          "company_name": "第五实验学校"
+          "school_id": "school05",
+          "school_name": "第五实验学校"
         }
       ]
     },
@@ -769,14 +769,14 @@
       "sub": "s05_padmin04",
       "name": "padmin04",
       "role": "dept_admin",
-      "company_id": "school05",
-      "company_name": "第五实验学校",
+      "school_id": "school05",
+      "school_name": "第五实验学校",
       "departments": [
         {
           "dept_id": "school05_dept04",
           "name": "科研处",
-          "company_id": "school05",
-          "company_name": "第五实验学校"
+          "school_id": "school05",
+          "school_name": "第五实验学校"
         }
       ]
     },
@@ -784,14 +784,14 @@
       "sub": "s05_padmin05",
       "name": "padmin05",
       "role": "dept_admin",
-      "company_id": "school05",
-      "company_name": "第五实验学校",
+      "school_id": "school05",
+      "school_name": "第五实验学校",
       "departments": [
         {
           "dept_id": "school05_dept05",
           "name": "总务处",
-          "company_id": "school05",
-          "company_name": "第五实验学校"
+          "school_id": "school05",
+          "school_name": "第五实验学校"
         }
       ]
     }
@@ -800,7 +800,7 @@
     {
       "owner_sub": "s01_padmin01",
       "scope": "department",
-      "company_id": "school01",
+      "school_id": "school01",
       "department_id": "school01_dept01",
       "name": "kb01",
       "description": "第一实验学校 · 教务处 · kb01 知识库",
@@ -811,7 +811,7 @@
     {
       "owner_sub": "s01_padmin01",
       "scope": "department",
-      "company_id": "school01",
+      "school_id": "school01",
       "department_id": "school01_dept01",
       "name": "kb02",
       "description": "第一实验学校 · 教务处 · kb02 知识库",
@@ -822,7 +822,7 @@
     {
       "owner_sub": "s01_padmin01",
       "scope": "department",
-      "company_id": "school01",
+      "school_id": "school01",
       "department_id": "school01_dept01",
       "name": "kb03",
       "description": "第一实验学校 · 教务处 · kb03 知识库",
@@ -833,7 +833,7 @@
     {
       "owner_sub": "s01_padmin01",
       "scope": "department",
-      "company_id": "school01",
+      "school_id": "school01",
       "department_id": "school01_dept01",
       "name": "kb04",
       "description": "第一实验学校 · 教务处 · kb04 知识库",
@@ -844,7 +844,7 @@
     {
       "owner_sub": "s01_padmin01",
       "scope": "department",
-      "company_id": "school01",
+      "school_id": "school01",
       "department_id": "school01_dept01",
       "name": "kb05",
       "description": "第一实验学校 · 教务处 · kb05 知识库",
@@ -855,7 +855,7 @@
     {
       "owner_sub": "s01_padmin02",
       "scope": "department",
-      "company_id": "school01",
+      "school_id": "school01",
       "department_id": "school01_dept02",
       "name": "kb01",
       "description": "第一实验学校 · 德育处 · kb01 知识库",
@@ -866,7 +866,7 @@
     {
       "owner_sub": "s01_padmin02",
       "scope": "department",
-      "company_id": "school01",
+      "school_id": "school01",
       "department_id": "school01_dept02",
       "name": "kb02",
       "description": "第一实验学校 · 德育处 · kb02 知识库",
@@ -877,7 +877,7 @@
     {
       "owner_sub": "s01_padmin02",
       "scope": "department",
-      "company_id": "school01",
+      "school_id": "school01",
       "department_id": "school01_dept02",
       "name": "kb03",
       "description": "第一实验学校 · 德育处 · kb03 知识库",
@@ -888,7 +888,7 @@
     {
       "owner_sub": "s01_padmin02",
       "scope": "department",
-      "company_id": "school01",
+      "school_id": "school01",
       "department_id": "school01_dept02",
       "name": "kb04",
       "description": "第一实验学校 · 德育处 · kb04 知识库",
@@ -899,7 +899,7 @@
     {
       "owner_sub": "s01_padmin02",
       "scope": "department",
-      "company_id": "school01",
+      "school_id": "school01",
       "department_id": "school01_dept02",
       "name": "kb05",
       "description": "第一实验学校 · 德育处 · kb05 知识库",
@@ -910,7 +910,7 @@
     {
       "owner_sub": "s01_padmin03",
       "scope": "department",
-      "company_id": "school01",
+      "school_id": "school01",
       "department_id": "school01_dept03",
       "name": "kb01",
       "description": "第一实验学校 · 信息中心 · kb01 知识库",
@@ -921,7 +921,7 @@
     {
       "owner_sub": "s01_padmin03",
       "scope": "department",
-      "company_id": "school01",
+      "school_id": "school01",
       "department_id": "school01_dept03",
       "name": "kb02",
       "description": "第一实验学校 · 信息中心 · kb02 知识库",
@@ -932,7 +932,7 @@
     {
       "owner_sub": "s01_padmin03",
       "scope": "department",
-      "company_id": "school01",
+      "school_id": "school01",
       "department_id": "school01_dept03",
       "name": "kb03",
       "description": "第一实验学校 · 信息中心 · kb03 知识库",
@@ -943,7 +943,7 @@
     {
       "owner_sub": "s01_padmin03",
       "scope": "department",
-      "company_id": "school01",
+      "school_id": "school01",
       "department_id": "school01_dept03",
       "name": "kb04",
       "description": "第一实验学校 · 信息中心 · kb04 知识库",
@@ -954,7 +954,7 @@
     {
       "owner_sub": "s01_padmin03",
       "scope": "department",
-      "company_id": "school01",
+      "school_id": "school01",
       "department_id": "school01_dept03",
       "name": "kb05",
       "description": "第一实验学校 · 信息中心 · kb05 知识库",
@@ -965,7 +965,7 @@
     {
       "owner_sub": "s01_padmin04",
       "scope": "department",
-      "company_id": "school01",
+      "school_id": "school01",
       "department_id": "school01_dept04",
       "name": "kb01",
       "description": "第一实验学校 · 科研处 · kb01 知识库",
@@ -976,7 +976,7 @@
     {
       "owner_sub": "s01_padmin04",
       "scope": "department",
-      "company_id": "school01",
+      "school_id": "school01",
       "department_id": "school01_dept04",
       "name": "kb02",
       "description": "第一实验学校 · 科研处 · kb02 知识库",
@@ -987,7 +987,7 @@
     {
       "owner_sub": "s01_padmin04",
       "scope": "department",
-      "company_id": "school01",
+      "school_id": "school01",
       "department_id": "school01_dept04",
       "name": "kb03",
       "description": "第一实验学校 · 科研处 · kb03 知识库",
@@ -998,7 +998,7 @@
     {
       "owner_sub": "s01_padmin04",
       "scope": "department",
-      "company_id": "school01",
+      "school_id": "school01",
       "department_id": "school01_dept04",
       "name": "kb04",
       "description": "第一实验学校 · 科研处 · kb04 知识库",
@@ -1009,7 +1009,7 @@
     {
       "owner_sub": "s01_padmin04",
       "scope": "department",
-      "company_id": "school01",
+      "school_id": "school01",
       "department_id": "school01_dept04",
       "name": "kb05",
       "description": "第一实验学校 · 科研处 · kb05 知识库",
@@ -1020,7 +1020,7 @@
     {
       "owner_sub": "s01_padmin05",
       "scope": "department",
-      "company_id": "school01",
+      "school_id": "school01",
       "department_id": "school01_dept05",
       "name": "kb01",
       "description": "第一实验学校 · 总务处 · kb01 知识库",
@@ -1031,7 +1031,7 @@
     {
       "owner_sub": "s01_padmin05",
       "scope": "department",
-      "company_id": "school01",
+      "school_id": "school01",
       "department_id": "school01_dept05",
       "name": "kb02",
       "description": "第一实验学校 · 总务处 · kb02 知识库",
@@ -1042,7 +1042,7 @@
     {
       "owner_sub": "s01_padmin05",
       "scope": "department",
-      "company_id": "school01",
+      "school_id": "school01",
       "department_id": "school01_dept05",
       "name": "kb03",
       "description": "第一实验学校 · 总务处 · kb03 知识库",
@@ -1053,7 +1053,7 @@
     {
       "owner_sub": "s01_padmin05",
       "scope": "department",
-      "company_id": "school01",
+      "school_id": "school01",
       "department_id": "school01_dept05",
       "name": "kb04",
       "description": "第一实验学校 · 总务处 · kb04 知识库",
@@ -1064,7 +1064,7 @@
     {
       "owner_sub": "s01_padmin05",
       "scope": "department",
-      "company_id": "school01",
+      "school_id": "school01",
       "department_id": "school01_dept05",
       "name": "kb05",
       "description": "第一实验学校 · 总务处 · kb05 知识库",
@@ -1075,7 +1075,7 @@
     {
       "owner_sub": "s02_padmin01",
       "scope": "department",
-      "company_id": "school02",
+      "school_id": "school02",
       "department_id": "school02_dept01",
       "name": "kb01",
       "description": "第二实验学校 · 教务处 · kb01 知识库",
@@ -1086,7 +1086,7 @@
     {
       "owner_sub": "s02_padmin01",
       "scope": "department",
-      "company_id": "school02",
+      "school_id": "school02",
       "department_id": "school02_dept01",
       "name": "kb02",
       "description": "第二实验学校 · 教务处 · kb02 知识库",
@@ -1097,7 +1097,7 @@
     {
       "owner_sub": "s02_padmin01",
       "scope": "department",
-      "company_id": "school02",
+      "school_id": "school02",
       "department_id": "school02_dept01",
       "name": "kb03",
       "description": "第二实验学校 · 教务处 · kb03 知识库",
@@ -1108,7 +1108,7 @@
     {
       "owner_sub": "s02_padmin01",
       "scope": "department",
-      "company_id": "school02",
+      "school_id": "school02",
       "department_id": "school02_dept01",
       "name": "kb04",
       "description": "第二实验学校 · 教务处 · kb04 知识库",
@@ -1119,7 +1119,7 @@
     {
       "owner_sub": "s02_padmin01",
       "scope": "department",
-      "company_id": "school02",
+      "school_id": "school02",
       "department_id": "school02_dept01",
       "name": "kb05",
       "description": "第二实验学校 · 教务处 · kb05 知识库",
@@ -1130,7 +1130,7 @@
     {
       "owner_sub": "s02_padmin02",
       "scope": "department",
-      "company_id": "school02",
+      "school_id": "school02",
       "department_id": "school02_dept02",
       "name": "kb01",
       "description": "第二实验学校 · 德育处 · kb01 知识库",
@@ -1141,7 +1141,7 @@
     {
       "owner_sub": "s02_padmin02",
       "scope": "department",
-      "company_id": "school02",
+      "school_id": "school02",
       "department_id": "school02_dept02",
       "name": "kb02",
       "description": "第二实验学校 · 德育处 · kb02 知识库",
@@ -1152,7 +1152,7 @@
     {
       "owner_sub": "s02_padmin02",
       "scope": "department",
-      "company_id": "school02",
+      "school_id": "school02",
       "department_id": "school02_dept02",
       "name": "kb03",
       "description": "第二实验学校 · 德育处 · kb03 知识库",
@@ -1163,7 +1163,7 @@
     {
       "owner_sub": "s02_padmin02",
       "scope": "department",
-      "company_id": "school02",
+      "school_id": "school02",
       "department_id": "school02_dept02",
       "name": "kb04",
       "description": "第二实验学校 · 德育处 · kb04 知识库",
@@ -1174,7 +1174,7 @@
     {
       "owner_sub": "s02_padmin02",
       "scope": "department",
-      "company_id": "school02",
+      "school_id": "school02",
       "department_id": "school02_dept02",
       "name": "kb05",
       "description": "第二实验学校 · 德育处 · kb05 知识库",
@@ -1185,7 +1185,7 @@
     {
       "owner_sub": "s02_padmin03",
       "scope": "department",
-      "company_id": "school02",
+      "school_id": "school02",
       "department_id": "school02_dept03",
       "name": "kb01",
       "description": "第二实验学校 · 信息中心 · kb01 知识库",
@@ -1196,7 +1196,7 @@
     {
       "owner_sub": "s02_padmin03",
       "scope": "department",
-      "company_id": "school02",
+      "school_id": "school02",
       "department_id": "school02_dept03",
       "name": "kb02",
       "description": "第二实验学校 · 信息中心 · kb02 知识库",
@@ -1207,7 +1207,7 @@
     {
       "owner_sub": "s02_padmin03",
       "scope": "department",
-      "company_id": "school02",
+      "school_id": "school02",
       "department_id": "school02_dept03",
       "name": "kb03",
       "description": "第二实验学校 · 信息中心 · kb03 知识库",
@@ -1218,7 +1218,7 @@
     {
       "owner_sub": "s02_padmin03",
       "scope": "department",
-      "company_id": "school02",
+      "school_id": "school02",
       "department_id": "school02_dept03",
       "name": "kb04",
       "description": "第二实验学校 · 信息中心 · kb04 知识库",
@@ -1229,7 +1229,7 @@
     {
       "owner_sub": "s02_padmin03",
       "scope": "department",
-      "company_id": "school02",
+      "school_id": "school02",
       "department_id": "school02_dept03",
       "name": "kb05",
       "description": "第二实验学校 · 信息中心 · kb05 知识库",
@@ -1240,7 +1240,7 @@
     {
       "owner_sub": "s02_padmin04",
       "scope": "department",
-      "company_id": "school02",
+      "school_id": "school02",
       "department_id": "school02_dept04",
       "name": "kb01",
       "description": "第二实验学校 · 科研处 · kb01 知识库",
@@ -1251,7 +1251,7 @@
     {
       "owner_sub": "s02_padmin04",
       "scope": "department",
-      "company_id": "school02",
+      "school_id": "school02",
       "department_id": "school02_dept04",
       "name": "kb02",
       "description": "第二实验学校 · 科研处 · kb02 知识库",
@@ -1262,7 +1262,7 @@
     {
       "owner_sub": "s02_padmin04",
       "scope": "department",
-      "company_id": "school02",
+      "school_id": "school02",
       "department_id": "school02_dept04",
       "name": "kb03",
       "description": "第二实验学校 · 科研处 · kb03 知识库",
@@ -1273,7 +1273,7 @@
     {
       "owner_sub": "s02_padmin04",
       "scope": "department",
-      "company_id": "school02",
+      "school_id": "school02",
       "department_id": "school02_dept04",
       "name": "kb04",
       "description": "第二实验学校 · 科研处 · kb04 知识库",
@@ -1284,7 +1284,7 @@
     {
       "owner_sub": "s02_padmin04",
       "scope": "department",
-      "company_id": "school02",
+      "school_id": "school02",
       "department_id": "school02_dept04",
       "name": "kb05",
       "description": "第二实验学校 · 科研处 · kb05 知识库",
@@ -1295,7 +1295,7 @@
     {
       "owner_sub": "s02_padmin05",
       "scope": "department",
-      "company_id": "school02",
+      "school_id": "school02",
       "department_id": "school02_dept05",
       "name": "kb01",
       "description": "第二实验学校 · 总务处 · kb01 知识库",
@@ -1306,7 +1306,7 @@
     {
       "owner_sub": "s02_padmin05",
       "scope": "department",
-      "company_id": "school02",
+      "school_id": "school02",
       "department_id": "school02_dept05",
       "name": "kb02",
       "description": "第二实验学校 · 总务处 · kb02 知识库",
@@ -1317,7 +1317,7 @@
     {
       "owner_sub": "s02_padmin05",
       "scope": "department",
-      "company_id": "school02",
+      "school_id": "school02",
       "department_id": "school02_dept05",
       "name": "kb03",
       "description": "第二实验学校 · 总务处 · kb03 知识库",
@@ -1328,7 +1328,7 @@
     {
       "owner_sub": "s02_padmin05",
       "scope": "department",
-      "company_id": "school02",
+      "school_id": "school02",
       "department_id": "school02_dept05",
       "name": "kb04",
       "description": "第二实验学校 · 总务处 · kb04 知识库",
@@ -1339,7 +1339,7 @@
     {
       "owner_sub": "s02_padmin05",
       "scope": "department",
-      "company_id": "school02",
+      "school_id": "school02",
       "department_id": "school02_dept05",
       "name": "kb05",
       "description": "第二实验学校 · 总务处 · kb05 知识库",
@@ -1350,7 +1350,7 @@
     {
       "owner_sub": "s03_padmin01",
       "scope": "department",
-      "company_id": "school03",
+      "school_id": "school03",
       "department_id": "school03_dept01",
       "name": "kb01",
       "description": "第三实验学校 · 教务处 · kb01 知识库",
@@ -1361,7 +1361,7 @@
     {
       "owner_sub": "s03_padmin01",
       "scope": "department",
-      "company_id": "school03",
+      "school_id": "school03",
       "department_id": "school03_dept01",
       "name": "kb02",
       "description": "第三实验学校 · 教务处 · kb02 知识库",
@@ -1372,7 +1372,7 @@
     {
       "owner_sub": "s03_padmin01",
       "scope": "department",
-      "company_id": "school03",
+      "school_id": "school03",
       "department_id": "school03_dept01",
       "name": "kb03",
       "description": "第三实验学校 · 教务处 · kb03 知识库",
@@ -1383,7 +1383,7 @@
     {
       "owner_sub": "s03_padmin01",
       "scope": "department",
-      "company_id": "school03",
+      "school_id": "school03",
       "department_id": "school03_dept01",
       "name": "kb04",
       "description": "第三实验学校 · 教务处 · kb04 知识库",
@@ -1394,7 +1394,7 @@
     {
       "owner_sub": "s03_padmin01",
       "scope": "department",
-      "company_id": "school03",
+      "school_id": "school03",
       "department_id": "school03_dept01",
       "name": "kb05",
       "description": "第三实验学校 · 教务处 · kb05 知识库",
@@ -1405,7 +1405,7 @@
     {
       "owner_sub": "s03_padmin02",
       "scope": "department",
-      "company_id": "school03",
+      "school_id": "school03",
       "department_id": "school03_dept02",
       "name": "kb01",
       "description": "第三实验学校 · 德育处 · kb01 知识库",
@@ -1416,7 +1416,7 @@
     {
       "owner_sub": "s03_padmin02",
       "scope": "department",
-      "company_id": "school03",
+      "school_id": "school03",
       "department_id": "school03_dept02",
       "name": "kb02",
       "description": "第三实验学校 · 德育处 · kb02 知识库",
@@ -1427,7 +1427,7 @@
     {
       "owner_sub": "s03_padmin02",
       "scope": "department",
-      "company_id": "school03",
+      "school_id": "school03",
       "department_id": "school03_dept02",
       "name": "kb03",
       "description": "第三实验学校 · 德育处 · kb03 知识库",
@@ -1438,7 +1438,7 @@
     {
       "owner_sub": "s03_padmin02",
       "scope": "department",
-      "company_id": "school03",
+      "school_id": "school03",
       "department_id": "school03_dept02",
       "name": "kb04",
       "description": "第三实验学校 · 德育处 · kb04 知识库",
@@ -1449,7 +1449,7 @@
     {
       "owner_sub": "s03_padmin02",
       "scope": "department",
-      "company_id": "school03",
+      "school_id": "school03",
       "department_id": "school03_dept02",
       "name": "kb05",
       "description": "第三实验学校 · 德育处 · kb05 知识库",
@@ -1460,7 +1460,7 @@
     {
       "owner_sub": "s03_padmin03",
       "scope": "department",
-      "company_id": "school03",
+      "school_id": "school03",
       "department_id": "school03_dept03",
       "name": "kb01",
       "description": "第三实验学校 · 信息中心 · kb01 知识库",
@@ -1471,7 +1471,7 @@
     {
       "owner_sub": "s03_padmin03",
       "scope": "department",
-      "company_id": "school03",
+      "school_id": "school03",
       "department_id": "school03_dept03",
       "name": "kb02",
       "description": "第三实验学校 · 信息中心 · kb02 知识库",
@@ -1482,7 +1482,7 @@
     {
       "owner_sub": "s03_padmin03",
       "scope": "department",
-      "company_id": "school03",
+      "school_id": "school03",
       "department_id": "school03_dept03",
       "name": "kb03",
       "description": "第三实验学校 · 信息中心 · kb03 知识库",
@@ -1493,7 +1493,7 @@
     {
       "owner_sub": "s03_padmin03",
       "scope": "department",
-      "company_id": "school03",
+      "school_id": "school03",
       "department_id": "school03_dept03",
       "name": "kb04",
       "description": "第三实验学校 · 信息中心 · kb04 知识库",
@@ -1504,7 +1504,7 @@
     {
       "owner_sub": "s03_padmin03",
       "scope": "department",
-      "company_id": "school03",
+      "school_id": "school03",
       "department_id": "school03_dept03",
       "name": "kb05",
       "description": "第三实验学校 · 信息中心 · kb05 知识库",
@@ -1515,7 +1515,7 @@
     {
       "owner_sub": "s03_padmin04",
       "scope": "department",
-      "company_id": "school03",
+      "school_id": "school03",
       "department_id": "school03_dept04",
       "name": "kb01",
       "description": "第三实验学校 · 科研处 · kb01 知识库",
@@ -1526,7 +1526,7 @@
     {
       "owner_sub": "s03_padmin04",
       "scope": "department",
-      "company_id": "school03",
+      "school_id": "school03",
       "department_id": "school03_dept04",
       "name": "kb02",
       "description": "第三实验学校 · 科研处 · kb02 知识库",
@@ -1537,7 +1537,7 @@
     {
       "owner_sub": "s03_padmin04",
       "scope": "department",
-      "company_id": "school03",
+      "school_id": "school03",
       "department_id": "school03_dept04",
       "name": "kb03",
       "description": "第三实验学校 · 科研处 · kb03 知识库",
@@ -1548,7 +1548,7 @@
     {
       "owner_sub": "s03_padmin04",
       "scope": "department",
-      "company_id": "school03",
+      "school_id": "school03",
       "department_id": "school03_dept04",
       "name": "kb04",
       "description": "第三实验学校 · 科研处 · kb04 知识库",
@@ -1559,7 +1559,7 @@
     {
       "owner_sub": "s03_padmin04",
       "scope": "department",
-      "company_id": "school03",
+      "school_id": "school03",
       "department_id": "school03_dept04",
       "name": "kb05",
       "description": "第三实验学校 · 科研处 · kb05 知识库",
@@ -1570,7 +1570,7 @@
     {
       "owner_sub": "s03_padmin05",
       "scope": "department",
-      "company_id": "school03",
+      "school_id": "school03",
       "department_id": "school03_dept05",
       "name": "kb01",
       "description": "第三实验学校 · 总务处 · kb01 知识库",
@@ -1581,7 +1581,7 @@
     {
       "owner_sub": "s03_padmin05",
       "scope": "department",
-      "company_id": "school03",
+      "school_id": "school03",
       "department_id": "school03_dept05",
       "name": "kb02",
       "description": "第三实验学校 · 总务处 · kb02 知识库",
@@ -1592,7 +1592,7 @@
     {
       "owner_sub": "s03_padmin05",
       "scope": "department",
-      "company_id": "school03",
+      "school_id": "school03",
       "department_id": "school03_dept05",
       "name": "kb03",
       "description": "第三实验学校 · 总务处 · kb03 知识库",
@@ -1603,7 +1603,7 @@
     {
       "owner_sub": "s03_padmin05",
       "scope": "department",
-      "company_id": "school03",
+      "school_id": "school03",
       "department_id": "school03_dept05",
       "name": "kb04",
       "description": "第三实验学校 · 总务处 · kb04 知识库",
@@ -1614,7 +1614,7 @@
     {
       "owner_sub": "s03_padmin05",
       "scope": "department",
-      "company_id": "school03",
+      "school_id": "school03",
       "department_id": "school03_dept05",
       "name": "kb05",
       "description": "第三实验学校 · 总务处 · kb05 知识库",
@@ -1625,7 +1625,7 @@
     {
       "owner_sub": "s04_padmin01",
       "scope": "department",
-      "company_id": "school04",
+      "school_id": "school04",
       "department_id": "school04_dept01",
       "name": "kb01",
       "description": "第四实验学校 · 教务处 · kb01 知识库",
@@ -1636,7 +1636,7 @@
     {
       "owner_sub": "s04_padmin01",
       "scope": "department",
-      "company_id": "school04",
+      "school_id": "school04",
       "department_id": "school04_dept01",
       "name": "kb02",
       "description": "第四实验学校 · 教务处 · kb02 知识库",
@@ -1647,7 +1647,7 @@
     {
       "owner_sub": "s04_padmin01",
       "scope": "department",
-      "company_id": "school04",
+      "school_id": "school04",
       "department_id": "school04_dept01",
       "name": "kb03",
       "description": "第四实验学校 · 教务处 · kb03 知识库",
@@ -1658,7 +1658,7 @@
     {
       "owner_sub": "s04_padmin01",
       "scope": "department",
-      "company_id": "school04",
+      "school_id": "school04",
       "department_id": "school04_dept01",
       "name": "kb04",
       "description": "第四实验学校 · 教务处 · kb04 知识库",
@@ -1669,7 +1669,7 @@
     {
       "owner_sub": "s04_padmin01",
       "scope": "department",
-      "company_id": "school04",
+      "school_id": "school04",
       "department_id": "school04_dept01",
       "name": "kb05",
       "description": "第四实验学校 · 教务处 · kb05 知识库",
@@ -1680,7 +1680,7 @@
     {
       "owner_sub": "s04_padmin02",
       "scope": "department",
-      "company_id": "school04",
+      "school_id": "school04",
       "department_id": "school04_dept02",
       "name": "kb01",
       "description": "第四实验学校 · 德育处 · kb01 知识库",
@@ -1691,7 +1691,7 @@
     {
       "owner_sub": "s04_padmin02",
       "scope": "department",
-      "company_id": "school04",
+      "school_id": "school04",
       "department_id": "school04_dept02",
       "name": "kb02",
       "description": "第四实验学校 · 德育处 · kb02 知识库",
@@ -1702,7 +1702,7 @@
     {
       "owner_sub": "s04_padmin02",
       "scope": "department",
-      "company_id": "school04",
+      "school_id": "school04",
       "department_id": "school04_dept02",
       "name": "kb03",
       "description": "第四实验学校 · 德育处 · kb03 知识库",
@@ -1713,7 +1713,7 @@
     {
       "owner_sub": "s04_padmin02",
       "scope": "department",
-      "company_id": "school04",
+      "school_id": "school04",
       "department_id": "school04_dept02",
       "name": "kb04",
       "description": "第四实验学校 · 德育处 · kb04 知识库",
@@ -1724,7 +1724,7 @@
     {
       "owner_sub": "s04_padmin02",
       "scope": "department",
-      "company_id": "school04",
+      "school_id": "school04",
       "department_id": "school04_dept02",
       "name": "kb05",
       "description": "第四实验学校 · 德育处 · kb05 知识库",
@@ -1735,7 +1735,7 @@
     {
       "owner_sub": "s04_padmin03",
       "scope": "department",
-      "company_id": "school04",
+      "school_id": "school04",
       "department_id": "school04_dept03",
       "name": "kb01",
       "description": "第四实验学校 · 信息中心 · kb01 知识库",
@@ -1746,7 +1746,7 @@
     {
       "owner_sub": "s04_padmin03",
       "scope": "department",
-      "company_id": "school04",
+      "school_id": "school04",
       "department_id": "school04_dept03",
       "name": "kb02",
       "description": "第四实验学校 · 信息中心 · kb02 知识库",
@@ -1757,7 +1757,7 @@
     {
       "owner_sub": "s04_padmin03",
       "scope": "department",
-      "company_id": "school04",
+      "school_id": "school04",
       "department_id": "school04_dept03",
       "name": "kb03",
       "description": "第四实验学校 · 信息中心 · kb03 知识库",
@@ -1768,7 +1768,7 @@
     {
       "owner_sub": "s04_padmin03",
       "scope": "department",
-      "company_id": "school04",
+      "school_id": "school04",
       "department_id": "school04_dept03",
       "name": "kb04",
       "description": "第四实验学校 · 信息中心 · kb04 知识库",
@@ -1779,7 +1779,7 @@
     {
       "owner_sub": "s04_padmin03",
       "scope": "department",
-      "company_id": "school04",
+      "school_id": "school04",
       "department_id": "school04_dept03",
       "name": "kb05",
       "description": "第四实验学校 · 信息中心 · kb05 知识库",
@@ -1790,7 +1790,7 @@
     {
       "owner_sub": "s04_padmin04",
       "scope": "department",
-      "company_id": "school04",
+      "school_id": "school04",
       "department_id": "school04_dept04",
       "name": "kb01",
       "description": "第四实验学校 · 科研处 · kb01 知识库",
@@ -1801,7 +1801,7 @@
     {
       "owner_sub": "s04_padmin04",
       "scope": "department",
-      "company_id": "school04",
+      "school_id": "school04",
       "department_id": "school04_dept04",
       "name": "kb02",
       "description": "第四实验学校 · 科研处 · kb02 知识库",
@@ -1812,7 +1812,7 @@
     {
       "owner_sub": "s04_padmin04",
       "scope": "department",
-      "company_id": "school04",
+      "school_id": "school04",
       "department_id": "school04_dept04",
       "name": "kb03",
       "description": "第四实验学校 · 科研处 · kb03 知识库",
@@ -1823,7 +1823,7 @@
     {
       "owner_sub": "s04_padmin04",
       "scope": "department",
-      "company_id": "school04",
+      "school_id": "school04",
       "department_id": "school04_dept04",
       "name": "kb04",
       "description": "第四实验学校 · 科研处 · kb04 知识库",
@@ -1834,7 +1834,7 @@
     {
       "owner_sub": "s04_padmin04",
       "scope": "department",
-      "company_id": "school04",
+      "school_id": "school04",
       "department_id": "school04_dept04",
       "name": "kb05",
       "description": "第四实验学校 · 科研处 · kb05 知识库",
@@ -1845,7 +1845,7 @@
     {
       "owner_sub": "s04_padmin05",
       "scope": "department",
-      "company_id": "school04",
+      "school_id": "school04",
       "department_id": "school04_dept05",
       "name": "kb01",
       "description": "第四实验学校 · 总务处 · kb01 知识库",
@@ -1856,7 +1856,7 @@
     {
       "owner_sub": "s04_padmin05",
       "scope": "department",
-      "company_id": "school04",
+      "school_id": "school04",
       "department_id": "school04_dept05",
       "name": "kb02",
       "description": "第四实验学校 · 总务处 · kb02 知识库",
@@ -1867,7 +1867,7 @@
     {
       "owner_sub": "s04_padmin05",
       "scope": "department",
-      "company_id": "school04",
+      "school_id": "school04",
       "department_id": "school04_dept05",
       "name": "kb03",
       "description": "第四实验学校 · 总务处 · kb03 知识库",
@@ -1878,7 +1878,7 @@
     {
       "owner_sub": "s04_padmin05",
       "scope": "department",
-      "company_id": "school04",
+      "school_id": "school04",
       "department_id": "school04_dept05",
       "name": "kb04",
       "description": "第四实验学校 · 总务处 · kb04 知识库",
@@ -1889,7 +1889,7 @@
     {
       "owner_sub": "s04_padmin05",
       "scope": "department",
-      "company_id": "school04",
+      "school_id": "school04",
       "department_id": "school04_dept05",
       "name": "kb05",
       "description": "第四实验学校 · 总务处 · kb05 知识库",
@@ -1900,7 +1900,7 @@
     {
       "owner_sub": "s05_padmin01",
       "scope": "department",
-      "company_id": "school05",
+      "school_id": "school05",
       "department_id": "school05_dept01",
       "name": "kb01",
       "description": "第五实验学校 · 教务处 · kb01 知识库",
@@ -1911,7 +1911,7 @@
     {
       "owner_sub": "s05_padmin01",
       "scope": "department",
-      "company_id": "school05",
+      "school_id": "school05",
       "department_id": "school05_dept01",
       "name": "kb02",
       "description": "第五实验学校 · 教务处 · kb02 知识库",
@@ -1922,7 +1922,7 @@
     {
       "owner_sub": "s05_padmin01",
       "scope": "department",
-      "company_id": "school05",
+      "school_id": "school05",
       "department_id": "school05_dept01",
       "name": "kb03",
       "description": "第五实验学校 · 教务处 · kb03 知识库",
@@ -1933,7 +1933,7 @@
     {
       "owner_sub": "s05_padmin01",
       "scope": "department",
-      "company_id": "school05",
+      "school_id": "school05",
       "department_id": "school05_dept01",
       "name": "kb04",
       "description": "第五实验学校 · 教务处 · kb04 知识库",
@@ -1944,7 +1944,7 @@
     {
       "owner_sub": "s05_padmin01",
       "scope": "department",
-      "company_id": "school05",
+      "school_id": "school05",
       "department_id": "school05_dept01",
       "name": "kb05",
       "description": "第五实验学校 · 教务处 · kb05 知识库",
@@ -1955,7 +1955,7 @@
     {
       "owner_sub": "s05_padmin02",
       "scope": "department",
-      "company_id": "school05",
+      "school_id": "school05",
       "department_id": "school05_dept02",
       "name": "kb01",
       "description": "第五实验学校 · 德育处 · kb01 知识库",
@@ -1966,7 +1966,7 @@
     {
       "owner_sub": "s05_padmin02",
       "scope": "department",
-      "company_id": "school05",
+      "school_id": "school05",
       "department_id": "school05_dept02",
       "name": "kb02",
       "description": "第五实验学校 · 德育处 · kb02 知识库",
@@ -1977,7 +1977,7 @@
     {
       "owner_sub": "s05_padmin02",
       "scope": "department",
-      "company_id": "school05",
+      "school_id": "school05",
       "department_id": "school05_dept02",
       "name": "kb03",
       "description": "第五实验学校 · 德育处 · kb03 知识库",
@@ -1988,7 +1988,7 @@
     {
       "owner_sub": "s05_padmin02",
       "scope": "department",
-      "company_id": "school05",
+      "school_id": "school05",
       "department_id": "school05_dept02",
       "name": "kb04",
       "description": "第五实验学校 · 德育处 · kb04 知识库",
@@ -1999,7 +1999,7 @@
     {
       "owner_sub": "s05_padmin02",
       "scope": "department",
-      "company_id": "school05",
+      "school_id": "school05",
       "department_id": "school05_dept02",
       "name": "kb05",
       "description": "第五实验学校 · 德育处 · kb05 知识库",
@@ -2010,7 +2010,7 @@
     {
       "owner_sub": "s05_padmin03",
       "scope": "department",
-      "company_id": "school05",
+      "school_id": "school05",
       "department_id": "school05_dept03",
       "name": "kb01",
       "description": "第五实验学校 · 信息中心 · kb01 知识库",
@@ -2021,7 +2021,7 @@
     {
       "owner_sub": "s05_padmin03",
       "scope": "department",
-      "company_id": "school05",
+      "school_id": "school05",
       "department_id": "school05_dept03",
       "name": "kb02",
       "description": "第五实验学校 · 信息中心 · kb02 知识库",
@@ -2032,7 +2032,7 @@
     {
       "owner_sub": "s05_padmin03",
       "scope": "department",
-      "company_id": "school05",
+      "school_id": "school05",
       "department_id": "school05_dept03",
       "name": "kb03",
       "description": "第五实验学校 · 信息中心 · kb03 知识库",
@@ -2043,7 +2043,7 @@
     {
       "owner_sub": "s05_padmin03",
       "scope": "department",
-      "company_id": "school05",
+      "school_id": "school05",
       "department_id": "school05_dept03",
       "name": "kb04",
       "description": "第五实验学校 · 信息中心 · kb04 知识库",
@@ -2054,7 +2054,7 @@
     {
       "owner_sub": "s05_padmin03",
       "scope": "department",
-      "company_id": "school05",
+      "school_id": "school05",
       "department_id": "school05_dept03",
       "name": "kb05",
       "description": "第五实验学校 · 信息中心 · kb05 知识库",
@@ -2065,7 +2065,7 @@
     {
       "owner_sub": "s05_padmin04",
       "scope": "department",
-      "company_id": "school05",
+      "school_id": "school05",
       "department_id": "school05_dept04",
       "name": "kb01",
       "description": "第五实验学校 · 科研处 · kb01 知识库",
@@ -2076,7 +2076,7 @@
     {
       "owner_sub": "s05_padmin04",
       "scope": "department",
-      "company_id": "school05",
+      "school_id": "school05",
       "department_id": "school05_dept04",
       "name": "kb02",
       "description": "第五实验学校 · 科研处 · kb02 知识库",
@@ -2087,7 +2087,7 @@
     {
       "owner_sub": "s05_padmin04",
       "scope": "department",
-      "company_id": "school05",
+      "school_id": "school05",
       "department_id": "school05_dept04",
       "name": "kb03",
       "description": "第五实验学校 · 科研处 · kb03 知识库",
@@ -2098,7 +2098,7 @@
     {
       "owner_sub": "s05_padmin04",
       "scope": "department",
-      "company_id": "school05",
+      "school_id": "school05",
       "department_id": "school05_dept04",
       "name": "kb04",
       "description": "第五实验学校 · 科研处 · kb04 知识库",
@@ -2109,7 +2109,7 @@
     {
       "owner_sub": "s05_padmin04",
       "scope": "department",
-      "company_id": "school05",
+      "school_id": "school05",
       "department_id": "school05_dept04",
       "name": "kb05",
       "description": "第五实验学校 · 科研处 · kb05 知识库",
@@ -2120,7 +2120,7 @@
     {
       "owner_sub": "s05_padmin05",
       "scope": "department",
-      "company_id": "school05",
+      "school_id": "school05",
       "department_id": "school05_dept05",
       "name": "kb01",
       "description": "第五实验学校 · 总务处 · kb01 知识库",
@@ -2131,7 +2131,7 @@
     {
       "owner_sub": "s05_padmin05",
       "scope": "department",
-      "company_id": "school05",
+      "school_id": "school05",
       "department_id": "school05_dept05",
       "name": "kb02",
       "description": "第五实验学校 · 总务处 · kb02 知识库",
@@ -2142,7 +2142,7 @@
     {
       "owner_sub": "s05_padmin05",
       "scope": "department",
-      "company_id": "school05",
+      "school_id": "school05",
       "department_id": "school05_dept05",
       "name": "kb03",
       "description": "第五实验学校 · 总务处 · kb03 知识库",
@@ -2153,7 +2153,7 @@
     {
       "owner_sub": "s05_padmin05",
       "scope": "department",
-      "company_id": "school05",
+      "school_id": "school05",
       "department_id": "school05_dept05",
       "name": "kb04",
       "description": "第五实验学校 · 总务处 · kb04 知识库",
@@ -2164,7 +2164,7 @@
     {
       "owner_sub": "s05_padmin05",
       "scope": "department",
-      "company_id": "school05",
+      "school_id": "school05",
       "department_id": "school05_dept05",
       "name": "kb05",
       "description": "第五实验学校 · 总务处 · kb05 知识库",

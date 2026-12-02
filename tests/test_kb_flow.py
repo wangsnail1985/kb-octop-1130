@@ -54,7 +54,7 @@ class TestDocumentFlow:
             actors.dept_admin_a1,
             kb_id,
             "需求说明.md",
-            "# 需求说明\n\n知识库服务必须支持公司公共库与部门库两级隔离。\n" * 12,
+            "# 需求说明\n\n知识库服务必须支持校级公共库与部门库两级隔离。\n" * 12,
         )
         assert upload.status_code == 201, upload.text
         doc = upload.json()
@@ -117,14 +117,14 @@ class TestDocumentFlow:
 
 class TestMcpWithApiKey:
     def _issue_key(
-        self, client: Any, actors: Any, bound_type: str, company_id: str = "", department_id: str = ""
+        self, client: Any, actors: Any, bound_type: str, school_id: str = "", department_id: str = ""
     ) -> str:
         response = client.post(
             "/api/mcp-api-keys",
             json={
                 "name": f"key-{bound_type}",
                 "bound_type": bound_type,
-                "company_id": company_id,
+                "school_id": school_id,
                 "department_id": department_id,
             },
             headers=_headers(actors.sysadmin),
@@ -135,13 +135,13 @@ class TestMcpWithApiKey:
     def test_mcp_list_and_call_scoped(
         self, client: Any, actors: Any, ready_service: dict[str, Any], fake_embedding: None
     ) -> None:
-        """部门 Key 只能检索本部门;公司 Key 看得到公司公共库。"""
+        """部门 Key 只能检索本部门;学校 Key 看得到校级公共库。"""
         import time
 
         kb_id = ready_service["kb_id"]
         upload = _upload(
             client, actors.dept_admin_a1, kb_id, "指南.md",
-            "公司差旅标准:高铁二等座可以报销。\n" * 10,
+            "学校差旅标准:高铁二等座可以报销。\n" * 10,
         )
         assert upload.status_code == 201
         deadline = time.time() + 15
@@ -154,8 +154,8 @@ class TestMcpWithApiKey:
             time.sleep(0.3)
         assert docs[0]["status"] == "ready"
 
-        dept_key = self._issue_key(client, actors, "department", company_id="c_a", department_id="d_a1")
-        other_key = self._issue_key(client, actors, "department", company_id="c_a", department_id="d_a2")
+        dept_key = self._issue_key(client, actors, "department", school_id="c_a", department_id="d_a1")
+        other_key = self._issue_key(client, actors, "department", school_id="c_a", department_id="d_a2")
 
         # tools/list
         listing = client.post(

@@ -1,4 +1,4 @@
-"""Env-driven model configuration module for kb-octop-1130.
+"""Env-driven model configuration module for school-kb.
 
 All model endpoints, model IDs, and API keys are configured via ``.env`` or
 process environment variables. Secrets stay in the environment and are never

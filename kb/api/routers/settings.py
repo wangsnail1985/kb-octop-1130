@@ -34,7 +34,7 @@ async def mode(_user: IdentityDep) -> dict[str, Any]:
     return {
         "oidc": config.oidc.enabled,
         "timezone": config.default_timezone,
-        "service": "kb-octop-1130",
+        "service": "school-kb",
     }
 
 

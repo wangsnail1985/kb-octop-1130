@@ -34,11 +34,11 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
         from kb.knowledge.jobs import resume_pending_index_jobs
 
         resume_pending_index_jobs(services)
-        logger.info("kb-octop-1130 ready on %s:%s", config.host, config.port)
+        logger.info("school-kb ready on %s:%s", config.host, config.port)
         yield
 
     app = FastAPI(
-        title="kb-octop-1130",
+        title="school-kb",
         description="Standalone multi-tenant knowledge-base service.",
         version="0.1.0",
         lifespan=_lifespan,
@@ -63,7 +63,7 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
     async def health() -> dict[str, object]:
         return {
             "ok": True,
-            "service": "kb-octop-1130",
+            "service": "school-kb",
             "db": True,
             "users_loaded": len(services.users_repo.list_all()),
             "timezone": config.default_timezone,

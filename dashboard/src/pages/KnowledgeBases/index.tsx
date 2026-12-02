@@ -70,7 +70,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import cx from "classnames";
 
-import { orgApi, type OrgCompany, type OrgDepartment } from "../../api/modules/org";
+import { orgApi, type OrgSchool, type OrgDepartment } from "../../api/modules/org";
 import { useCurrentUser } from "../../hooks/useCurrentUser";
 import { userCan } from "../../utils/permissions";
 import type { OctopUser } from "../../api/modules/auth";
@@ -160,7 +160,7 @@ type BaseFormValues = {
 };
 
 type DocsViewMode = "card" | "table";
-const DOCS_VIEW_STORAGE_KEY = "octop:knowledge-bases-docs-view";
+const DOCS_VIEW_STORAGE_KEY = "school-kb:knowledge-bases-docs-view";
 
 const BASE_DOCUMENT_TYPES =
   ".md,.markdown,.txt,.rst,.html,.htm,.json,.jsonl,.yaml,.yml,.csv,.tsv,.pdf,.doc,.wps,.docx,.pptx,.xls,.xlsx,.xlsm";
@@ -199,17 +199,17 @@ function fileMatchesAccept(file: File, acceptCsv: string): boolean {
 }
 
 function canManageKnowledgeBase(
-  base: Pick<KnowledgeBase, "owner_user_id" | "scope" | "company_id" | "department_id">,
+  base: Pick<KnowledgeBase, "owner_user_id" | "scope" | "school_id" | "department_id">,
   user: OctopUser | null,
 ): boolean {
   if (!user) return false;
   if (user.role === "system_admin") return true;
   if (base.owner_user_id === user.id) return true;
   if (
-    user.role === "company_admin" &&
-    base.scope === "company" &&
-    base.company_id &&
-    base.company_id === user.company_id
+    user.role === "school_admin" &&
+    base.scope === "school" &&
+    base.school_id &&
+    base.school_id === user.school_id
   ) {
     return true;
   }
@@ -286,9 +286,9 @@ export default function KnowledgeBasesPage() {
   // 部门用户不建库,纯只读消费者;管理员三角色可建(与后端 CREATE_ALLOWED 对齐)。
   const canCreateKnowledge =
     user?.role === "system_admin" ||
-    user?.role === "company_admin" ||
+    user?.role === "school_admin" ||
     user?.role === "dept_admin";
-  // 列表模式单行标签:创建方归属(部门/公司)名称。
+  // 列表模式单行标签:创建方归属(部门/学校)名称。
   const baseOrgLabel = (base: KnowledgeBase): string => {
     const deptName = base.department_id
       ? orgDepartments.find((d) => d.dept_id === base.department_id)?.name
@@ -296,24 +296,24 @@ export default function KnowledgeBasesPage() {
     if (base.scope === "department" || (base.scope === "personal" && base.department_id)) {
       return deptName ?? base.department_id ?? "";
     }
-    const companyName = base.company_id
-      ? orgCompanies.find((c) => c.company_id === base.company_id)?.name
+    const schoolName = base.school_id
+      ? orgSchools.find((c) => c.school_id === base.school_id)?.name
       : undefined;
-    if (base.scope === "company") {
-      return companyName ?? base.company_id ?? "";
+    if (base.scope === "school") {
+      return schoolName ?? base.school_id ?? "";
     }
-    return deptName ?? companyName ?? formatKnowledgeOwner(base);
+    return deptName ?? schoolName ?? formatKnowledgeOwner(base);
   };
   const { viewMode, setViewMode, showCardView } = useCardTableView(
     loadDocsViewMode(),
   );
   const [bases, setBases] = useState<KnowledgeBase[]>([]);
-  const BASE_VIEW_STORAGE_KEY = "octop:knowledge-bases:base-view";
-  const [orgCompanies, setOrgCompanies] = useState<OrgCompany[]>([]);
+  const BASE_VIEW_STORAGE_KEY = "school-kb:knowledge-bases:base-view";
+  const [orgSchools, setOrgSchools] = useState<OrgSchool[]>([]);
   const [baseViewMode, setBaseViewMode] = useState<"card" | "list">(() =>
     localStorage.getItem(BASE_VIEW_STORAGE_KEY) === "list" ? "list" : "card",
   );
-  const [selectedCompanyId, setSelectedCompanyId] = useState<string>("");
+  const [selectedSchoolId, setSelectedSchoolId] = useState<string>("");
   const [orgDepartments, setOrgDepartments] = useState<OrgDepartment[]>([]);
   const [selectedDepartmentId, setSelectedDepartmentId] = useState<string>("");
   const [selected, setSelected] = useState<KnowledgeBase | null>(null);
@@ -725,8 +725,8 @@ export default function KnowledgeBasesPage() {
   const iconUrl = Form.useWatch("icon_url", baseForm);
   const [pendingAvatarFile, setPendingAvatarFile] = useState<File | null>(null);
   const [avatarBusy, setAvatarBusy] = useState(false);
-  // 个人库可见范围:本部门 / 所有人(公司)/ 管理层 / 普通员工。
-  type BaseAudience = "self" | "department" | "company" | "role_manager" | "role_staff";
+  // 个人库可见范围:本部门 / 所有人(学校)/ 管理层 / 普通员工。
+  type BaseAudience = "self" | "department" | "school" | "role_manager" | "role_staff";
   const [baseAudience, setBaseAudience] = useState<BaseAudience>("self");
   const [uploadState, setUploadState] = useState<{
     baseId: string;
@@ -741,9 +741,9 @@ export default function KnowledgeBasesPage() {
   const [dragActive, setDragActive] = useState(false);
   const detailRequestGate = useRef(createDetailRequestGate());
   const { collapsed: listPanelCollapsed, toggle: toggleListPanel } =
-    useListPanelCollapsed("octop:knowledge-bases:list-collapsed");
+    useListPanelCollapsed("school-kb:knowledge-bases:list-collapsed");
   const { collapsed: docTreeCollapsed, toggle: toggleDocTree } =
-    useListPanelCollapsed("octop:knowledge-bases:doc-tree-collapsed", {
+    useListPanelCollapsed("school-kb:knowledge-bases:doc-tree-collapsed", {
       defaultCollapsed: true,
     });
   const { size: docTreeWidth, onResizeStart: onDocTreeResizeStart } =
@@ -751,7 +751,7 @@ export default function KnowledgeBasesPage() {
       min: 180,
       max: 420,
       defaultSize: 220,
-      storageKey: "octop:knowledge-bases:doc-tree-width",
+      storageKey: "school-kb:knowledge-bases:doc-tree-width",
     });
 
   const canManageSelected = Boolean(
@@ -886,29 +886,29 @@ export default function KnowledgeBasesPage() {
     return keys;
   }, [moveTree, selected?.id]);
 
-  // 列表模式显示「创建部门/公司」名称所需的映射(所有角色均可请求自己公司)。
+  // 列表模式显示「创建部门/学校」名称所需的映射(所有角色均可请求自己学校)。
   useEffect(() => {
     if (!user) return;
-    orgApi.companies().then(setOrgCompanies).catch(() => setOrgCompanies([]));
+    orgApi.schools().then(setOrgSchools).catch(() => setOrgSchools([]));
     orgApi
-      .departments(user.company_id)
+      .departments(user.school_id)
       .then(setOrgDepartments)
       .catch(() => setOrgDepartments([]));
   }, [user]);
 
-  // 顶栏组织选择:系统管理员选公司,公司管理员选部门(需求 §角色视图)。
+  // 顶栏组织选择:系统管理员选学校,学校管理员选部门(需求 §角色视图)。
   const isAdminRole = user?.role === "system_admin";
-  const isCompanyAdminRole = user?.role === "company_admin";
+  const isSchoolAdminRole = user?.role === "school_admin";
   useEffect(() => {
     if (!user) return;
     if (user.role === "system_admin") {
       orgApi
-        .companies()
-        .then((rows) => setOrgCompanies(rows))
-        .catch(() => setOrgCompanies([]));
-    } else if (user.role === "company_admin" && user.company_id) {
+        .schools()
+        .then((rows) => setOrgSchools(rows))
+        .catch(() => setOrgSchools([]));
+    } else if (user.role === "school_admin" && user.school_id) {
       orgApi
-        .departments(user.company_id)
+        .departments(user.school_id)
         .then((rows) => setOrgDepartments(rows))
         .catch(() => setOrgDepartments([]));
     }
@@ -1240,7 +1240,7 @@ export default function KnowledgeBasesPage() {
     });
     const raw = (base as { visibility?: string }).visibility;
     const audience: BaseAudience =
-      raw === "department" || raw === "company" || raw === "role_manager" || raw === "role_staff"
+      raw === "department" || raw === "school" || raw === "role_manager" || raw === "role_staff"
         ? raw
         : "self";
     setBaseAudience(audience);
@@ -2249,12 +2249,12 @@ export default function KnowledgeBasesPage() {
     );
   };
 
-  // 系统管理员按公司过滤;公司管理员按部门过滤;其他角色服务端已限定范围。
+  // 系统管理员按学校过滤;学校管理员按部门过滤;其他角色服务端已限定范围。
   const visibleBases = useMemo(() => {
-    if (isAdminRole && selectedCompanyId) {
-      return bases.filter((base) => base.company_id === selectedCompanyId);
+    if (isAdminRole && selectedSchoolId) {
+      return bases.filter((base) => base.school_id === selectedSchoolId);
     }
-    if (isCompanyAdminRole && selectedDepartmentId) {
+    if (isSchoolAdminRole && selectedDepartmentId) {
       return bases.filter(
         (base) =>
           base.scope === "department" &&
@@ -2262,23 +2262,23 @@ export default function KnowledgeBasesPage() {
       );
     }
     return bases;
-  }, [bases, isAdminRole, selectedCompanyId, isCompanyAdminRole, selectedDepartmentId]);
+  }, [bases, isAdminRole, selectedSchoolId, isSchoolAdminRole, selectedDepartmentId]);
   const orgPicker =
-    isAdminRole && orgCompanies.length > 0 ? (
+    isAdminRole && orgSchools.length > 0 ? (
       <Select
-        value={selectedCompanyId}
-        onChange={(value) => setSelectedCompanyId(value)}
+        value={selectedSchoolId}
+        onChange={(value) => setSelectedSchoolId(value)}
         style={{ minWidth: 170 }}
         suffixIcon={<Building2 size={14} />}
         options={[
-          { value: "", label: t("knowledgeBases.allCompanies", "全部公司") },
-          ...orgCompanies.map((company) => ({
-            value: company.company_id,
-            label: company.name || company.company_id,
+          { value: "", label: t("knowledgeBases.allSchools", "全部学校") },
+          ...orgSchools.map((school) => ({
+            value: school.school_id,
+            label: school.name || school.school_id,
           })),
         ]}
       />
-    ) : isCompanyAdminRole && orgDepartments.length > 0 ? (
+    ) : isSchoolAdminRole && orgDepartments.length > 0 ? (
       <Select
         value={selectedDepartmentId}
         onChange={(value) => setSelectedDepartmentId(value)}
@@ -3943,7 +3943,7 @@ export default function KnowledgeBasesPage() {
                 }
               >
                 <Radio value="department">{t("knowledgeBases.audienceDepartment", "本部门")}</Radio>
-                <Radio value="company">{t("knowledgeBases.audienceCompany", "不限")}</Radio>
+                <Radio value="school">{t("knowledgeBases.audienceSchool", "不限")}</Radio>
                 <Radio value="role_manager">{t("knowledgeBases.audienceManager", "老师")}</Radio>
                 <Radio value="role_staff">{t("knowledgeBases.audienceStaff", "学生")}</Radio>
               </Radio.Group>

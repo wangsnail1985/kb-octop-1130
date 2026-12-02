@@ -3,7 +3,7 @@
 Dataset layout (``mock/campus_mock.json``):
   - 1 system admin: ``admin`` (role=system_admin)
   - 5 schools (``school01``..``school05``), each with a school admin
-    ``sadmin01``..``sadmin05`` (role=company_admin)
+    ``sadmin01``..``sadmin05`` (role=school_admin)
   - 5 departments per school (25 total), each with a department admin
     display name ``padmin01``..``padmin05`` (unique login sub ``s01_padmin01``..``s05_padmin05``,
     role=dept_admin)
@@ -65,8 +65,8 @@ def build_campus_mock_data() -> dict[str, Any]:
             "sub": "admin",
             "name": "admin",
             "role": "system_admin",
-            "company_id": "",
-            "company_name": "",
+            "school_id": "",
+            "school_name": "",
             "departments": [],
         }
     ]
@@ -82,9 +82,9 @@ def build_campus_mock_data() -> dict[str, Any]:
             {
                 "sub": school_admin_sub,
                 "name": school_admin_sub,
-                "role": "company_admin",
-                "company_id": school_id,
-                "company_name": school_name,
+                "role": "school_admin",
+                "school_id": school_id,
+                "school_name": school_name,
                 "departments": [],
             }
         )
@@ -98,16 +98,16 @@ def build_campus_mock_data() -> dict[str, Any]:
             dept_entry = {
                 "dept_id": dept_id,
                 "name": dept_name,
-                "company_id": school_id,
-                "company_name": school_name,
+                "school_id": school_id,
+                "school_name": school_name,
             }
             users.append(
                 {
                     "sub": padmin_sub,
                     "name": padmin_label,
                     "role": "dept_admin",
-                    "company_id": school_id,
-                    "company_name": school_name,
+                    "school_id": school_id,
+                    "school_name": school_name,
                     "departments": [dept_entry],
                 }
             )
@@ -120,7 +120,7 @@ def build_campus_mock_data() -> dict[str, Any]:
                     {
                         "owner_sub": padmin_sub,
                         "scope": "department",
-                        "company_id": school_id,
+                        "school_id": school_id,
                         "department_id": dept_id,
                         "name": kb_name,
                         "description": f"{school_name} · {dept_name} · {kb_name} 知识库",
@@ -142,7 +142,7 @@ def build_campus_mock_data() -> dict[str, Any]:
 
         schools.append(
             {
-                "company_id": school_id,
+                "school_id": school_id,
                 "name": school_name,
                 "admin_sub": school_admin_sub,
                 "departments": school_depts,
@@ -196,9 +196,9 @@ def seed_mock_into_services(
             sub=u["sub"],
             name=u["name"],
             role=u["role"],
-            company_id=u.get("company_id", ""),
+            school_id=u.get("school_id", ""),
             departments=u.get("departments", []),
-            company_name=u.get("company_name", ""),
+            school_name=u.get("school_name", ""),
         )
         user_ids_by_sub[row.sub] = row.id
 
@@ -220,7 +220,7 @@ def seed_mock_into_services(
             name=kb["name"],
             description=kb.get("description", ""),
             scope=kb.get("scope", "department"),
-            company_id=kb.get("company_id", ""),
+            school_id=kb.get("school_id", ""),
             department_id=kb.get("department_id", ""),
             icon_name=kb.get("icon_name", "book-open"),
             embedding_model=embedding_model,

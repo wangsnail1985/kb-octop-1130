@@ -1,12 +1,12 @@
-/** Session identity + dev/OIDC login helpers for kb-octop-1130. */
+/** Session identity + dev/OIDC login helpers for school-kb. */
 
 import { request } from "../request";
 
 export interface KbDepartment {
   dept_id: string;
   name: string;
-  company_id?: string;
-  company_name?: string;
+  school_id?: string;
+  school_name?: string;
 }
 
 export interface KbUser {
@@ -17,9 +17,9 @@ export interface KbUser {
   locale?: string;
   sub: string;
   name: string;
-  role: "system_admin" | "company_admin" | "dept_admin" | "dept_user";
-  company_id: string;
-  company_name?: string;
+  role: "system_admin" | "school_admin" | "dept_admin" | "dept_user";
+  school_id: string;
+  school_name?: string;
   departments: KbDepartment[];
   is_admin: boolean;
 }
@@ -40,9 +40,9 @@ export interface DevLoginBody {
   sub: string;
   name?: string;
   role: KbUser["role"];
-  company_id?: string;
-  company_name?: string;
-  departments?: { dept_id: string; name: string; company_id?: string; company_name?: string }[];
+  school_id?: string;
+  school_name?: string;
+  departments?: { dept_id: string; name: string; school_id?: string; school_name?: string }[];
 }
 
 export const authApi = {
