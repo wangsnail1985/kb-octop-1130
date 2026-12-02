@@ -10,14 +10,14 @@ from pydantic import BaseModel, Field
 
 from kb.auth.deps import IdentityDep, ServicesDep
 from kb.auth.identity import Identity
-from kb.errors import ErrorCode, OctopError
+from kb.errors import ErrorCode, KbError
 
 router = APIRouter(prefix="/mcp-api-keys")
 
 
 def require_system_admin(user: IdentityDep) -> Identity:
     if not user.is_admin:
-        raise OctopError(ErrorCode.FORBIDDEN, "system administrator role required")
+        raise KbError(ErrorCode.FORBIDDEN, "system administrator role required")
     return user
 
 
@@ -51,9 +51,9 @@ async def create_key(
     admin: AdminDep,
 ) -> CreatedKeyResponse:
     if body.bound_type == "school" and not body.school_id:
-        raise OctopError(ErrorCode.CONNECTOR_INVALID_CREDENTIALS, "school keys require school_id")
+        raise KbError(ErrorCode.CONNECTOR_INVALID_CREDENTIALS, "school keys require school_id")
     if body.bound_type == "department" and not body.department_id:
-        raise OctopError(
+        raise KbError(
             ErrorCode.CONNECTOR_INVALID_CREDENTIALS, "department keys require department_id"
         )
     row, secret = services.apikey_repo.create(

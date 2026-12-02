@@ -122,6 +122,37 @@ class UserRepo:
             ).fetchall()
         return map_rows(rows, UserRow)
 
+    def list_org_facts(self) -> list[dict[str, str]]:
+        """School/name/departments only — for org pickers without hydrating rows."""
+        with self._db.connect() as conn:
+            rows = conn.execute(
+                "SELECT school_id, school_name, departments_json FROM users ORDER BY id"
+            ).fetchall()
+        return [
+            {
+                "school_id": str(r["school_id"] or ""),
+                "school_name": str(r["school_name"] or ""),
+                "departments_json": str(r["departments_json"] or "[]"),
+            }
+            for r in rows
+        ]
+
+    def list_org_facts_by_school(self, school_id: str) -> list[dict[str, str]]:
+        with self._db.connect() as conn:
+            rows = conn.execute(
+                "SELECT school_id, school_name, departments_json FROM users "
+                "WHERE school_id = ? ORDER BY id",
+                (school_id,),
+            ).fetchall()
+        return [
+            {
+                "school_id": str(r["school_id"] or ""),
+                "school_name": str(r["school_name"] or ""),
+                "departments_json": str(r["departments_json"] or "[]"),
+            }
+            for r in rows
+        ]
+
 
 # ---------------------------------------------------------------------------
 # MCP API keys (design doc §5.3)

@@ -11,7 +11,7 @@ from typing import Any, cast
 
 from kb.config import DEFAULT_MAX_UPLOAD_MB, upload_mb_to_bytes
 from kb.db.repos.knowledge import KnowledgeBaseRow, KnowledgeDocumentRow
-from kb.errors import ErrorCode, OctopError
+from kb.errors import ErrorCode, KbError
 from kb.knowledge.blobs import KnowledgeBlobs
 from kb.knowledge.gate import assert_knowledge_usable
 from kb.knowledge.graph import (
@@ -598,18 +598,18 @@ class KnowledgeService:
         """
         new_path = normalize_kb_path(f"{target}/{path_basename(document.path)}")
         if self._repo.get_document_by_path(dest.id, new_path) is not None:
-            raise OctopError(
+            raise KbError(
                 ErrorCode.KNOWLEDGE_MOVE_NAME_TAKEN,
                 "the target folder already has an item with this name",
             )
         files = [row for row in self._repo.list_subtree(document) if not row.is_dir]
         if any(row.status == "processing" for row in files):
-            raise OctopError(
+            raise KbError(
                 ErrorCode.KNOWLEDGE_MOVE_BUSY,
                 "documents still being indexed cannot move to another knowledge base",
             )
         if dest.max_documents > 0 and dest.doc_count + len(files) > dest.max_documents:
-            raise OctopError(
+            raise KbError(
                 ErrorCode.KNOWLEDGE_DOC_LIMIT,
                 f"knowledge bases support at most {dest.max_documents} documents",
             )
@@ -651,7 +651,7 @@ class KnowledgeService:
         except ValueError as exc:
             self._discard_copies(dest.id, copied)
             if "at most" in str(exc):
-                raise OctopError(ErrorCode.KNOWLEDGE_DOC_LIMIT, str(exc)) from exc
+                raise KbError(ErrorCode.KNOWLEDGE_DOC_LIMIT, str(exc)) from exc
             raise
         except Exception:
             self._discard_copies(dest.id, copied)
@@ -723,7 +723,7 @@ class KnowledgeService:
         if dest.id != kb_id:
             return self._move_across_bases(document, source=source, dest=dest, target=target)
         if document.is_dir and (target == document.path or target.startswith(f"{document.path}/")):
-            raise OctopError(
+            raise KbError(
                 ErrorCode.KNOWLEDGE_MOVE_INVALID,
                 "a folder cannot be moved into itself or one of its subfolders",
             )
@@ -731,7 +731,7 @@ class KnowledgeService:
             return cast(KnowledgeDocumentRow, document)
         new_path = normalize_kb_path(f"{target}/{path_basename(document.path)}")
         if self._repo.get_document_by_path(kb_id, new_path) is not None:
-            raise OctopError(
+            raise KbError(
                 ErrorCode.KNOWLEDGE_MOVE_NAME_TAKEN,
                 "the target folder already has an item with this name",
             )

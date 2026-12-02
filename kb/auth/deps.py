@@ -10,7 +10,7 @@ from kb.auth.identity import Identity
 from kb.auth.session import verify_session
 from kb.config import AppConfig, load_config
 from kb.db.services import Services, get_services
-from kb.errors import ErrorCode, OctopError
+from kb.errors import ErrorCode, KbError
 from kb.i18n import error_message
 
 
@@ -32,7 +32,7 @@ def current_identity(
 ) -> Identity:
     """Resolve the caller from ``Authorization: Bearer <session jwt>``."""
     if not authorization or not authorization.lower().startswith("bearer "):
-        raise OctopError(ErrorCode.AUTH_FAILED, "missing bearer session token")
+        raise KbError(ErrorCode.AUTH_FAILED, "missing bearer session token")
     token = authorization[7:].strip()
     identity = verify_session(services, token)
     request.state.identity = identity
@@ -56,7 +56,7 @@ LocaleDep = Annotated[str, Depends(request_locale)]
 def require_admin(identity: IdentityDep) -> Identity:
     """System-admin gate for instance-level settings endpoints."""
     if not identity.is_admin:
-        raise OctopError(ErrorCode.FORBIDDEN, "system administrator role required")
+        raise KbError(ErrorCode.FORBIDDEN, "system administrator role required")
     return identity
 
 
@@ -64,11 +64,11 @@ AdminDep = Annotated[Identity, Depends(require_admin)]
 
 
 def http_error_handler(app: object) -> None:
-    """Register the OctopError → JSON envelope handler on the app."""
+    """Register the KbError → JSON envelope handler on the app."""
     from fastapi import FastAPI
     from fastapi.responses import JSONResponse
 
-    async def _handle(request: Request, exc: OctopError) -> JSONResponse:
+    async def _handle(request: Request, exc: KbError) -> JSONResponse:
         locale = getattr(request.state, "locale", None) or request_locale(
             request.headers.get("accept-language")
         )
@@ -83,4 +83,4 @@ def http_error_handler(app: object) -> None:
         )
 
     assert isinstance(app, FastAPI)
-    app.add_exception_handler(OctopError, _handle)  # noqa: B010
+    app.add_exception_handler(KbError, _handle)  # noqa: B010

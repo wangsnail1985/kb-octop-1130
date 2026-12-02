@@ -1,4 +1,4 @@
-"""One-tool MCP server so an external ACP agent can search Octop knowledge bases."""
+"""One-tool MCP server so external agents can search the knowledge bases."""
 
 from __future__ import annotations
 
@@ -88,7 +88,7 @@ async def handle_knowledge_mcp(
             {
                 "protocolVersion": _PROTOCOL,
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "octop-knowledge", "version": "0.1.0"},
+                "serverInfo": {"name": "school-kb", "version": "202"},
             },
         )
     if method == "notifications/initialized":

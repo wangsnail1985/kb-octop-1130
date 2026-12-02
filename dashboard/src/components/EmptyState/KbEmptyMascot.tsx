@@ -1,26 +1,26 @@
 import cx from "classnames";
 
-import { OCTOP_EMPTY_MASCOT_SRC } from "../../assets/mascot";
+import { KB_EMPTY_MASCOT_SRC } from "../../assets/mascot";
 import styles from "./EmptyState.module.less";
 
-interface OctopEmptyMascotProps {
+interface KbEmptyMascotProps {
   className?: string;
   /** Square edge in px; default 160. */
   size?: number;
 }
 
 /**
- * Octop empty-state mascot image with shared sizing.
+ * Shared empty-state mascot image with fixed sizing.
  * Use inside custom empty UIs or pass as ``EmptyState`` icon /
  * antd ``Empty`` ``image``.
  */
-export function OctopEmptyMascot({
+export function KbEmptyMascot({
   className,
   size = 160,
-}: OctopEmptyMascotProps) {
+}: KbEmptyMascotProps) {
   return (
     <img
-      src={OCTOP_EMPTY_MASCOT_SRC}
+      src={KB_EMPTY_MASCOT_SRC}
       alt=""
       draggable={false}
       className={cx(styles.mascot, className)}

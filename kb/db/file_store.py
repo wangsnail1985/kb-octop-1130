@@ -6,8 +6,8 @@ numbered migrations. ``CREATE EXTENSION vector`` stays an operator step.
 SQLite deployments never use this module: document bytes live on disk under
 the data directory instead.
 
-Older Octop builds kept ``octop_knowledge`` / ``octop_skill_packages``
-schemas; those tables are folded into ``public`` on first open.
+Pre-rebrand builds kept an ``octop_knowledge`` schema; its tables are
+folded into ``public`` on first open so existing content stays readable.
 """
 
 from __future__ import annotations
@@ -20,14 +20,12 @@ from kb.config import DatabaseConfig
 
 KNOWLEDGE_FILES = "knowledge_files"
 KNOWLEDGE_CHUNKS = "knowledge_chunks"
-SKILL_PACKAGE_FILES = "skill_package_files"
 
 _LEGACY_TABLES = (
     ("octop_knowledge", "files", KNOWLEDGE_FILES),
     ("octop_knowledge", "chunks", KNOWLEDGE_CHUNKS),
-    ("octop_skill_packages", "files", SKILL_PACKAGE_FILES),
 )
-_LEGACY_SCHEMAS = ("octop_knowledge", "octop_skill_packages")
+_LEGACY_SCHEMAS = ("octop_knowledge",)
 _IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
 
@@ -43,8 +41,7 @@ class FileItem:
 class PgFileBackend:
     """Minimal path-keyed byte store in one PostgreSQL table.
 
-    Replaces ``octop_harness.backends.postgres.PostgresBackend`` for the
-    standalone service; the used surface is ``upload_files`` /
+    Byte store used by the PostgreSQL file backend: ``upload_files`` /
     ``download_files`` / ``delete_object`` / ``delete_prefix``.
     """
 

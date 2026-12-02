@@ -1,6 +1,6 @@
 """Slim knowledge tool services + tool description (agent integration removed).
 
-Only the pieces the MCP gateway needs survive from Octop's ``tools.py``:
+Only the pieces the MCP gateway needs live here:
 ``KnowledgeToolServices`` (repos/config surface) and
 ``format_search_knowledge_description`` (LLM-facing tool copy).
 """

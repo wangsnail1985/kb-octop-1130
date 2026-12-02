@@ -13,7 +13,7 @@ from kb.knowledge.pg_index import PgVectorKnowledgeIndex
 def postgres_database(source: Any) -> DatabaseConfig | None:
     """Return the PostgreSQL config when *source* is a PG control plane.
 
-    *source* may be an ``OctopConfig``, a services object, or a server.
+    *source* may be a config, a services object, or a server handle.
     SQLite (and missing config) returns ``None`` so callers keep local files.
     """
     config = getattr(source, "config", None)

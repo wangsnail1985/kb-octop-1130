@@ -1,6 +1,6 @@
 """Knowledge-base portrait storage (file-backed, ports the avatar helper surface).
 
-Octop stores avatars through a DB repo; the standalone service keeps the same
+The original design stored avatars through a DB repo; this service keeps the same
 call signatures the router uses but persists bytes under ``<data>/avatars/kb/``.
 """
 

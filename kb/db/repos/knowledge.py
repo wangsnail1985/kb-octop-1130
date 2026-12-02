@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -17,6 +18,33 @@ from kb.knowledge.relpath import (
 from kb.utils.ulid import new_short_id, new_ulid
 
 _DIR_CONTENT_TYPE = "application/x-directory"
+
+# Roles that see every department base inside their own school (read-only).
+_SCHOOL_LEVEL_ROLES = frozenset({"system_admin", "school_admin"})
+# Roles targeted by the personal-base ``role_manager`` share tier.
+_MANAGER_ROLES = frozenset({"school_admin", "dept_admin"})
+
+
+def _in_list(count: int) -> str:
+    """``?, ?, ?`` placeholder list for an ``IN`` clause."""
+    return ", ".join("?" for _ in range(count))
+
+
+def department_ids_from_json(raw: object) -> list[str]:
+    """Department ids from a mirror row's ``departments_json`` (deduped, ordered)."""
+    try:
+        items = json.loads(str(raw or "[]"))
+    except (TypeError, ValueError):
+        return []
+    if not isinstance(items, list):
+        return []
+    seen: dict[str, None] = {}
+    for item in items:
+        if isinstance(item, dict):
+            dept_id = str(item.get("dept_id") or "").strip()
+            if dept_id:
+                seen.setdefault(dept_id, None)
+    return list(seen)
 
 
 @dataclass(frozen=True)
@@ -207,71 +235,120 @@ class KnowledgeRepo:
         return row
 
     def list_visible(self, user_id: int) -> list[KnowledgeBaseRow]:
-        """Bases the user can see under the org-scope model.
+        """Bases a non-admin user can see under the org-scope model.
 
         Own bases always; school bases for same-school users; department
         bases for members of that department; personal bases by their
         share_scope audience (department / school / role_manager / role_staff;
         legacy shared=1 rows stay visible to school-level admins).
+
+        The caller's org facts are read once from the mirror row so the
+        department filters compile to plain ``IN`` lists — the same SQL runs
+        on SQLite and PostgreSQL with no dialect-specific JSON functions.
         """
         with self._db.connect() as conn:
-            rows = conn.execute(
-                "SELECT kb.* FROM knowledge_bases kb WHERE "
-                "kb.owner_user_id = ? OR ("
-                "kb.scope = 'school' AND kb.school_id <> '' AND kb.school_id = "
-                "(SELECT u.school_id FROM users u WHERE u.id = ?) "
-                ") OR ("
-                "kb.scope = 'department' AND kb.department_id <> '' AND ("
-                "kb.department_id IN ("
-                "SELECT json_extract(je.value, '$.dept_id') FROM users u, "
-                "json_each(u.departments_json) je WHERE u.id = ?) "
-                "OR ("
-                "(SELECT u2.role FROM users u2 WHERE u2.id = ?) IN "
-                "('system_admin', 'school_admin') AND kb.school_id = "
-                "(SELECT u3.school_id FROM users u3 WHERE u3.id = ?) "
-                ") "
-                ") "
-                ") OR ("
-                "kb.scope = 'personal' AND ("
-                "EXISTS (SELECT 1 FROM knowledge_base_members m "
-                "WHERE m.kb_id = kb.knowledge_base_id AND m.user_id = ?) "
-                "OR (kb.share_scope = 'department' AND kb.department_id <> '' AND "
-                "kb.department_id IN ("
-                "SELECT json_extract(je.value, '$.dept_id') FROM users u, "
-                "json_each(u.departments_json) je WHERE u.id = ?) "
-                ") "
-                "OR (kb.share_scope = 'school' AND kb.school_id <> '' AND kb.school_id = "
-                "(SELECT u.school_id FROM users u WHERE u.id = ?) "
-                ") "
-                "OR (kb.share_scope = 'role_manager' AND ("
-                "(SELECT u2.role FROM users u2 WHERE u2.id = ?) IN ('school_admin', 'dept_admin') "
-                ") AND kb.school_id = (SELECT u3.school_id FROM users u3 WHERE u3.id = ?) "
-                ") "
-                "OR (kb.share_scope = 'role_staff' AND "
-                "(SELECT u4.role FROM users u4 WHERE u4.id = ?) = 'dept_user' "
-                "AND kb.school_id = (SELECT u5.school_id FROM users u5 WHERE u5.id = ?) "
-                ") "
-                "OR (kb.share_scope = '' AND kb.shared = 1 AND kb.school_id = "
-                "(SELECT u6.school_id FROM users u6 WHERE u6.id = ?) AND "
-                "(SELECT u7.role FROM users u7 WHERE u7.id = ?) IN "
-                "('system_admin', 'school_admin')) "
-                "OR ("
-                "(SELECT u8.role FROM users u8 WHERE u8.id = ?) IN "
-                "('system_admin', 'school_admin') AND "
-                "(SELECT u9.school_id FROM users u9 WHERE u9.id = ?) = kb.school_id AND "
-                "(kb.share_scope <> '' OR kb.shared = 1) "
-                ") "
-                ") "
-                ") ORDER BY kb.name",
-                (user_id, user_id, user_id, user_id, user_id, user_id, user_id, user_id,
-                 user_id, user_id, user_id, user_id, user_id, user_id, user_id, user_id),
-            ).fetchall()
+            user = conn.execute(
+                "SELECT role, school_id, departments_json FROM users WHERE id = ?",
+                (user_id,),
+            ).fetchone()
+        if user is None:
+            return []
+        role = str(user["role"] or "dept_user")
+        school_id = str(user["school_id"] or "")
+        dept_ids = department_ids_from_json(user["departments_json"])
+        school_level = role in _SCHOOL_LEVEL_ROLES
+        manager_level = role in _MANAGER_ROLES
+        staff_level = role == "dept_user"
+
+        clauses: list[str] = ["kb.owner_user_id = ?"]
+        params: list[object] = [user_id]
+
+        # School-wide bases: readable inside the same school.
+        clauses.append("(kb.scope = 'school' AND kb.school_id <> '' AND kb.school_id = ?)")
+        params.append(school_id)
+
+        # Department bases: members of that department; school-level roles get
+        # read access to every department base of their own school.
+        dept_parts: list[str] = []
+        if dept_ids:
+            dept_parts.append(
+                f"(kb.department_id <> '' AND kb.department_id IN ({_in_list(len(dept_ids))}))"
+            )
+            params.extend(dept_ids)
+        if school_level:
+            dept_parts.append("(kb.school_id = ?)")
+            params.append(school_id)
+        if dept_parts:
+            clauses.append("(kb.scope = 'department' AND (" + " OR ".join(dept_parts) + "))")
+
+        # Personal bases: explicit members plus the share_scope audiences.
+        personal_parts: list[str] = [
+            "(EXISTS (SELECT 1 FROM knowledge_base_members m "
+            "WHERE m.kb_id = kb.knowledge_base_id AND m.user_id = ?))"
+        ]
+        params.append(user_id)
+        if dept_ids:
+            personal_parts.append(
+                "(kb.share_scope = 'department' AND kb.department_id <> '' "
+                f"AND kb.department_id IN ({_in_list(len(dept_ids))}))"
+            )
+            params.extend(dept_ids)
+        personal_parts.append(
+            "(kb.share_scope = 'school' AND kb.school_id <> '' AND kb.school_id = ?)"
+        )
+        params.append(school_id)
+        if manager_level:
+            personal_parts.append("(kb.share_scope = 'role_manager' AND kb.school_id = ?)")
+            params.append(school_id)
+        if staff_level:
+            personal_parts.append("(kb.share_scope = 'role_staff' AND kb.school_id = ?)")
+            params.append(school_id)
+        if school_level:
+            # Legacy shared=1 rows and any explicitly shared base stay visible
+            # to school-level admins of the owning school.
+            personal_parts.append(
+                "(kb.share_scope = '' AND kb.shared = 1 AND kb.school_id = ?)"
+            )
+            params.append(school_id)
+            personal_parts.append(
+                "(kb.school_id = ? AND (kb.share_scope <> '' OR kb.shared = 1))"
+            )
+            params.append(school_id)
+        clauses.append("(kb.scope = 'personal' AND (" + " OR ".join(personal_parts) + "))")
+
+        sql = (
+            "SELECT kb.* FROM knowledge_bases kb WHERE "
+            + " OR ".join(clauses)
+            + " ORDER BY kb.name"
+        )
+        with self._db.connect() as conn:
+            rows = conn.execute(sql, tuple(params)).fetchall()
         return map_rows(rows, KnowledgeBaseRow)
 
     def list_all(self) -> list[KnowledgeBaseRow]:
         with self._db.connect() as conn:
             rows = conn.execute("SELECT * FROM knowledge_bases ORDER BY name").fetchall()
         return map_rows(rows, KnowledgeBaseRow)
+
+    def list_school_ids(self) -> list[str]:
+        """Distinct school ids owning at least one base (picker fallback source)."""
+        with self._db.connect() as conn:
+            rows = conn.execute(
+                "SELECT DISTINCT school_id FROM knowledge_bases "
+                "WHERE school_id <> '' ORDER BY school_id"
+            ).fetchall()
+        return [str(r["school_id"]) for r in rows]
+
+    def list_department_ids(self, school_id: str) -> list[str]:
+        """Department ids that own a department base inside one school."""
+        with self._db.connect() as conn:
+            rows = conn.execute(
+                "SELECT DISTINCT department_id FROM knowledge_bases "
+                "WHERE scope = 'department' AND school_id = ? AND department_id <> '' "
+                "ORDER BY department_id",
+                (school_id,),
+            ).fetchall()
+        return [str(r["department_id"]) for r in rows]
 
     def count_bases_for_owner(self, owner_user_id: int) -> int:
         with self._db.connect() as conn:

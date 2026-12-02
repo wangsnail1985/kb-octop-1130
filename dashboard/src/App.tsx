@@ -16,14 +16,14 @@ function usePreferredColorScheme(): "light" | "dark" {
     media.addEventListener("change", onChange);
     return () => media.removeEventListener("change", onChange);
   }, []);
-  // Drive the ported Octop design tokens (--fn-*) together with antd.
+  // Keep the design tokens (--fn-*) in sync with the antd algorithm.
   useEffect(() => {
     document.documentElement.dataset.theme = scheme;
   }, [scheme]);
   return scheme;
 }
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { authApi, type OctopUser } from "./api/modules/auth";
+import { authApi, type SessionUser } from "./api/modules/auth";
 import { clearAuthToken, getAuthToken, UNAUTHORIZED_EVENT } from "./api/request";
 import { CurrentUserProvider, useCurrentUser } from "./hooks/useCurrentUser";
 import { ensureLocaleBundle, initI18n, resolveInitialLocale, type UiLocale } from "./i18n";
@@ -31,7 +31,7 @@ import KnowledgeBasesPage from "./pages/KnowledgeBases";
 import LoginPage from "./pages/Login";
 
 function useAuthBootstrap() {
-  const [user, setUser] = useState<OctopUser | null>(null);
+  const [user, setUser] = useState<SessionUser | null>(null);
   const [ready, setReady] = useState(false);
 
   const load = useCallback(async () => {

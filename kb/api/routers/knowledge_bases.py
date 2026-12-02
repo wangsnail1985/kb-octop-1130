@@ -18,7 +18,7 @@ from kb.auth.identity import Identity
 from kb.auth.scope import default_scope_for_create, require_can_create
 from kb.config import DEFAULT_MAX_UPLOAD_MB, upload_mb_to_bytes
 from kb.db.services import Services
-from kb.errors import ErrorCode, OctopError
+from kb.errors import ErrorCode, KbError
 from kb.knowledge.files import document_path
 from kb.knowledge.gate import (
     assert_knowledge_usable,
@@ -382,21 +382,21 @@ def _max_upload_bytes(services: Services) -> int:
 
 def _map_knowledge_error(
     exc: Exception, *, locale: str, services: Services | None = None
-) -> OctopError:
-    if isinstance(exc, OctopError):
+) -> KbError:
+    if isinstance(exc, KbError):
         return exc
     if isinstance(exc, (LookupError, FileNotFoundError)):
-        return OctopError.localized(ErrorCode.KNOWLEDGE_NOT_FOUND, locale)
+        return KbError.localized(ErrorCode.KNOWLEDGE_NOT_FOUND, locale)
     if isinstance(exc, PermissionError):
-        return OctopError.localized(ErrorCode.KNOWLEDGE_FORBIDDEN, locale)
+        return KbError.localized(ErrorCode.KNOWLEDGE_FORBIDDEN, locale)
     text = str(exc).lower()
     if "knowledge graph" in text:
-        return OctopError.localized(ErrorCode.KNOWLEDGE_GRAPH_NOT_READY, locale)
+        return KbError.localized(ErrorCode.KNOWLEDGE_GRAPH_NOT_READY, locale)
     if isinstance(exc, RuntimeError):
         if "disabled" in text:
-            return OctopError.localized(ErrorCode.KNOWLEDGE_FEATURE_DISABLED, locale)
+            return KbError.localized(ErrorCode.KNOWLEDGE_FEATURE_DISABLED, locale)
         if "restart the server" in text:
-            return OctopError.localized(ErrorCode.KNOWLEDGE_PREREQUISITES_RESTART_REQUIRED, locale)
+            return KbError.localized(ErrorCode.KNOWLEDGE_PREREQUISITES_RESTART_REQUIRED, locale)
         if any(
             kw in text
             for kw in (
@@ -408,33 +408,33 @@ def _map_knowledge_error(
                 "provider",
             )
         ):
-            return OctopError.localized(ErrorCode.KNOWLEDGE_PREREQUISITES_FAILED, locale)
+            return KbError.localized(ErrorCode.KNOWLEDGE_PREREQUISITES_FAILED, locale)
     if "at most 100" in text:
-        return OctopError.localized(ErrorCode.KNOWLEDGE_DOC_LIMIT, locale)
+        return KbError.localized(ErrorCode.KNOWLEDGE_DOC_LIMIT, locale)
     if "document size exceeds" in text:
         max_mb = _max_upload_mb(services) if services is not None else DEFAULT_MAX_UPLOAD_MB
-        return OctopError.localized(
+        return KbError.localized(
             ErrorCode.KNOWLEDGE_DOC_TOO_LARGE,
             locale,
             details={"max_mb": max_mb},
             max_mb=max_mb,
         )
     if "at most" in text and "knowledge bases" in text:
-        return OctopError.localized(ErrorCode.KNOWLEDGE_BASE_LIMIT, locale)
+        return KbError.localized(ErrorCode.KNOWLEDGE_BASE_LIMIT, locale)
     if "unsupported knowledge document content type" in text:
-        return OctopError.localized(ErrorCode.KNOWLEDGE_UNSUPPORTED_TYPE, locale)
+        return KbError.localized(ErrorCode.KNOWLEDGE_UNSUPPORTED_TYPE, locale)
     if "knowledge rerank" in text:
-        return OctopError.localized(ErrorCode.KNOWLEDGE_RERANK_NOT_READY, locale)
+        return KbError.localized(ErrorCode.KNOWLEDGE_RERANK_NOT_READY, locale)
     if "knowledge ocr" in text:
-        return OctopError.localized(ErrorCode.KNOWLEDGE_PREREQUISITES_FAILED, locale)
+        return KbError.localized(ErrorCode.KNOWLEDGE_PREREQUISITES_FAILED, locale)
     if "unique constraint" in text or "duplicate key" in text or "already exists" in text:
-        return OctopError.localized(ErrorCode.KNOWLEDGE_NAME_TAKEN, locale)
+        return KbError.localized(ErrorCode.KNOWLEDGE_NAME_TAKEN, locale)
     if "invalid knowledge document name" in text:
-        return OctopError.localized(ErrorCode.KNOWLEDGE_NAME_INVALID, locale)
+        return KbError.localized(ErrorCode.KNOWLEDGE_NAME_INVALID, locale)
     if "prerequisite" in text or "embedding model" in text or "embedding_model" in text:
-        return OctopError.localized(ErrorCode.KNOWLEDGE_PREREQUISITES_FAILED, locale)
+        return KbError.localized(ErrorCode.KNOWLEDGE_PREREQUISITES_FAILED, locale)
     logger.exception("unhandled error in knowledge base router: %s", exc)
-    return OctopError.localized(
+    return KbError.localized(
         ErrorCode.INTERNAL_ERROR,
         locale,
         details={"cause": str(exc)},
@@ -482,17 +482,17 @@ def _resolve_create_scope(services: Services, user: Identity, body: CreateBaseBo
     if scope == "school":
         school_id = school_id or (user.school_id if not user.is_admin else school_id)
         if not user.is_admin and school_id != user.school_id:
-            raise OctopError(ErrorCode.FORBIDDEN, "school admins create bases in their own school")
+            raise KbError(ErrorCode.FORBIDDEN, "school admins create bases in their own school")
         if not school_id:
-            raise OctopError(ErrorCode.KNOWLEDGE_NAME_INVALID, "school scope requires school_id")
+            raise KbError(ErrorCode.KNOWLEDGE_NAME_INVALID, "school scope requires school_id")
     elif scope == "department":
         department_id = department_id or (user.department_ids[0] if user.department_ids else "")
         if not user.is_admin and department_id not in user.department_ids:
-            raise OctopError(
+            raise KbError(
                 ErrorCode.FORBIDDEN, "department admins create bases in their own department"
             )
         if not department_id:
-            raise OctopError(
+            raise KbError(
                 ErrorCode.KNOWLEDGE_NAME_INVALID, "department scope requires department_id"
             )
         school_id = school_id or user.school_id

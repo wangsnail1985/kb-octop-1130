@@ -329,7 +329,7 @@ def parse_document_pages(
     """Extract anchor-bearing page units from a supported local document.
 
     *ocr* is a per-page OCR callback returning ``(page_number, text)`` units
-    (see :func:`octop.infra.knowledge.ocr.optional_ocr_page_extractor`); it is
+    (see :func:`kb.knowledge.ocr.optional_ocr_page_extractor`); it is
     consulted for images and for PDFs whose pages have no text layer (scans).
     *title* overrides the file stem in sheet anchors (csv/tsv), so a document
     stored under its internal id can still cite the uploaded filename.

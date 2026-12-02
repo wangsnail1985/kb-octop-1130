@@ -73,7 +73,7 @@ import cx from "classnames";
 import { orgApi, type OrgSchool, type OrgDepartment } from "../../api/modules/org";
 import { useCurrentUser } from "../../hooks/useCurrentUser";
 import { userCan } from "../../utils/permissions";
-import type { OctopUser } from "../../api/modules/auth";
+import type { SessionUser } from "../../api/modules/auth";
 import {
   DEFAULT_KNOWLEDGE_LIMITS,
   knowledgeBasesApi,
@@ -91,7 +91,7 @@ import {
   avatarPickerStyles,
 } from "../../components/AvatarPicker";
 import BetaBadge from "../../components/BetaBadge";
-import { OctopEmptyMascot } from "../../components/EmptyState";
+import { KbEmptyMascot } from "../../components/EmptyState";
 import DocumentPreviewCore from "../../components/DocumentPreviewCore";
 import DocumentPreviewLoading from "../../components/DocumentPreviewLoading";
 import Markdown from "../../components/Markdown";
@@ -117,7 +117,6 @@ import {
   stripMdInlineMarks,
   type MdOutlineItem,
 } from "./mdOutline";
-import skillStyles from "../Agent/Skills/index.module.less";
 import { KnowledgeBaseAvatar } from "./knowledgeIcons";
 import {
   buildKnowledgeFileTree,
@@ -200,7 +199,7 @@ function fileMatchesAccept(file: File, acceptCsv: string): boolean {
 
 function canManageKnowledgeBase(
   base: Pick<KnowledgeBase, "owner_user_id" | "scope" | "school_id" | "department_id">,
-  user: OctopUser | null,
+  user: SessionUser | null,
 ): boolean {
   if (!user) return false;
   if (user.role === "system_admin") return true;
@@ -226,7 +225,7 @@ function canManageKnowledgeBase(
 
 function isKnowledgeOwner(
   base: Pick<KnowledgeBase, "owner_user_id">,
-  user: OctopUser | null,
+  user: SessionUser | null,
 ): boolean {
   return Boolean(user && base.owner_user_id === user.id);
 }
@@ -672,7 +671,7 @@ export default function KnowledgeBasesPage() {
     }
     const fsEl = (document.querySelector<HTMLElement>(
       "[data-preview-fullscreen-root]",
-    ) ?? document.querySelector<HTMLElement>(".octop-modal-content")) as
+    ) ?? document.querySelector<HTMLElement>(".ant-modal-content")) as
       | (HTMLElement & {
           webkitRequestFullscreen?: () => Promise<void> | void;
         })
@@ -2300,7 +2299,7 @@ export default function KnowledgeBasesPage() {
   const showEnableGuide = !loading && !usable;
   const showEmptyGuide = !loading && usable && visibleBases.length === 0;
   const emptyLayoutClassName = styles.emptyLayout;
-  const setupMascot = <OctopEmptyMascot />;
+  const setupMascot = <KbEmptyMascot />;
 
   const onDocsViewChange = (value: string | number) => {
     const mode = value === "table" ? "table" : "card";
@@ -2659,7 +2658,7 @@ export default function KnowledgeBasesPage() {
                     className={styles.emptyGuide}
                     wide
                     plain
-                    icon={<OctopEmptyMascot />}
+                    icon={<KbEmptyMascot />}
                     title={t("knowledgeBases.selectBaseTitle")}
                     description={t("knowledgeBases.selectBaseDesc")}
                     steps={[
@@ -2696,7 +2695,7 @@ export default function KnowledgeBasesPage() {
                     </div>
                   ) : null}
                   <div
-                    className={cx(skillStyles.gridToolbar, styles.docsToolbar)}
+                    className={cx(styles.gridToolbar, styles.docsToolbar)}
                   >
                     <div className={styles.toolbarStart}>
                       {isMobile ? (
@@ -2781,7 +2780,7 @@ export default function KnowledgeBasesPage() {
                         })}
                       </nav>
                     </div>
-                    <div className={skillStyles.gridToolbarRight}>
+                    <div className={styles.gridToolbarRight}>
                       <Segmented
                         size="small"
                         value={viewMode}
@@ -2790,7 +2789,7 @@ export default function KnowledgeBasesPage() {
                           {
                             value: "card",
                             label: (
-                              <span className={skillStyles.viewModeLabel}>
+                              <span className={styles.viewModeLabel}>
                                 <LayoutGrid size={14} />
                                 {t("knowledgeBases.viewCard")}
                               </span>
@@ -2799,7 +2798,7 @@ export default function KnowledgeBasesPage() {
                           {
                             value: "table",
                             label: (
-                              <span className={skillStyles.viewModeLabel}>
+                              <span className={styles.viewModeLabel}>
                                 <ListIcon size={14} />
                                 {t("knowledgeBases.viewTable")}
                               </span>
@@ -2865,7 +2864,7 @@ export default function KnowledgeBasesPage() {
                   </div>
                   <div className={styles.docsPathRow}>
                     <span
-                      className={cx(skillStyles.gridCount, styles.docsCount)}
+                      className={cx(styles.gridCount, styles.docsCount)}
                     >
                       {documentCap === null
                         ? t("knowledgeBases.documentCount", {

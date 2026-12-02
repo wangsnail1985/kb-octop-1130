@@ -113,56 +113,13 @@ function MermaidBlock({ code }: { code: string }) {
   );
 }
 
-/**
- * Convert a file:// URI or absolute path that lives inside the agent workspace
- * to a browser-accessible URL via the /api/workspace/media endpoint.
- *
- * Examples:
- *   file:///home/wally/.octop/workspace/foo.png  → /api/workspace/media?path=foo.png
- *   /home/wally/.octop/workspace/sub/bar.jpg     → /api/workspace/media?path=sub/bar.jpg
- *
- * Paths that are already HTTP(S) or data URIs are returned unchanged.
- * Paths outside the workspace are returned unchanged (will fail to load,
- * which is the correct behaviour — we don't want to expose arbitrary files).
- */
-function resolveImageSrc(src: string): string {
-  if (!src) return src;
-  // Already a web URL or data URI – keep as-is
-  if (
-    /^https?:\/\//i.test(src) ||
-    src.startsWith("data:") ||
-    src.startsWith("/api/")
-  ) {
-    return src;
-  }
-
-  let filePath = src;
-  // Decode file:// URI → absolute path
-  if (src.startsWith("file://")) {
-    try {
-      filePath = decodeURIComponent(new URL(src).pathname);
-    } catch {
-      filePath = src.replace(/^file:\/\//, "");
-    }
-  }
-
-  // Match workspace path: ends in /.octop/workspace/<rest>
-  const workspaceMatch = filePath.match(/[/\\]\.octop[/\\]workspace[/\\](.*)/);
-  if (workspaceMatch) {
-    const relPath = workspaceMatch[1].replace(/\\/g, "/");
-    return `/api/workspace/media?path=${encodeURIComponent(relPath)}`;
-  }
-
-  return src;
-}
-
-/** Markdown image with automatic file:// → /api/workspace/media conversion and error fallback. */
+/** Markdown image with a graceful error fallback (renders alt text). */
 function MarkdownImage({
   src,
   alt,
   ...props
 }: { src?: string; alt?: string } & ImgHTMLAttributes<HTMLImageElement>) {
-  const resolved = resolveImageSrc(src || "");
+  const resolved = src || "";
   const [imgSrc, setImgSrc] = useState(resolved);
   const failed = useRef(false);
 

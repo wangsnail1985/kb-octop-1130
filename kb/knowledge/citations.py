@@ -7,7 +7,7 @@ import re
 from collections.abc import Sequence
 from typing import Any, TypedDict
 
-CITATIONS_MARKER_PREFIX = "<!--octop-kb-citations:"
+CITATIONS_MARKER_PREFIX = "<!--octop-kb-citations:"  # wire format kept for stored chunks
 CITATIONS_MARKER_SUFFIX = "-->"
 
 

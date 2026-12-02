@@ -6,7 +6,7 @@ from collections.abc import Mapping, Sequence
 
 from kb.knowledge.index import Hit
 
-# Standard RRF constant (kb-test initial value; retune on octop corpora).
+# Standard RRF constant; retune per corpus if needed.
 RRF_K = 60
 
 

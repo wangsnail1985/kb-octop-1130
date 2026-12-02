@@ -201,3 +201,43 @@ class TestPersonalShareScope:
         kb = self._mk(client, actors, "role_staff")
         assert self._sees(client, actors.dept_user_a1, kb)       # 普通员工
         assert not self._sees(client, actors.dept_admin_a2, kb)  # 管理层不可见
+
+
+class TestCrossSchoolIsolation:
+    """跨校隔离回归:list_visible 重构后,别校资源任何角色都不可见。"""
+
+    def _dept_base(self, client: Any, actors: Any) -> str:
+        response = create_base(client, actors.dept_admin_a1, "A校部门库")
+        assert response.status_code == 201, response.text
+        return response.json()["knowledge_base_id"]
+
+    def test_other_school_admin_cannot_see_department_base(
+        self, client: Any, actors: Any
+    ) -> None:
+        kb = self._dept_base(client, actors)
+        assert kb not in set(list_base_ids(client, actors.co_admin_b))
+
+    def test_other_department_user_cannot_see_school_base(
+        self, client: Any, actors: Any
+    ) -> None:
+        response = create_base(client, actors.co_admin_a, "A校公共库")
+        assert response.status_code == 201, response.text
+        kb = response.json()["knowledge_base_id"]
+        assert kb in set(list_base_ids(client, actors.co_admin_a))
+        assert kb not in set(list_base_ids(client, actors.co_admin_b))
+
+    def test_system_admin_sees_everything(self, client: Any, actors: Any) -> None:
+        self._dept_base(client, actors)
+        response = create_base(client, actors.co_admin_b, "B校公共库")
+        assert response.status_code == 201, response.text
+        visible = set(list_base_ids(client, actors.sysadmin))
+        assert "A校部门库" in {b["name"] for b in client.get(
+            "/api/knowledge-bases", headers={"Authorization": f"Bearer {actors.sysadmin}"}
+        ).json()}
+        assert len(visible) >= 2
+
+    def test_school_admin_reads_other_department_base_of_same_school(
+        self, client: Any, actors: Any
+    ) -> None:
+        kb = self._dept_base(client, actors)
+        assert kb in set(list_base_ids(client, actors.co_admin_a))

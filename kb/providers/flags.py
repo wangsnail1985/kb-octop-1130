@@ -1,4 +1,4 @@
-"""Flags on provider ``models_json`` entries (ported from Octop, minus local ONNX)."""
+"""Flags on provider ``models_json`` entries (remote-only; no local ONNX)."""
 
 from __future__ import annotations
 

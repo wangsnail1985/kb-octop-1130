@@ -26,22 +26,15 @@
       name="apple-mobile-web-app-status-bar-style"
       content="black-translucent"
     />
-    <meta name="apple-mobile-web-app-title" content="Octop" />
+    <meta name="apple-mobile-web-app-title" content="校级知识库" />
     <!-- Web App Manifest -->
     <title>校级知识库 · 智慧校园数据底座</title>
     <!--
-      Resolve dashboard theme before first paint. Must stay a classic script:
-      the splash CSS keys off html[data-theme], not prefers-color-scheme,
-      so a stored "light" preference wins over an OS dark setting.
-      Storage shape matches appearanceStorage.ts (THEME_STORAGE_KEY = "theme").
-
-      The desktop shell loads this page with ?octopTheme=system|light|dark
-      (DASHBOARD_THEME_QUERY in desktop/src/main/windows/chrome.ts). That
-      device preference wins over localStorage and is written back, then the
-      query is removed so a later reload keeps the stored value. Browser
-      loads have no query and keep using localStorage alone.
+      Resolve the dashboard theme before first paint. Must stay a classic
+      script: the splash CSS keys off html[data-theme], so a stored
+      preference wins over the OS setting.
     -->
-    <script id="octop-boot-theme">
+    <script id="kb-boot-theme">
       (function () {
         var KEY = "theme";
         var mode = "light";
@@ -63,43 +56,8 @@
           if (parsed && isPref(parsed.preference)) return parsed.preference;
           return "system";
         }
-        function shellPref() {
-          var query = new URLSearchParams(window.location.search).get(
-            "octopTheme",
-          );
-          return isPref(query) ? query : null;
-        }
-        // Keep palette / customColor; only the light/dark preference moves.
-        function rememberShellPref(pref) {
-          var next = { preference: pref };
-          try {
-            var raw = localStorage.getItem(KEY);
-            if (raw && raw.charAt(0) === "{") {
-              var parsed = JSON.parse(raw);
-              if (parsed && typeof parsed.palette === "string") {
-                next.palette = parsed.palette;
-              }
-              if (parsed && typeof parsed.customColor === "string") {
-                next.customColor = parsed.customColor;
-              }
-            }
-          } catch (e) {}
-          localStorage.setItem(KEY, JSON.stringify(next));
-          try {
-            var url = new URL(window.location.href);
-            url.searchParams.delete("octopTheme");
-            history.replaceState(
-              null,
-              "",
-              url.pathname + url.search + url.hash,
-            );
-          } catch (e2) {}
-        }
         try {
-          var fromShell = shellPref();
-          var pref = fromShell || "system";
-          if (fromShell) rememberShellPref(fromShell);
-          else pref = readStoredPref();
+          var pref = readStoredPref();
           if (pref === "dark" || (pref === "system" && systemDark())) {
             mode = "dark";
           }
@@ -130,7 +88,7 @@
         min-height: 100%;
         min-height: 100lvh;
       }
-      #octop-boot {
+      #kb-boot {
         /* fixed + inset: always viewport-centered before app CSS sets #root height */
         position: fixed;
         inset: 0;
@@ -163,7 +121,7 @@
       html[data-theme="dark"] body {
         background: #0e0e0e;
       }
-      html[data-theme="dark"] #octop-boot {
+      html[data-theme="dark"] #kb-boot {
         background: radial-gradient(
             720px 380px at 50% -8%,
             rgba(240, 139, 154, 0.1),
@@ -172,31 +130,31 @@
           #0e0e0e;
         color: rgba(255, 255, 255, 0.6);
       }
-      .octop-boot-stack {
+      .kb-boot-stack {
         display: flex;
         flex-direction: column;
         align-items: center;
-        animation: octop-boot-in 420ms ease-out both;
+        animation: kb-boot-in 420ms ease-out both;
       }
       /* Horizontal lockup: dark wordmark on light, white on dark. */
-      .octop-boot-logo {
+      .kb-boot-logo {
         display: block;
         height: 72px;
         width: auto;
         max-width: min(260px, 75vw);
         object-fit: contain;
       }
-      .octop-boot-logo-dark {
+      .kb-boot-logo-dark {
         display: none;
       }
-      html[data-theme="dark"] .octop-boot-logo-light {
+      html[data-theme="dark"] .kb-boot-logo-light {
         display: none;
       }
-      html[data-theme="dark"] .octop-boot-logo-dark {
+      html[data-theme="dark"] .kb-boot-logo-dark {
         display: block;
       }
       /* Arc + status: same composition as BrandLoading / shell splash. */
-      .octop-boot-status {
+      .kb-boot-status {
         display: flex;
         align-items: center;
         gap: 12px;
@@ -206,24 +164,24 @@
         line-height: 1;
         letter-spacing: 0.01em;
       }
-      .octop-boot-spinner {
+      .kb-boot-spinner {
         position: relative;
         display: block;
         width: 22px;
         height: 22px;
         flex: none;
       }
-      .octop-boot-spinner-track {
+      .kb-boot-spinner-track {
         position: absolute;
         inset: 0;
         box-sizing: border-box;
         border: 2px solid rgba(232, 93, 117, 0.14);
         border-radius: 50%;
       }
-      html[data-theme="dark"] .octop-boot-spinner-track {
+      html[data-theme="dark"] .kb-boot-spinner-track {
         border-color: rgba(240, 139, 154, 0.16);
       }
-      .octop-boot-spinner-ring {
+      .kb-boot-spinner-ring {
         position: absolute;
         inset: 0;
         border-radius: 50%;
@@ -244,9 +202,9 @@
           transparent calc(100% - 2px),
           #000 calc(100% - 2px + 0.5px)
         );
-        animation: octop-boot-spin 0.9s linear infinite;
+        animation: kb-boot-spin 0.9s linear infinite;
       }
-      html[data-theme="dark"] .octop-boot-spinner-ring {
+      html[data-theme="dark"] .kb-boot-spinner-ring {
         background: conic-gradient(
           from 0deg,
           transparent 0%,
@@ -255,12 +213,12 @@
           #f08b9a 100%
         );
       }
-      @keyframes octop-boot-spin {
+      @keyframes kb-boot-spin {
         to {
           transform: rotate(360deg);
         }
       }
-      @keyframes octop-boot-in {
+      @keyframes kb-boot-in {
         from {
           opacity: 0;
           transform: translateY(6px);
@@ -271,15 +229,15 @@
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        .octop-boot-stack,
-        .octop-boot-spinner-ring {
+        .kb-boot-stack,
+        .kb-boot-spinner-ring {
           animation: none;
         }
       }
     </style>
     <!--
       Classic script (not type=module) so it runs even when hashed chunks 404.
-      Shares octop:chunk-reload with reloadOnStaleChunk.ts.
+      Reload guard for stale chunk loads after a deploy.
     -->
     <script>
       (function () {
@@ -295,7 +253,7 @@
           });
         }
 
-        var KEY = "octop:chunk-reload";
+        var KEY = "school-kb:chunk-reload";
         // Firefox fires error on <link rel="modulepreload"> for /assets/*.js
         // even when the file is fine; treating those as stale chunks caused
         // infinite location.reload() loops (and aborted real dynamic imports).
@@ -361,37 +319,34 @@
     </script>
   </head>
   <body>
-    <div id="octop-chrome"></div>
-    <div id="octop-stage">
       <div id="root">
-        <div id="octop-boot" role="status" aria-live="polite">
-          <div class="octop-boot-stack">
+        <div id="kb-boot" role="status" aria-live="polite">
+          <div class="kb-boot-stack">
             <img
-              class="octop-boot-logo octop-boot-logo-light"
+              class="kb-boot-logo kb-boot-logo-light"
               src="%BASE_URL%logo_horizontal_dark.png"
-              alt="Octop"
+              alt="校级知识库"
               height="72"
             />
             <img
-              class="octop-boot-logo octop-boot-logo-dark"
+              class="kb-boot-logo kb-boot-logo-dark"
               src="%BASE_URL%logo_horizontal_white.png"
-              alt="Octop"
+              alt="校级知识库"
               height="72"
             />
-            <p class="octop-boot-status">
-              <span class="octop-boot-spinner" aria-hidden="true">
-                <span class="octop-boot-spinner-track"></span>
-                <span class="octop-boot-spinner-ring"></span>
+            <p class="kb-boot-status">
+              <span class="kb-boot-spinner" aria-hidden="true">
+                <span class="kb-boot-spinner-track"></span>
+                <span class="kb-boot-spinner-ring"></span>
               </span>
-              <span id="octop-boot-text">Opening…</span>
+              <span id="kb-boot-text">Opening…</span>
             </p>
           </div>
-        </div>
       </div>
     </div>
     <script>
       (function () {
-        var el = document.getElementById("octop-boot-text");
+        var el = document.getElementById("kb-boot-text");
         if (!el) return;
         try {
           var lang = (

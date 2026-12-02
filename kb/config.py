@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import quote_plus
 
-# Upload cap shared with the ported router (Octop-compatible semantics).
+# Upload cap shared by the routers and the knowledge service.
 DEFAULT_MAX_UPLOAD_MB = 100
 MAX_MAX_UPLOAD_MB = 100
 
@@ -79,6 +79,9 @@ class AppConfig:
     secret_key: str = ""
     default_timezone: str = "Asia/Shanghai"
     default_locale: str = "zh"
+    # MCP clients that cannot set headers pass the key as ``?api_key=``.
+    # Set KB_MCP_ALLOW_KEY_IN_QUERY=0 to reject query-string keys (strict mode).
+    allow_mcp_key_in_query: bool = True
 
 
 def _env(name: str, default: str = "") -> str:
@@ -111,4 +114,5 @@ def load_config() -> AppConfig:
         secret_key=_env("KB_SECRET_KEY"),
         default_timezone=_env("KB_DEFAULT_TIMEZONE", "Asia/Shanghai"),
         default_locale=_env("KB_DEFAULT_LOCALE", "zh"),
+        allow_mcp_key_in_query=_env("KB_MCP_ALLOW_KEY_IN_QUERY", "1") not in {"0", "false", "no"},
     )

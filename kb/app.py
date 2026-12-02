@@ -16,7 +16,7 @@ from kb.api.routers import apikeys, auth, knowledge_bases, mcp, org, settings
 from kb.auth.deps import http_error_handler
 from kb.config import AppConfig, load_config
 from kb.db.services import build_services, set_services
-from kb.errors import ErrorCode, OctopError
+from kb.errors import ErrorCode, KbError
 from kb.i18n import error_message
 
 logger = logging.getLogger(__name__)
@@ -80,14 +80,27 @@ def _mount_frontend(app: FastAPI) -> None:
 
     app.mount("/assets", StaticFiles(directory=_FRONTEND_DIST / "assets"), name="assets")
 
+    dist_root = _FRONTEND_DIST.resolve()
+    index_html = _FRONTEND_DIST / "index.html"
+
     @app.get("/", include_in_schema=False)
     async def index() -> FileResponse:
-        return FileResponse(_FRONTEND_DIST / "index.html")
+        return FileResponse(index_html)
 
     @app.get("/knowledge-bases", include_in_schema=False)
     async def knowledge_page() -> FileResponse:
-        return FileResponse(_FRONTEND_DIST / "index.html")
+        return FileResponse(index_html)
 
     @app.get("/login", include_in_schema=False)
     async def login_page() -> FileResponse:
-        return FileResponse(_FRONTEND_DIST / "index.html")
+        return FileResponse(index_html)
+
+    @app.get("/{asset_path:path}", include_in_schema=False)
+    async def static_or_spa(asset_path: str) -> FileResponse:
+        """Root-level build assets (logos, favicon, mascot) then SPA fallback."""
+        if not asset_path:
+            return FileResponse(index_html)
+        candidate = (_FRONTEND_DIST / asset_path).resolve()
+        if candidate.is_file() and candidate.is_relative_to(dist_root):
+            return FileResponse(candidate)
+        return FileResponse(index_html)

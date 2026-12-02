@@ -1,4 +1,4 @@
-"""Shared exception types (subset of Octop's ``infra.errors`` used by KB code)."""
+"""Shared exception types for the knowledge service."""
 
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ class ErrorCode(str, Enum):
     KNOWLEDGE_UNSUPPORTED_TYPE = "KNOWLEDGE_UNSUPPORTED_TYPE"
 
 
-# HTTP status per error code family (mirrors Octop's api/errors mapping).
+# HTTP status per error code family.
 _STATUS: dict[str, int] = {
     "AUTH_FAILED": 401,
     "FORBIDDEN": 403,
@@ -43,7 +43,7 @@ _STATUS: dict[str, int] = {
 }
 
 
-class OctopError(Exception):
+class KbError(Exception):
     """Domain error carrying a stable code, localized message and HTTP status."""
 
     def __init__(self, code: ErrorCode, message: str, *, status: int | None = None) -> None:
@@ -63,7 +63,7 @@ class OctopError(Exception):
         *,
         details: dict[str, object] | None = None,
         **fmt: object,
-    ) -> OctopError:
+    ) -> KbError:
         """Build the error with its localized message (and optional details)."""
         from kb.i18n import error_message
 

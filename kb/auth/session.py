@@ -9,7 +9,7 @@ import jwt
 
 from kb.auth.identity import Identity
 from kb.db.services import Services
-from kb.errors import ErrorCode, OctopError
+from kb.errors import ErrorCode, KbError
 
 SESSION_TTL_SECONDS = 12 * 3600
 _ISSUER = "school-kb"
@@ -21,7 +21,7 @@ def _secret(services: Services) -> str:
         return secret
     # Dev fallback: derive a stable per-deployment secret so sessions survive
     # restarts without configuration. Production deployments set KB_SECRET_KEY.
-    return f"school-kb:{services.config.data_dir}"
+    return f"school-kb-dev-session-key:{services.config.data_dir}"
 
 
 def issue_session(services: Services, identity: Identity) -> str:
@@ -56,10 +56,10 @@ def verify_session(services: Services, token: str) -> Identity:
             options={"require": ["exp", "sub"]},
         )
     except jwt.PyJWTError as exc:
-        raise OctopError(ErrorCode.AUTH_FAILED, "session is invalid or expired") from exc
+        raise KbError(ErrorCode.AUTH_FAILED, "session is invalid or expired") from exc
     user = services.users_repo.get_by_sub(str(claims.get("sub") or ""))
     if user is None:
-        raise OctopError(ErrorCode.AUTH_FAILED, "session identity is unknown")
+        raise KbError(ErrorCode.AUTH_FAILED, "session identity is unknown")
     return Identity(
         sub=user.sub,
         name=user.name,

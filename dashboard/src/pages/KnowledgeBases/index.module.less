@@ -353,7 +353,7 @@
 }
 
 /* Icon ghost button shared by the list header actions and the sidebar fold
-   toggle (mirrors Octop navFold: borderless 28×28 square, transparent at
+   toggle (borderless 28×28 square, transparent at
    rest; tint and shadow only on hover/active). */
 .iconGhostBtn {
   flex: none;
@@ -1897,4 +1897,32 @@
   text-overflow: ellipsis;
   font-size: 13px;
   color: var(--fn-text-primary, inherit);
+}
+
+/* Document toolbar (formerly borrowed from the ported skills stylesheet). */
+.gridToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0 0;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.gridToolbarRight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.viewModeLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.gridCount {
+  font-size: 13px;
+  color: var(--fn-text-tertiary);
 }

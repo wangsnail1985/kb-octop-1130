@@ -24,8 +24,8 @@ export interface KbUser {
   is_admin: boolean;
 }
 
-/** Page-shell compatible alias (KB page consumes this type). */
-export type OctopUser = KbUser & {
+/** Page-shell view of the identity (display fields always resolved). */
+export type SessionUser = KbUser & {
   username: string;
   display_name: string | null;
   locale: string;
@@ -33,7 +33,7 @@ export type OctopUser = KbUser & {
 
 interface SessionResponse {
   token: string;
-  user: KbUser;
+  user: SessionUser;
 }
 
 export interface DevLoginBody {

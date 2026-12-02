@@ -15,7 +15,7 @@ from jwt import PyJWKClient
 
 from kb.auth.identity import Identity, identity_from_claims
 from kb.config import OidcConfig
-from kb.errors import ErrorCode, OctopError
+from kb.errors import ErrorCode, KbError
 
 _TIMEOUT = 15.0
 
@@ -96,7 +96,7 @@ def exchange_code(oidc: OidcConfig, *, code: str, redirect_uri: str) -> Identity
     token_set = response.json()
     access_token = str(token_set.get("access_token") or "")
     if not access_token:
-        raise OctopError(ErrorCode.AUTH_FAILED, "token endpoint returned no access_token")
+        raise KbError(ErrorCode.AUTH_FAILED, "token endpoint returned no access_token")
     return verify_access_token(oidc, access_token)
 
 
@@ -111,7 +111,7 @@ def verify_access_token(oidc: OidcConfig, access_token: str) -> Identity:
             options={"verify_aud": False, "require": ["exp", "sub"]},
         )
     except jwt.PyJWTError as exc:
-        raise OctopError(ErrorCode.AUTH_FAILED, "external token verification failed") from exc
+        raise KbError(ErrorCode.AUTH_FAILED, "external token verification failed") from exc
     identity = identity_from_claims(dict(claims))
     if oidc.userinfo_fallback and not (identity.school_id or identity.departments):
         supplement = _fetch_userinfo_claims(oidc, access_token)

@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from kb.auth.identity import Identity
-from kb.errors import ErrorCode, OctopError
+from kb.errors import ErrorCode, KbError
 
 # Roles allowed to create each scope of knowledge base.
 # 部门用户(dept_user)不建库:纯只读消费者(§角色视图需求)。
@@ -28,7 +28,7 @@ def can_create(identity: Identity, scope: str) -> bool:
 
 def require_can_create(identity: Identity, scope: str) -> None:
     if not can_create(identity, scope):
-        raise OctopError(ErrorCode.FORBIDDEN, "role cannot create this scope of knowledge base")
+        raise KbError(ErrorCode.FORBIDDEN, "role cannot create this scope of knowledge base")
 
 
 @dataclass(frozen=True)
@@ -53,7 +53,7 @@ def resolve_key_scope(services: Any, raw_key: str, locale: str = "zh") -> KeySco
     """
     row = services.apikey_repo.find_by_raw_key(raw_key)
     if row is None or not row.active:
-        raise OctopError(ErrorCode.AUTH_FAILED, "api key is invalid or revoked")
+        raise KbError(ErrorCode.AUTH_FAILED, "api key is invalid or revoked")
     services.apikey_repo.touch(row.id)
     if row.bound_type == "system":
         base_rows = services.knowledge_repo.list_all()

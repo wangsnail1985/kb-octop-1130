@@ -2,7 +2,7 @@
 -- ``users`` is a login-refreshed mirror of the external user system
 -- (sub UNIQUE → stable integer id); it is NOT a user-management table:
 -- no passwords, no registration, rows are upserted at session issue time.
--- ``owner_user_id`` keeps the Octop-compatible integer column so the ported
+-- ``owner_user_id`` keeps an integer user reference so the shipped
 -- repos/services keep their signatures; org scoping rides on the added
 -- scope/company_id/department_id columns (design doc §6.2).
 

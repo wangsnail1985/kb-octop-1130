@@ -1,6 +1,6 @@
 """Install optional Python packages into the active interpreter at runtime.
 
-Octop deployments vary: uv venvs often omit ``pip``, systemd services may not
+Deployments vary: uv venvs often omit ``pip``, systemd services may not
 have ``uv`` on ``PATH``, and some hosts only ship the stdlib. Callers should
 use :func:`install_packages` / :func:`install_packages_async` instead of
 hand-rolling ``pip`` / ``uv pip`` commands.
@@ -33,7 +33,7 @@ InstallOutcome = Literal["ready", "installed"]
 
 @dataclass(frozen=True)
 class PackageInstallSpec:
-    """Direct PyPI specs plus an optional ``octop[extra]`` fallback."""
+    """Direct PyPI specs plus an optional package-extra fallback."""
 
     packages: tuple[str, ...]
     extra_fallback: str | None = None
@@ -41,7 +41,7 @@ class PackageInstallSpec:
 
 def find_uv_binary() -> str | None:
     """Resolve ``uv`` from env, PATH, or common install locations."""
-    override = os.environ.get("OCTOP_UV_BIN", "").strip()
+    override = os.environ.get("SCHOOL_KB_UV_BIN", "").strip()
     if override:
         path = Path(override)
         if path.is_file():
@@ -134,7 +134,7 @@ def build_install_commands(packages: Sequence[str]) -> list[list[str]]:
 
 
 def _extra_fallback_commands(extra: str) -> list[list[str]]:
-    spec = f"octop[{extra}]"
+    spec = f"school-kb[{extra}]"
     commands: list[list[str]] = []
     uv_bin = find_uv_binary()
     if uv_bin:

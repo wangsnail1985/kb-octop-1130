@@ -145,8 +145,3 @@ export async function requestUpload<T>(
   });
   return handle<T>(response);
 }
-
-/** Legacy helper kept so ported modules compile; the standalone service has no bridge. */
-export function bridgeAgentHeaders(_agentId?: string | null): Record<string, string> {
-  return {};
-}

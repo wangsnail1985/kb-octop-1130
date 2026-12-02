@@ -1,8 +1,7 @@
 """MCP Streamable-HTTP endpoint exposing knowledge retrieval to agent platforms.
 
-Protocol handling is the ported Octop implementation (`kb.knowledge.mcp_gateway`);
-the only change is the auth surface: callers authenticate with a service-issued
-API key instead of an internal turn token (design doc §5.1).
+Protocol handling lives in `kb.knowledge.mcp_gateway`; callers authenticate
+with a service-issued API key bound to a school/department scope.
 """
 
 from __future__ import annotations
@@ -17,7 +16,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 
 from kb.auth.scope import resolve_key_scope
 from kb.auth.deps import ServicesDep
-from kb.errors import ErrorCode, OctopError
+from kb.errors import ErrorCode, KbError
 from kb.knowledge.mcp_gateway import handle_knowledge_mcp
 from kb.knowledge.tools import KnowledgeToolServices
 
@@ -29,17 +28,19 @@ MCP_SESSION_HEADER = "mcp-session-id"
 MCP_PROTOCOL_HEADER = "mcp-protocol-version"
 
 
-def _bearer_key(request: Request) -> str:
+def _bearer_key(request: Request, *, allow_query_key: bool = True) -> str:
     authorization = request.headers.get("authorization") or ""
     if authorization.lower().startswith("bearer "):
         key = authorization[7:].strip()
         if key:
             return key
-    # MCP clients commonly cannot set custom headers; allow the key as a query param.
-    key = str(request.query_params.get("api_key") or "").strip()
-    if key:
-        return key
-    raise OctopError(ErrorCode.AUTH_FAILED, "missing bearer api key")
+    # MCP clients commonly cannot set custom headers; allow the key as a query
+    # param unless strict mode (KB_MCP_ALLOW_KEY_IN_QUERY=0) forbids it.
+    if allow_query_key:
+        key = str(request.query_params.get("api_key") or "").strip()
+        if key:
+            return key
+    raise KbError(ErrorCode.AUTH_FAILED, "missing bearer api key")
 
 
 def _mcp_json(
@@ -76,15 +77,17 @@ async def knowledge_mcp_post(
     services: ServicesDep,
 ) -> Response:
     """Search the knowledge bases bound to the caller's API key."""
-    raw_key = _bearer_key(request)
+    raw_key = _bearer_key(
+        request, allow_query_key=services.config.allow_mcp_key_in_query
+    )
     locale = "zh" if (request.headers.get("accept-language") or "").lower().startswith("zh") else "en"
     scope = resolve_key_scope(services, raw_key, locale=locale)
     try:
         body = await request.json()
     except json.JSONDecodeError as exc:
-        raise OctopError(ErrorCode.CONNECTOR_INVALID_CREDENTIALS, "invalid JSON body") from exc
+        raise KbError(ErrorCode.CONNECTOR_INVALID_CREDENTIALS, "invalid JSON body") from exc
     if not isinstance(body, dict):
-        raise OctopError(ErrorCode.CONNECTOR_INVALID_CREDENTIALS, "expected JSON object")
+        raise KbError(ErrorCode.CONNECTOR_INVALID_CREDENTIALS, "expected JSON object")
 
     method = str(body.get("method") or "")
     if method == "notifications/initialized":
@@ -119,7 +122,9 @@ async def knowledge_mcp_get(
     """Keep a streamable-HTTP session open after initialize."""
     import asyncio
 
-    raw_key = _bearer_key(request)
+    raw_key = _bearer_key(
+        request, allow_query_key=services.config.allow_mcp_key_in_query
+    )
     resolve_key_scope(services, raw_key)  # auth only
     if not request.headers.get(MCP_SESSION_HEADER):
         return JSONResponse(status_code=405, content={"error": "missing mcp-session-id"})

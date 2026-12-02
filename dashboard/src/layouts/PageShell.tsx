@@ -9,7 +9,7 @@ import styles from "./PageShell.module.less";
 
 /**
  * Minimal page shell: title header + current-user menu, no product chrome.
- * Preserves the Octop PageShell prop surface the ported pages rely on.
+ * Page shell: header row plus the content card used by the pages.
  */
 export default function PageShell({
   title,

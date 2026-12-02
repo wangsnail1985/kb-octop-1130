@@ -14,7 +14,7 @@ from kb.auth.identity import identity_from_claims
 from kb.auth.oidc import authorization_url, exchange_code, verify_access_token
 from kb.auth.session import issue_session, verify_session
 from kb.config import load_config
-from kb.errors import ErrorCode, OctopError
+from kb.errors import ErrorCode, KbError
 
 router = APIRouter(prefix="/auth")
 
@@ -49,7 +49,7 @@ class SessionResponse(BaseModel):
 async def login_url(request: Request, services: ServicesDep) -> dict[str, str]:
     config = load_config()
     if not config.oidc.enabled:
-        raise OctopError(
+        raise KbError(
             ErrorCode.CONNECTOR_NOT_FOUND,
             "external OIDC is not configured; use the dev login endpoint",
         )
@@ -65,7 +65,7 @@ async def login_url(request: Request, services: ServicesDep) -> dict[str, str]:
 async def oidc_callback(code: str, state: str, services: ServicesDep) -> RedirectResponse:
     redirect_uri = _pending_states.pop(state, None)
     if redirect_uri is None:
-        raise OctopError(ErrorCode.AUTH_FAILED, "unknown oauth state")
+        raise KbError(ErrorCode.AUTH_FAILED, "unknown oauth state")
     config = load_config()
     identity = exchange_code(config.oidc, code=code, redirect_uri=redirect_uri)
     token = issue_session(services, identity)
@@ -78,7 +78,7 @@ async def oidc_token(body: TokenBody, services: ServicesDep) -> SessionResponse:
     """Token-level entry: verify an externally issued JWT and mint a session."""
     config = load_config()
     if not config.oidc.enabled:
-        raise OctopError(
+        raise KbError(
             ErrorCode.CONNECTOR_NOT_FOUND,
             "external OIDC is not configured; use the dev login endpoint",
         )
@@ -96,7 +96,7 @@ async def dev_login(body: DevLoginBody, services: ServicesDep) -> SessionRespons
     """
     config = load_config()
     if config.oidc.enabled:
-        raise OctopError(
+        raise KbError(
             ErrorCode.FORBIDDEN, "dev login is disabled while external OIDC is configured"
         )
     identity = identity_from_claims(
@@ -123,6 +123,6 @@ async def mode() -> dict[str, bool]:
 async def me(request: Request, services: ServicesDep) -> dict[str, object]:
     authorization = request.headers.get("authorization") or ""
     if not authorization.lower().startswith("bearer "):
-        raise OctopError(ErrorCode.AUTH_FAILED, "missing bearer session token")
+        raise KbError(ErrorCode.AUTH_FAILED, "missing bearer session token")
     identity = verify_session(services, authorization[7:].strip())
     return identity.to_dict()

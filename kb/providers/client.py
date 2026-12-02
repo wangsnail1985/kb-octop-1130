@@ -1,6 +1,6 @@
 """OpenAI-compatible provider client: headers, chat model, extra parsing.
 
-Replaces Octop's ``probe`` / ``opencode_session`` helpers for the standalone
+OpenAI-compatible client helpers for the standalone
 knowledge service. Chat models are plain sync ``.invoke`` objects so the
 ported knowledge modules keep their call shape.
 """

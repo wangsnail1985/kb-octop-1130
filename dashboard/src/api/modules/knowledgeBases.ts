@@ -1,5 +1,4 @@
 import {
-  bridgeAgentHeaders,
   request,
   requestBlob,
   requestUpload,
@@ -231,10 +230,7 @@ export const DEFAULT_KNOWLEDGE_LIMITS: KnowledgeLimits = {
 };
 
 export const knowledgeBasesApi = {
-  getCapability: (agentId?: string | null) =>
-    request<KnowledgeCapability>("/knowledge-bases/capability", {
-      headers: bridgeAgentHeaders(agentId),
-    }),
+  getCapability: () => request<KnowledgeCapability>("/knowledge-bases/capability"),
 
   setFeature: (body: {
     enabled: boolean;
@@ -259,10 +255,7 @@ export const knowledgeBasesApi = {
       body: JSON.stringify(body),
     }),
 
-  list: (agentId?: string | null) =>
-    request<KnowledgeBase[]>("/knowledge-bases", {
-      headers: bridgeAgentHeaders(agentId),
-    }),
+  list: () => request<KnowledgeBase[]>("/knowledge-bases"),
   getEmbeddingOptions: (opts?: { allOnnx?: boolean }) =>
     request<KnowledgeEmbeddingOptions>(
       opts?.allOnnx
