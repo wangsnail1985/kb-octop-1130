@@ -22,6 +22,11 @@ def kb_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     config = AppConfig(
         data_dir=data_dir,
         database=DatabaseConfig(sqlite_path=str(data_dir / "kb.db")),
+        # Deterministic fake embeddings carry no real similarity signal, so
+        # the production cosine floors would reject every hit. Both floors
+        # have their own dedicated tests.
+        retrieval_min_similarity=0.0,
+        retrieval_min_hit_similarity=0.0,
     )
     from kb.app import create_app
 

@@ -114,6 +114,8 @@ def _retrieve_context_sync(
     fetch_k = candidate_count(k) if rerank else k
 
     use_graph = graph_enabled(services)
+    min_similarity = _min_similarity(services, "retrieval_min_similarity", 0.58)
+    min_hit_similarity = _min_similarity(services, "retrieval_min_hit_similarity", 0.45)
     modes = {
         str(key).strip(): str(value).strip().lower()
         for key, value in (knowledge_base_modes or {}).items()
@@ -143,28 +145,45 @@ def _retrieve_context_sync(
             if document.status == "ready" and not document.is_dir
         }
         index = open_knowledge_index(services, kb_id)
-        for hit in index.search(query_vectors[0], k=fetch_k):
-            document = ready_documents.get(hit.doc_id)
-            if document is not None:
-                vector_entries.append((base, hit, document))
+        # Exact-term and tree hits are word-level evidence and cheap to get;
+        # collect them first so they can also decide whether the base covers
+        # the question (a multi-topic query may split both ways).
+        lexicon_hits: list[Hit] = []
         try:
-            for hit in index.lexicon_search(query or "", k=fetch_k):
-                document = ready_documents.get(hit.doc_id)
-                if document is not None:
-                    lexicon_entries.append((base, hit, document))
+            lexicon_hits = index.lexicon_search(query or "", k=fetch_k)
         except Exception:
             logger.warning("knowledge lexicon search skipped for %s", kb_id, exc_info=True)
+        tree_hits: list[TreeNode] = []
         try:
             page_index = open_page_index(services, kb_id)
             model = tree_model if modes.get(kb_id) == "advanced" else None
-            for node in _search_tree(
-                page_index, (query or "").strip(), k=fetch_k, chat_model=model
-            ):
-                document = ready_documents.get(node.doc_id)
-                if document is not None:
-                    tree_entries.append((base, _node_hit(node), document))
+            tree_hits = _search_tree(page_index, (query or "").strip(), k=fetch_k, chat_model=model)
         except Exception:
             logger.warning("knowledge page-index search skipped for %s", kb_id, exc_info=True)
+
+        vector_hits = index.search(query_vectors[0], k=fetch_k)
+        # Two gates. The base counts as covering the question when *any* path
+        # has strong evidence; then individual vector hits need only the softer
+        # floor, so the second topic of a multi-part question is not dropped.
+        base_covers = (
+            (bool(vector_hits) and max(hit.score for hit in vector_hits) >= min_similarity)
+            or bool(lexicon_hits)
+            or bool(tree_hits)
+        )
+        for hit in vector_hits:
+            if not base_covers or hit.score < min_hit_similarity:
+                continue
+            document = ready_documents.get(hit.doc_id)
+            if document is not None:
+                vector_entries.append((base, hit, document))
+        for hit in lexicon_hits:
+            document = ready_documents.get(hit.doc_id)
+            if document is not None:
+                lexicon_entries.append((base, hit, document))
+        for node in tree_hits:
+            document = ready_documents.get(node.doc_id)
+            if document is not None:
+                tree_entries.append((base, _node_hit(node), document))
         if use_graph:
             expansion = _expand(
                 services,
@@ -199,6 +218,9 @@ def _retrieve_context_sync(
             "graph": graph_entries,
         }
     )
+    if not ranked:
+        logger.debug("knowledge retrieval found no hit above threshold for user=%s", user_id)
+        return ""
     ranked = _boost_fact_hits(services, ranked, tree_entries, query or "")
     if rerank:
         ranked = _rerank(services, (query or "").strip(), ranked[:fetch_k])
@@ -354,6 +376,15 @@ def _rerank(
         return ranked
     order = sorted(range(len(ranked)), key=lambda index: scores[index], reverse=True)
     return [ranked[index] for index in order]
+
+
+def _min_similarity(services: Any, attribute: str, default: float) -> float:
+    """Cosine floor from config; ``0`` keeps every vector hit."""
+    value = getattr(services.config, attribute, default)
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return default
 
 
 def _unique_ids(ids: Sequence[str]) -> list[str]:

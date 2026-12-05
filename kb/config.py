@@ -82,10 +82,29 @@ class AppConfig:
     # MCP clients that cannot set headers pass the key as ``?api_key=``.
     # Set KB_MCP_ALLOW_KEY_IN_QUERY=0 to reject query-string keys (strict mode).
     allow_mcp_key_in_query: bool = True
+    # Absolute cosine floor for the vector path. A hit below it is not
+    # evidence the base covers the question, so an unanswerable query returns
+    # no context instead of the least-unrelated passages. Tune per embedding
+    # model (see eval/BASELINE.md); 0 disables the floor.
+    retrieval_min_similarity: float = 0.58
+    # Per-hit floor applied only after a base clears ``retrieval_min_similarity``.
+    # A multi-topic question dilutes the second topic (cosine ~0.50), so once a
+    # base is known to be relevant its moderately-scored hits stay in the pool.
+    retrieval_min_hit_similarity: float = 0.45
 
 
 def _env(name: str, default: str = "") -> str:
     return os.environ.get(name, default).strip()
+
+
+def _float_env(name: str, default: float) -> float:
+    raw = _env(name)
+    if not raw:
+        return default
+    try:
+        return float(raw)
+    except ValueError:
+        return default
 
 
 def load_config() -> AppConfig:
@@ -115,4 +134,6 @@ def load_config() -> AppConfig:
         default_timezone=_env("KB_DEFAULT_TIMEZONE", "Asia/Shanghai"),
         default_locale=_env("KB_DEFAULT_LOCALE", "zh"),
         allow_mcp_key_in_query=_env("KB_MCP_ALLOW_KEY_IN_QUERY", "1") not in {"0", "false", "no"},
+        retrieval_min_similarity=_float_env("KB_RETRIEVAL_MIN_SIMILARITY", 0.58),
+        retrieval_min_hit_similarity=_float_env("KB_RETRIEVAL_MIN_HIT_SIMILARITY", 0.45),
     )

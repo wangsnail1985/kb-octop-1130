@@ -130,13 +130,26 @@ def _pptx_pages(path: Path) -> list[Page]:
 
 
 def _markdown_pages(text: str) -> list[Page]:
-    """Split on ATX headings; content before the first heading becomes ``¶0``."""
+    """Split on ATX headings; content before the first heading becomes ``¶0``.
+
+    The first top-level ``# title`` is the document title, which a citation
+    already carries as the filename. Indexing it as a section would let a
+    "§ document-name" unit outrank that document's real clauses, so only
+    sub-headings become anchored units.
+    """
     pre: list[str] = []
     units: list[tuple[str, list[str]]] = []
+    seen_heading = False
     for line in text.splitlines():
         match = _MD_HEADING_RE.match(line)
         if match:
-            units.append((_section_anchor(match.group(2).strip()), [line]))
+            level = len(match.group(1))
+            title = match.group(2).strip()
+            if level == 1 and not seen_heading:
+                seen_heading = True
+                continue
+            seen_heading = True
+            units.append((_section_anchor(title), [line]))
         elif units:
             units[-1][1].append(line)
         else:
