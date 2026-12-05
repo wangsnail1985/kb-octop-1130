@@ -1,0 +1,30 @@
+{"id":"q01","category":"anchor","query":"优秀教师的评选条件有哪些？","expect":[{"filename":"教师评优办法.md","anchor":"§2.1"}],"answers":true}
+{"id":"q02","category":"anchor","query":"优秀教师的名额按什么比例分配到年级组？","expect":[{"filename":"教师评优办法.md","anchor":"§2.2"}],"answers":true}
+{"id":"q03","category":"anchor","query":"评优结果在校内公示几天？","expect":[{"filename":"教师评优办法.md","anchor":"§4"}],"answers":true}
+{"id":"q04","category":"anchor","query":"年度优秀教师的一次性奖励是多少钱？","expect":[{"filename":"教师评优办法.md","anchor":"§5"}],"answers":true}
+{"id":"q05","category":"anchor","query":"参评优秀教师的专任教师周课时不能少于多少节？","expect":[{"filename":"教师评优办法.md","anchor":"§2.1"}],"answers":true}
+{"id":"q06","category":"anchor","query":"学生事假一学期累计最多可以请多少天？","expect":[{"filename":"学生请假管理规定.md","anchor":"§2.1"}],"answers":true}
+{"id":"q07","category":"anchor","query":"学生请病假需要提供什么诊断证明？","expect":[{"filename":"学生请假管理规定.md","anchor":"§2.2"}],"answers":true}
+{"id":"q08","category":"anchor","query":"请假 7 天以上由谁审批？","expect":[{"filename":"学生请假管理规定.md","anchor":"§3"}],"answers":true}
+{"id":"q09","category":"anchor","query":"学生返校后多长时间内要到班主任处销假？","expect":[{"filename":"学生请假管理规定.md","anchor":"§4"}],"answers":true}
+{"id":"q10","category":"anchor","query":"一学期补假超过几次会记入综合素质评价档案？","expect":[{"filename":"学生请假管理规定.md","anchor":"§4"}],"answers":true}
+{"id":"q11","category":"anchor","query":"省外出差住宿费每人每晚不超过多少元？","expect":[{"filename":"财务报销实施细则.md","anchor":"§2.1"}],"answers":true}
+{"id":"q12","category":"anchor","query":"出差结束后多少个工作日内要提交报销单据？","expect":[{"filename":"财务报销实施细则.md","anchor":"§2.1"}],"answers":true}
+{"id":"q13","category":"anchor","query":"培训费单次超过多少元需要经校长办公会审议？","expect":[{"filename":"财务报销实施细则.md","anchor":"§2.2"}],"answers":true}
+{"id":"q14","category":"anchor","query":"单笔报销金额超过多少元需要校长审批？","expect":[{"filename":"财务报销实施细则.md","anchor":"§3"}],"answers":true}
+{"id":"q15","category":"anchor","query":"报销发票的抬头和纳税人识别号有什么要求？","expect":[{"filename":"财务报销实施细则.md","anchor":"§4"}],"answers":true}
+{"id":"q16","category":"anchor","query":"危险化学品为什么要双人双锁管理，领用要登记什么？","expect":[{"filename":"实验室安全管理制度.md","anchor":"§3"}],"answers":true}
+{"id":"q17","category":"anchor","query":"发生化学品泄漏时应该怎么处理？","expect":[{"filename":"实验室安全管理制度.md","anchor":"§4"}],"answers":true}
+{"id":"q18","category":"anchor","query":"学校每学期组织几次实验室安全检查？","expect":[{"filename":"实验室安全管理制度.md","anchor":"§5"}],"answers":true}
+{"id":"q19","category":"multi","query":"教师评优的公示期是几天，学生返校后销假的时限是多少？","expect":[{"filename":"教师评优办法.md","anchor":"§4"},{"filename":"学生请假管理规定.md","anchor":"§4"}],"answers":true}
+{"id":"q20","category":"multi","query":"出差住宿费标准和实验室安全检查频次分别是怎么规定的？","expect":[{"filename":"财务报销实施细则.md","anchor":"§2.1"},{"filename":"实验室安全管理制度.md","anchor":"§5"}],"answers":true}
+{"id":"q21","category":"multi","query":"请病假需要什么证明，实验室危险化学品怎么领用？","expect":[{"filename":"学生请假管理规定.md","anchor":"§2.2"},{"filename":"实验室安全管理制度.md","anchor":"§3"}],"answers":true}
+{"id":"q22","category":"multi","query":"报销单据有什么要求，评优结果有异议怎么申诉？","expect":[{"filename":"财务报销实施细则.md","anchor":"§4"},{"filename":"教师评优办法.md","anchor":"§4"}],"answers":true}
+{"id":"q23","category":"count","query":"实验室安全检查每年至少几次？","expect":[{"filename":"实验室安全管理制度.md","anchor":"§5"}],"answers":true}
+{"id":"q24","category":"count","query":"补办请假手续一学期最多可以几次？","expect":[{"filename":"学生请假管理规定.md","anchor":"§4"}],"answers":true}
+{"id":"q25","category":"count","query":"差旅伙食补助按什么天数计算？","expect":[{"filename":"财务报销实施细则.md","anchor":"§2.1"}],"answers":true}
+{"id":"q26","category":"reject","query":"学校体育馆的开放时间是几点到几点？","expect":[],"answers":false}
+{"id":"q27","category":"reject","query":"学生宿舍晚上几点熄灯？","expect":[],"answers":false}
+{"id":"q28","category":"reject","query":"教师职称评审对发表论文的数量要求是什么？","expect":[],"answers":false}
+{"id":"q29","category":"table","query":"请假 4 天由谁审批？","expect":[{"filename":"学生请假管理规定.md","anchor":"§3"}],"answers":true}
+{"id":"q30","category":"table","query":"省内出差住宿费每人每晚的标准是多少？","expect":[{"filename":"财务报销实施细则.md","anchor":"§2.1"}],"answers":true}
