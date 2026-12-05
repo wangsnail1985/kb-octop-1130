@@ -56,6 +56,12 @@ async def create_key(
         raise KbError(
             ErrorCode.CONNECTOR_INVALID_CREDENTIALS, "department keys require department_id"
         )
+    if body.bound_type == "department" and not body.school_id:
+        # A dept_id may repeat across schools, so the school is part of the key.
+        raise KbError(
+            ErrorCode.CONNECTOR_INVALID_CREDENTIALS,
+            "department keys require school_id (department ids are scoped per school)",
+        )
     row, secret = services.apikey_repo.create(
         name=body.name.strip(),
         bound_type=body.bound_type,

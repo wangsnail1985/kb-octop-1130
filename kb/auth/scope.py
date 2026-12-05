@@ -65,6 +65,8 @@ def resolve_key_scope(services: Any, raw_key: str, locale: str = "zh") -> KeySco
             if (base.scope == "school" and base.school_id == row.school_id)
             or (
                 base.scope == "department"
+                and bool(row.school_id)
+                and base.school_id == row.school_id
                 and bool(row.department_id)
                 and base.department_id == row.department_id
             )

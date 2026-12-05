@@ -400,12 +400,13 @@ class KnowledgeService:
             if base.scope == "school" and base.school_id and base.school_id == actor.school_id:
                 return base
             if base.scope == "department" and base.department_id:
-                if actor.role in ("system_admin", "school_admin") and (
-                    base.school_id == actor.school_id
-                ):
-                    return base
-                if base.department_id in actor.department_ids:
-                    return base
+                # A dept_id may repeat across schools: the school must match
+                # before the role or membership test is trusted.
+                if base.school_id and base.school_id == actor.school_id:
+                    if actor.role in ("system_admin", "school_admin"):
+                        return base
+                    if base.department_id in actor.department_ids:
+                        return base
         if base.scope == "personal" and self._repo.is_member(kb_id, actor_user_id):
             return base
         if base.scope == "personal":
@@ -422,6 +423,8 @@ class KnowledgeService:
             if (
                 share == "department"
                 and base.department_id
+                and base.school_id
+                and base.school_id == actor.school_id
                 and base.department_id in actor.department_ids
             ):
                 return base
@@ -449,6 +452,8 @@ class KnowledgeService:
             return (
                 actor.role == "dept_admin"
                 and bool(base.department_id)
+                and bool(base.school_id)
+                and base.school_id == actor.school_id
                 and base.department_id in actor.department_ids
             )
         return False

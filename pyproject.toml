@@ -1,6 +1,6 @@
 [project]
 name = "school-kb"
-version = "202"
+version = "202.2"
 description = "校级知识库（智慧校园数据底座）：多租户独立知识库服务"
 requires-python = ">=3.12"
 dependencies = [

@@ -268,12 +268,16 @@ class KnowledgeRepo:
         params.append(school_id)
 
         # Department bases: members of that department; school-level roles get
-        # read access to every department base of their own school.
+        # read access to every department base of their own school. The
+        # ``school_id`` guard keeps a dept_id that repeats across schools from
+        # leaking another tenant's bases.
         dept_parts: list[str] = []
         if dept_ids:
             dept_parts.append(
-                f"(kb.department_id <> '' AND kb.department_id IN ({_in_list(len(dept_ids))}))"
+                "(kb.department_id <> '' AND kb.school_id <> '' AND kb.school_id = ? "
+                f"AND kb.department_id IN ({_in_list(len(dept_ids))}))"
             )
+            params.append(school_id)
             params.extend(dept_ids)
         if school_level:
             dept_parts.append("(kb.school_id = ?)")
@@ -290,8 +294,10 @@ class KnowledgeRepo:
         if dept_ids:
             personal_parts.append(
                 "(kb.share_scope = 'department' AND kb.department_id <> '' "
+                "AND kb.school_id <> '' AND kb.school_id = ? "
                 f"AND kb.department_id IN ({_in_list(len(dept_ids))}))"
             )
+            params.append(school_id)
             params.extend(dept_ids)
         personal_parts.append(
             "(kb.share_scope = 'school' AND kb.school_id <> '' AND kb.school_id = ?)"

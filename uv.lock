@@ -297,7 +297,7 @@ wheels = [
 
 [[package]]
 name = "school-kb"
-version = "202"
+version = "202.2"
 source = { editable = "." }
 dependencies = [
     { name = "fastapi" },
