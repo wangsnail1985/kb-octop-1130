@@ -17,6 +17,10 @@ data/
 *.db-wal
 *.db-shm
 
+# Public-set corpora: thousands of downloaded passages, rebuilt by
+# scripts/convert_t2ranking.py (the case JSONL stays in the repo).
+eval/t2ranking_corpus/
+
 # OS
 .DS_Store
 Thumbs.db

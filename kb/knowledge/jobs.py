@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from pathlib import Path
-from typing import Any
+from typing import Any, Sequence
 
 from kb.knowledge.blobs import KnowledgeBlobs
 from kb.knowledge.chunk import chunk_pages
@@ -79,6 +79,92 @@ def process_document(services: Any, kb_id: str, doc_id: str) -> None:
     except Exception as exc:
         repo.update_document(doc_id, status="failed", error_message=str(exc), chunk_count=0)
         raise
+
+
+def index_documents_batch(services: Any, kb_id: str, doc_ids: Sequence[str]) -> int:
+    """Index several documents, embedding their chunks in one remote round-trip.
+
+    ``process_document`` embeds one document at a time, so a bulk import pays a
+    remote request per document. Batching the chunk texts amortizes that
+    latency, which is what makes seeding a large corpus practical.
+
+    Returns the number of documents that indexed successfully.
+    """
+    repo = services.knowledge_repo
+    assert_knowledge_usable(services.settings_repo.get, getattr(services, "provider_repo", None))
+    base = repo.get_base(kb_id)
+    if base is None:
+        raise LookupError("knowledge base not found")
+
+    prepared: list[tuple[str, list[Any], list[str]]] = []
+    for doc_id in doc_ids:
+        document = repo.get_document(doc_id)
+        if document is None or document.kb_id != kb_id or document.is_dir:
+            continue
+        repo.update_document(doc_id, status="processing", error_message="")
+        try:
+            path = KnowledgeBlobs.from_services(services).ensure_local(
+                kb_id, doc_id, document.filename
+            )
+            pages = parse_document_pages(
+                path, ocr=optional_ocr_page_extractor(services), title=Path(document.filename).stem
+            )
+            knobs = get_advanced_settings(services.settings_repo.get)
+            chunks = chunk_pages(pages, size=knobs["chunk_size"], overlap=knobs["chunk_overlap"])
+            if not any(unit.text.strip() for unit in pages) or not chunks:
+                raise ValueError("knowledge document has no extractable text")
+            prepared.append((doc_id, chunks, [chunk.text for chunk in chunks]))
+        except Exception as exc:
+            repo.update_document(doc_id, status="failed", error_message=str(exc), chunk_count=0)
+
+    if not prepared:
+        return 0
+
+    # One embedding request for every chunk of every document in the batch.
+    flat = [text for _, _, texts in prepared for text in texts]
+    try:
+        vectors = embed_knowledge_texts(services, flat)
+    except Exception:
+        for doc_id, _, _ in prepared:
+            repo.update_document(doc_id, status="failed", error_message="embedding failed")
+        raise
+
+    indexed = 0
+    offset = 0
+    for doc_id, chunks, texts in prepared:
+        count = len(texts)
+        try:
+            open_knowledge_index(services, kb_id).replace_doc_chunks(
+                doc_id,
+                texts,
+                vectors[offset : offset + count],
+                pages=[chunk.page for chunk in chunks],
+                anchors=[chunk.anchor for chunk in chunks],
+            )
+            try:
+                pages = parse_document_pages(
+                    KnowledgeBlobs.from_services(services).ensure_local(
+                        kb_id, doc_id, repo.get_document(doc_id).filename
+                    ),
+                    ocr=None,
+                    title=Path(repo.get_document(doc_id).filename).stem,
+                )
+                open_page_index(services, kb_id).replace_doc_nodes(doc_id, build_nodes(pages, doc_id))
+            except Exception:
+                # The tree is one retrieval path; indexing succeeds without it.
+                logger.warning("knowledge page tree build skipped for %s", doc_id, exc_info=True)
+            dimension = count and len(vectors[offset]) or 0
+            repo.update_document(
+                doc_id, status="ready", error_message="", chunk_count=count
+            )
+            if dimension and base.embedding_dim != dimension:
+                repo.update_base(kb_id, embedding_dim=dimension)
+            indexed += 1
+        except Exception as exc:
+            repo.update_document(doc_id, status="failed", error_message=str(exc), chunk_count=0)
+        finally:
+            offset += count
+    return indexed
 
 
 def enqueue_index_document(services: Any, kb_id: str, doc_id: str) -> asyncio.Task[None]:

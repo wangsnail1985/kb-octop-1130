@@ -7,18 +7,29 @@ keeps the reranker's top ``k``.
 
 The model is a ``/rerank`` endpoint of a configured provider (the Jina / Cohere
 request shape, which SiliconFlow, vLLM, Xinference and TEI also serve).
+
+Alibaba Bailian / DashScope gateways do not serve that path: they expose
+reranking on a native route with a nested body, though they answer with the
+same ``results[].relevance_score`` payload. The native route is tried after
+the OpenAI-style one answers 404, and the working shape is remembered per
+base URL so the probe happens once per provider.
 """
 
 from __future__ import annotations
 
 import json
+import logging
+import time
 from typing import Any
+from urllib.parse import urlsplit
 
 import httpx
 
 from kb.providers.flags import is_rerank_model
 from kb.providers.client import ensure_opencode_session_header
 from kb.providers.client import provider_headers
+
+logger = logging.getLogger(__name__)
 
 _ENABLED_KEY = "knowledge_rerank_enabled"
 _PROVIDER_ID_KEY = "knowledge_rerank_provider_id"
@@ -29,6 +40,17 @@ _CANDIDATE_MULTIPLIER = 4
 _MIN_CANDIDATES = 20
 _MAX_CANDIDATES = 50
 _TIMEOUT_SEC = 30.0
+
+# The gateway sometimes drops a connection mid-request; retrying is safe
+# (reranking is deterministic for the same input).
+_RERANK_RETRY_ATTEMPTS = 3
+_RERANK_RETRY_BACKOFF_SEC = 1.5
+
+# Bailian / DashScope native rerank route, relative to the gateway origin.
+_NATIVE_RERANK_PATH = "/api/v1/services/rerank/text-rerank/text-rerank"
+
+# base URL -> "openai" | "native", so a gateway is probed only once.
+_RERANK_SHAPE_CACHE: dict[str, str] = {}
 
 
 def _as_bool(value: str | None) -> bool:
@@ -110,6 +132,81 @@ def candidate_count(k: int) -> int:
     return max(k, min(max(k * _CANDIDATE_MULTIPLIER, _MIN_CANDIDATES), _MAX_CANDIDATES))
 
 
+def _native_rerank_url(base_url: str) -> str | None:
+    """Bailian / DashScope native rerank URL for a gateway ``base_url``."""
+    parsed = urlsplit(base_url)
+    if not parsed.scheme or not parsed.netloc:
+        return None
+    return f"{parsed.scheme}://{parsed.netloc}{_NATIVE_RERANK_PATH}"
+
+
+def _post_with_retry(
+    client: httpx.Client,
+    url: str,
+    headers: dict[str, str],
+    body: dict[str, Any],
+) -> httpx.Response:
+    """POST a rerank request, retrying transient network failures.
+
+    A busy gateway occasionally drops the connection; reranking is a
+    best-effort second stage, so a retry beats losing the whole query.
+    """
+    last_error: Exception | None = None
+    for attempt in range(1, _RERANK_RETRY_ATTEMPTS + 1):
+        try:
+            response = client.post(url, headers=headers, json=body)
+        except httpx.TransportError as exc:
+            last_error = exc
+            if attempt == _RERANK_RETRY_ATTEMPTS:
+                break
+            delay = _RERANK_RETRY_BACKOFF_SEC * attempt
+            logger.warning(
+                "knowledge rerank request failed (attempt %d/%d): %s; retrying in %.1fs",
+                attempt,
+                _RERANK_RETRY_ATTEMPTS,
+                exc,
+                delay,
+            )
+            time.sleep(delay)
+            continue
+        # A 404 is a routing answer, not a transient failure: let the caller
+        # switch to the other request shape.
+        if response.status_code < 500:
+            return response
+        last_error = response
+        if attempt == _RERANK_RETRY_ATTEMPTS:
+            break
+        delay = _RERANK_RETRY_BACKOFF_SEC * attempt
+        logger.warning(
+            "knowledge rerank request failed with %d (attempt %d/%d); retrying in %.1fs",
+            response.status_code,
+            attempt,
+            _RERANK_RETRY_ATTEMPTS,
+            delay,
+        )
+        time.sleep(delay)
+    assert last_error is not None
+    raise last_error
+
+
+def _rerank_request(
+    shape: str, url: str, model: str, query: str, texts: list[str]
+) -> tuple[str, dict[str, Any]]:
+    """URL and body for one rerank request shape."""
+    if shape == "native":
+        return url, {
+            "model": model,
+            "input": {"query": query, "documents": texts},
+            "parameters": {"return_documents": False, "top_n": len(texts)},
+        }
+    return url, {
+        "model": model,
+        "query": query,
+        "documents": texts,
+        "top_n": len(texts),
+    }
+
+
 def rerank_scores(services: Any, query: str, texts: list[str]) -> list[float] | None:
     """Relevance score per text, aligned with ``texts``; None when reranking is off.
 
@@ -130,19 +227,28 @@ def rerank_scores(services: Any, query: str, texts: list[str]) -> list[float] | 
     )
     if extra:
         headers.update(extra)
+    base_url = provider.base_url.rstrip("/")
+    model = capability["model"]
+    cached = _RERANK_SHAPE_CACHE.get(base_url)
+    shapes = [cached] if cached else ["openai", "native"]
+    last_error: Exception | None = None
     with httpx.Client(timeout=_TIMEOUT_SEC) as client:
-        response = client.post(
-            f"{provider.base_url.rstrip('/')}/rerank",
-            headers=headers,
-            json={
-                "model": capability["model"],
-                "query": query,
-                "documents": texts,
-                "top_n": len(texts),
-            },
-        )
-    response.raise_for_status()
-    return _parse_scores(response.json(), len(texts))
+        for shape in shapes:
+            url = f"{base_url}/rerank" if shape == "openai" else _native_rerank_url(base_url)
+            if not url:
+                continue
+            request_url, body = _rerank_request(shape, url, model, query, texts)
+            response = _post_with_retry(client, request_url, headers, body)
+            if response.status_code == 404 and shape == "openai":
+                # This gateway does not serve the OpenAI-style route; try the native one.
+                last_error = response
+                continue
+            response.raise_for_status()
+            _RERANK_SHAPE_CACHE[base_url] = shape
+            return _parse_scores(response.json(), len(texts))
+    if last_error is not None:
+        last_error.raise_for_status()
+    return None
 
 
 def _parse_scores(payload: Any, count: int) -> list[float]:

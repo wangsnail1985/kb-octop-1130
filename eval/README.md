@@ -13,6 +13,8 @@
 eval/
   corpus/            4 份校园制度样例（markdown，按标题生成 anchor）
   campus_eval.jsonl  30 条用例：anchor 18 / multi 4 / count 3 / table 2 / reject 3
+  t2ranking.jsonl    公开集用例（T2Ranking-1w 抽样，100 条，分层随机）
+  t2ranking_corpus/  公开集语料（每段一个 .md，文件名即 passage id）
 ```
 
 ## 快速开始
@@ -102,3 +104,54 @@ for query in read_jsonl("miracl-zh/queries.dev.jsonl"):
 把结果写到 `eval/miracl_zh.jsonl`，再用 `--eval eval/miracl_zh.jsonl` 跑即可。T2Ranking 的 `qrels` 同构，BEIR 把 `corpus-id` 换成去除 `.md` 的标题即可。
 
 > 公开集语料量大（MIRACL-zh 约 10 万段落），导入前建议只保留 qrels 命中的段落 ± 同文档上下文，避免索引与嵌入成本失控。
+
+## T2Ranking-1w（已内置）
+
+`scripts/convert_t2ranking.py` 把 T2Ranking 转成本目录的用例格式与语料。数据来自两个来源，**id 空间一致**（C-MTEB 把 THUIR 的 `pid` 存成字符串，可直接 join）：
+
+| 文件 | 来源 | 内容 |
+|---|---|---|
+| `data/t2ranking/corpus.parquet` | `C-MTEB/T2Retrieval` | 118,605 段落（`id`, `text`） |
+| `data/t2ranking/qrels.dev.tsv` | `THUIR/T2Ranking` | 检索级 qrels（`qid`, `pid`），22,812 条查询 |
+| `data/t2ranking/queries.dev.tsv` | `THUIR/T2Ranking` | 查询文本（`qid`, `text`） |
+
+下载（hf-mirror 镜像可用）：
+
+```bash
+mkdir -p data/t2ranking
+curl -L -o data/t2ranking/corpus.parquet \
+  https://hf-mirror.com/datasets/C-MTEB/T2Retrieval/resolve/main/data/corpus-00000-of-00001-8afe7b7a7eca49e3.parquet
+curl -L -o data/t2ranking/queries.parquet \
+  https://hf-mirror.com/datasets/C-MTEB/T2Retrieval/resolve/main/data/queries-00000-of-00001-930bf3b805a80dd9.parquet
+curl -L -o data/t2ranking/qrels.dev.tsv \
+  https://hf-mirror.com/datasets/THUIR/T2Ranking/resolve/main/data/qrels.retrieval.dev.tsv
+curl -L -o data/t2ranking/queries.dev.tsv \
+  https://hf-mirror.com/datasets/THUIR/T2Ranking/resolve/main/data/queries.dev.tsv
+```
+
+转换（分层随机抽样，按「相关段落数 × 查询长度」交叉成 6 类，每类等额）：
+
+```bash
+.venv/Scripts/python.exe scripts/convert_t2ranking.py --queries 100 --distractors 3000
+```
+
+> `--distractors` 是**其他查询的正例**——公开语料只含 qrels 命中的段落，直接取「非正例」是空的；这些段落对当前查询不相关，但同分布，正好充当干扰项。没有干扰样本时，小切片几乎必中，分数没有区分度。
+
+导入**独立知识库**（公开集语料不能混进业务库，否则污染业务评测）：
+
+```bash
+.venv/Scripts/python.exe scripts/seed_eval_corpus.py \
+    --sub s02_padmin01 --kb "T2Ranking公开集" \
+    --corpus-dir eval/t2ranking_corpus --max-documents 5000 --batch-index
+```
+
+跑评测：
+
+```bash
+.venv/Scripts/python.exe scripts/eval_retrieval.py \
+    --eval eval/t2ranking.jsonl --k 8 \
+    --user s02_padmin01 --kb "T2Ranking公开集"
+```
+
+> `--kb` 按名字限定检索范围：`admin` 能看到所有库，不限定就会把业务语料混进公开集评测。
+> `--batch-index` 一次远程请求嵌入整批文档，比逐文档快约 7 倍；不带 `--reset` 时会跳过已 ready 的文档，可断点续跑。

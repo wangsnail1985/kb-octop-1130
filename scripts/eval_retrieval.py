@@ -54,11 +54,17 @@ def _load_actor(services: Any, sub: str | None) -> Any:
     raise SystemExit("no user available; run scripts/seed_mock.py --reset first")
 
 
-def _select_bases(services: Any, user: Any) -> list[str]:
+def _select_bases(services: Any, user: Any, only: list[str] | None = None) -> list[str]:
     from kb.knowledge.service import KnowledgeService
 
     service = KnowledgeService(services)
     rows = service.list_visible_bases(actor_user_id=user.id, is_admin=user.role == "system_admin")
+    wanted = {name.strip() for name in (only or []) if name.strip()}
+    if wanted:
+        rows = [base for base in rows if base.name in wanted]
+        missing = wanted - {base.name for base in rows}
+        if missing:
+            raise SystemExit(f"no visible knowledge base named: {', '.join(sorted(missing))}")
     with_docs = [
         base.id
         for base in rows
@@ -85,6 +91,15 @@ def main() -> int:
     parser.add_argument("--k", type=int, default=8, help="Citations considered for recall.")
     parser.add_argument(
         "--user", default=None, help="Caller sub (default: first department admin)."
+    )
+    parser.add_argument(
+        "--kb",
+        action="append",
+        default=None,
+        help=(
+            "Restrict the search to these knowledge-base names (repeatable). "
+            "Use it to keep a public corpus from mixing with the business one."
+        ),
     )
     parser.add_argument(
         "--mode",
@@ -114,7 +129,7 @@ def main() -> int:
     services = build_services(load_config())
     user = _load_actor(services, args.user)
     try:
-        kb_ids = _select_bases(services, user)
+        kb_ids = _select_bases(services, user, args.kb)
     except KbError as exc:
         print(f"setup problem: {exc.message}", file=sys.stderr)
         return 2

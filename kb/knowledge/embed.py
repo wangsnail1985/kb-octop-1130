@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import logging
+import time
 from typing import Any
 
 import httpx
@@ -9,8 +11,16 @@ import httpx
 from kb.providers.client import ensure_opencode_session_header
 from kb.providers.client import provider_headers
 
+logger = logging.getLogger(__name__)
+
 # Remote OpenAI-compatible embedding APIs cap the number of inputs per request.
 _KNOWLEDGE_EMBEDDING_BATCH_LIMIT = 20
+
+# A busy gateway sometimes drops a connection mid-request. Retrying the same
+# batch is safe (embedding is idempotent) and keeps a bulk import from dying
+# on one transient reset.
+_EMBED_RETRY_ATTEMPTS = 4
+_EMBED_RETRY_BACKOFF_SEC = 1.5
 
 
 def embed_knowledge_texts(services: Any, texts: list[str]) -> list[list[float]]:
@@ -36,6 +46,36 @@ def embed_knowledge_texts(services: Any, texts: list[str]) -> list[list[float]]:
         return _embed_remote_batched(client, provider.base_url.rstrip("/"), headers, model, texts)
 
 
+def _embed_with_retry(
+    client: httpx.Client,
+    url: str,
+    headers: dict[str, str],
+    body: dict[str, Any],
+) -> dict[str, Any]:
+    """POST an embedding request, retrying transient network failures."""
+    last_error: Exception | None = None
+    for attempt in range(1, _EMBED_RETRY_ATTEMPTS + 1):
+        try:
+            response = client.post(url, headers=headers, json=body)
+            response.raise_for_status()
+            return response.json()
+        except (httpx.TransportError, httpx.HTTPStatusError) as exc:
+            last_error = exc
+            if attempt == _EMBED_RETRY_ATTEMPTS:
+                break
+            delay = _EMBED_RETRY_BACKOFF_SEC * attempt
+            logger.warning(
+                "knowledge embedding request failed (attempt %d/%d): %s; retrying in %.1fs",
+                attempt,
+                _EMBED_RETRY_ATTEMPTS,
+                exc,
+                delay,
+            )
+            time.sleep(delay)
+    assert last_error is not None
+    raise last_error
+
+
 def _embed_remote_batched(
     client: httpx.Client,
     base: str,
@@ -53,13 +93,12 @@ def _embed_remote_batched(
     out: list[list[float]] = []
     for start in range(0, len(texts), _KNOWLEDGE_EMBEDDING_BATCH_LIMIT):
         batch = texts[start : start + _KNOWLEDGE_EMBEDDING_BATCH_LIMIT]
-        response = client.post(
+        data = _embed_with_retry(
+            client,
             f"{base}/embeddings",
-            headers=headers,
-            json={"model": model, "input": batch},
-        )
-        response.raise_for_status()
-        data = response.json().get("data")
+            headers,
+            {"model": model, "input": batch},
+        ).get("data")
         if not isinstance(data, list):
             raise RuntimeError("knowledge embedding response has no data")
         ordered: list[list[float] | None] = [None] * len(batch)
