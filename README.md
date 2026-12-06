@@ -28,7 +28,7 @@ uv run school-kb
 
 - 访问 `http://127.0.0.1:8100`，健康检查 `GET /api/health`；
 - 登录：未配置 OIDC 时走 `/login` 开发登录；配置 OIDC 后开发登录自动关闭；
-- **测试账号**：见 [`mock/README.md`](mock/README.md)（含 31 个校园 Mock 账号与登录对照表）。
+- **测试账号**：见 [`mock/README.md`](mock/README.md)（含 56 个校园 Mock 账号与登录对照表）。
 
 ```bash
 # 导入校园 Mock 数据（幂等；--reset 先清空用户与知识库）
@@ -139,6 +139,8 @@ else/                       暂存区：暂时无法归类的文件
 | [`docs/evaluation/BASELINE.md`](docs/evaluation/BASELINE.md) | 业务层基线（修复前后对比 + 泛化验证） |
 | [`docs/evaluation/T2RANKING_REPORT.md`](docs/evaluation/T2RANKING_REPORT.md) | 公开集报告（分层结果、失败分析） |
 | [`mock/README.md`](mock/README.md) | **测试账号与登录对照表** |
+| [`docs/history/整理报告-school-kb-1206.md`](docs/history/整理报告-school-kb-1206.md) | **整理/清理/瘦身报告**（前后对比、AI 可维护性、验证步骤） |
+| [`docs/history/修改记录.md`](docs/history/修改记录.md) | 全部版本变更 |
 | [`else/README.md`](else/README.md) | 暂存区约定 |
 
 ---
