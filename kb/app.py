@@ -31,7 +31,7 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
-        from kb.knowledge.jobs import resume_pending_index_jobs
+        from kb.knowledge.ingest.jobs import resume_pending_index_jobs
 
         resume_pending_index_jobs(services)
         logger.info("school-kb ready on %s:%s", config.host, config.port)

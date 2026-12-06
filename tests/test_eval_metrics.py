@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from kb.knowledge.eval_metrics import aggregate, load_cases, parse_citations, score_case
+from kb.knowledge.evaluation.metrics import aggregate, load_cases, parse_citations, score_case
 
 ROOT = Path(__file__).resolve().parent.parent
 EVAL_FILE = ROOT / "eval" / "campus_eval.jsonl"

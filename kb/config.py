@@ -85,7 +85,7 @@ class AppConfig:
     # Absolute cosine floor for the vector path. A hit below it is not
     # evidence the base covers the question, so an unanswerable query returns
     # no context instead of the least-unrelated passages. Tune per embedding
-    # model (see eval/BASELINE.md); 0 disables the floor.
+    # model (see docs/evaluation/BASELINE.md); 0 disables the floor.
     retrieval_min_similarity: float = 0.58
     # Per-hit floor applied only after a base clears ``retrieval_min_similarity``.
     # A multi-topic question dilutes the second topic (cosine ~0.50), so once a

@@ -5,7 +5,7 @@ The public set follows the same case shape as ``eval/campus_eval.jsonl`` so
 becomes one document, and the query's relevant passages become ``expect``
 entries.
 
-Inputs (see ``eval/README.md``)::
+Inputs (see ``docs/evaluation/README.md``)::
 
     data/t2ranking/corpus.parquet     id, text   (C-MTEB/T2Retrieval)
     data/t2ranking/qrels.dev.tsv      qid, pid   (THUIR retrieval qrels)

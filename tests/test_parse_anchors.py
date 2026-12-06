@@ -7,8 +7,8 @@ pointed at the title instead of the section that answered the question.
 
 from __future__ import annotations
 
-from kb.knowledge.chunk import chunk_pages
-from kb.knowledge.parse import Page, _markdown_pages
+from kb.knowledge.ingest.chunk import chunk_pages
+from kb.knowledge.ingest.parse import Page, _markdown_pages
 
 
 class TestMarkdownTitleHandling:

@@ -1,6 +1,6 @@
 """MCP Streamable-HTTP endpoint exposing knowledge retrieval to agent platforms.
 
-Protocol handling lives in `kb.knowledge.mcp_gateway`; callers authenticate
+Protocol handling lives in `kb.knowledge.mcp.gateway`; callers authenticate
 with a service-issued API key bound to a school/department scope.
 """
 
@@ -17,8 +17,8 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from kb.auth.scope import resolve_key_scope
 from kb.auth.deps import ServicesDep
 from kb.errors import ErrorCode, KbError
-from kb.knowledge.mcp_gateway import handle_knowledge_mcp
-from kb.knowledge.tools import KnowledgeToolServices
+from kb.knowledge.mcp.gateway import handle_knowledge_mcp
+from kb.knowledge.mcp.tools import KnowledgeToolServices
 
 logger = logging.getLogger(__name__)
 

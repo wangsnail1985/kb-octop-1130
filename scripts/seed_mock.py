@@ -6,7 +6,8 @@ Dataset layout (``mock/campus_mock.json``):
     ``sadmin01``..``sadmin05`` (role=school_admin)
   - 5 departments per school (25 total), each with a department admin
     display name ``padmin01``..``padmin05`` (unique login sub ``s01_padmin01``..``s05_padmin05``,
-    role=dept_admin)
+    role=dept_admin) and one read-only consumer
+    ``user01``..``user05`` (login sub ``s01_user01``..``s05_user05``, role=dept_user)
   - 5 knowledge bases per department: ``kb01``..``kb05`` (125 total, scope=department)
 
 Usage:
@@ -112,6 +113,22 @@ def build_campus_mock_data() -> dict[str, Any]:
                 }
             )
 
+            # One read-only consumer per department, so the ``dept_user``
+            # permission branch can be exercised without hand-editing claims.
+            # Same ``sXX_`` prefix rule as the department admins.
+            user_label = f"user{d_idx:02d}"
+            user_sub = f"s{s_idx:02d}_{user_label}"
+            users.append(
+                {
+                    "sub": user_sub,
+                    "name": user_label,
+                    "role": "dept_user",
+                    "school_id": school_id,
+                    "school_name": school_name,
+                    "departments": [dept_entry],
+                }
+            )
+
             dept_kb_names: list[str] = []
             for k_idx in range(1, 6):
                 kb_name = f"kb{k_idx:02d}"
@@ -136,6 +153,8 @@ def build_campus_mock_data() -> dict[str, Any]:
                     "name": dept_name,
                     "admin_sub": padmin_sub,
                     "admin_name": padmin_label,
+                    "readonly_sub": user_sub,
+                    "readonly_name": user_label,
                     "knowledge_bases": dept_kb_names,
                 }
             )
@@ -160,7 +179,8 @@ def build_campus_mock_data() -> dict[str, Any]:
             "total_knowledge_bases": len(knowledge_bases),
             "note": (
                 "由于 users.sub 全局唯一，5 所学校的部门管理员登录账号(sub)为 "
-                "s01_padmin01..s05_padmin05，显示姓名均为 padmin01..padmin05。"
+                "s01_padmin01..s05_padmin05，显示姓名均为 padmin01..padmin05；"
+                "部门只读用户登录账号为 s01_user01..s05_user05，显示姓名 user01..user05。"
             ),
         },
         "schools": schools,

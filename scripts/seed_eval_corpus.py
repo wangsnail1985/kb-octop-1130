@@ -75,7 +75,7 @@ def _ensure_base(services, user, name: str, max_documents: int) -> str:
 async def _seed(args: argparse.Namespace) -> int:
     from kb.config import load_config
     from kb.db.services import build_services
-    from kb.knowledge.jobs import enqueue_index_document, index_documents_batch
+    from kb.knowledge.ingest.jobs import enqueue_index_document, index_documents_batch
     from kb.knowledge.service import KnowledgeService
 
     corpus_dir = Path(args.corpus_dir) if args.corpus_dir else CORPUS_DIR
@@ -94,7 +94,7 @@ async def _seed(args: argparse.Namespace) -> int:
         # and races the uploads that follow, leaving rows behind and tripping
         # the (kb_id, path) unique constraint. The sidecar index is one file
         # per base, so removing it resets the vector store in one step.
-        from kb.knowledge.plane import open_knowledge_index
+        from kb.knowledge.retrieval.backend import open_knowledge_index
 
         documents = services.knowledge_repo.list_documents(kb_id)
         for document in documents:

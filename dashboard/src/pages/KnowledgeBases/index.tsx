@@ -23,13 +23,11 @@ import {
   Segmented,
   Select,
   Spin,
-  Switch,
   Tag,
   Tooltip,
   Tree,
   Typography,
 } from "antd";
-import type { TreeDataNode } from "antd";
 import type { InputRef } from "antd/es/input";
 import { ResizableTable } from "@/components/ResizableTable";
 import {
@@ -67,22 +65,18 @@ import {
   X,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import cx from "classnames";
 
 import { orgApi, type OrgSchool, type OrgDepartment } from "../../api/modules/org";
 import { useCurrentUser } from "../../hooks/useCurrentUser";
 import { userCan } from "../../utils/permissions";
-import type { SessionUser } from "../../api/modules/auth";
 import {
   DEFAULT_KNOWLEDGE_LIMITS,
   knowledgeBasesApi,
   type KnowledgeBase,
   type KnowledgeCapability,
-  type KnowledgeRerankOptions,
   type KnowledgeDocument,
-  type KnowledgeGraphOptions,
-  type KnowledgeOnnxModel,
 } from "../../api/modules/knowledgeBases";
 import {
   isUploadedAvatarUrl,
@@ -108,8 +102,7 @@ import { saveBlobAsFile } from "../../utils/saveBlobAsFile";
 import { createDetailRequestGate } from "../../utils/detailRequestGate";
 import { getDocKind, type DocKind } from "../../utils/docKind";
 import { isImeComposing } from "../../utils/ime";
-import { formatBytes, formatSizeGb } from "../../utils/embeddingDownload";
-import { fileTreeIconSpec } from "../../utils/fileTreeIcon";
+import { formatBytes } from "../../utils/embeddingDownload";
 import { formatServerDateTime } from "../../utils/formatMessageTime";
 import { stripFrontmatter } from "../../utils/markdown";
 import {
@@ -138,6 +131,21 @@ import {
   knowledgeDocumentCap,
 } from "./knowledgeLimits";
 import {
+  BASE_DOCUMENT_TYPES,
+  DOCS_VIEW_STORAGE_KEY,
+  DocumentFormatIcon,
+  OCR_DOCUMENT_TYPES,
+  canManageKnowledgeBase,
+  documentStatusColor,
+  fileExtensionLabel,
+  fileMatchesAccept,
+  formatKnowledgeOwner,
+  isKnowledgeOwner,
+  loadDocsViewMode,
+  type DocTreeNode,
+  type MoveTreeNode,
+} from "./baseHelpers";
+import {
   canDownloadKnowledgeOriginal,
   canPreviewKnowledgeDocument,
   canRichPreviewKnowledgeDocument,
@@ -147,6 +155,7 @@ import {
 import TextDocumentEditorModal, {
   type TextDocumentFormat,
 } from "./TextDocumentEditorModal";
+import FeatureSettingsDrawer from "./FeatureSettingsDrawer";
 import KnowledgeGraphModal from "./KnowledgeGraphModal";
 import styles from "./index.module.less";
 
@@ -158,124 +167,9 @@ type BaseFormValues = {
   max_documents?: number;
 };
 
-type DocsViewMode = "card" | "table";
-const DOCS_VIEW_STORAGE_KEY = "school-kb:knowledge-bases-docs-view";
-
-const BASE_DOCUMENT_TYPES =
-  ".md,.markdown,.txt,.rst,.html,.htm,.json,.jsonl,.yaml,.yml,.csv,.tsv,.pdf,.doc,.wps,.docx,.pptx,.xls,.xlsx,.xlsm";
-const OCR_DOCUMENT_TYPES = ".png,.jpg,.jpeg,.webp";
-
-function loadDocsViewMode(): DocsViewMode {
-  const stored = localStorage.getItem(DOCS_VIEW_STORAGE_KEY);
-  return stored === "table" ? "table" : "card";
-}
-
-function documentStatusColor(status: KnowledgeDocument["status"]) {
-  if (status === "ready") return "success";
-  if (status === "failed") return "error";
-  if (status === "processing") return "processing";
-  return "default";
-}
-
-function fileExtensionLabel(filename: string): string {
-  const ext = filename.includes(".")
-    ? filename.slice(filename.lastIndexOf(".") + 1)
-    : "";
-  return ext.trim().toUpperCase().slice(0, 5);
-}
-
-/** Match ``<input accept>`` extension tokens (e.g. ``.pdf,.docx``). */
-function fileMatchesAccept(file: File, acceptCsv: string): boolean {
-  const tokens = acceptCsv
-    .split(",")
-    .map((token) => token.trim().toLowerCase())
-    .filter(Boolean);
-  if (tokens.length === 0) return true;
-  const name = file.name.toLowerCase();
-  return tokens.some((token) =>
-    token.startsWith(".") ? name.endsWith(token) : false,
-  );
-}
-
-function canManageKnowledgeBase(
-  base: Pick<KnowledgeBase, "owner_user_id" | "scope" | "school_id" | "department_id">,
-  user: SessionUser | null,
-): boolean {
-  if (!user) return false;
-  if (user.role === "system_admin") return true;
-  if (base.owner_user_id === user.id) return true;
-  if (
-    user.role === "school_admin" &&
-    base.scope === "school" &&
-    base.school_id &&
-    base.school_id === user.school_id
-  ) {
-    return true;
-  }
-  if (
-    user.role === "dept_admin" &&
-    base.scope === "department" &&
-    base.department_id &&
-    (user.departments ?? []).some((d) => d.dept_id === base.department_id)
-  ) {
-    return true;
-  }
-  return false;
-}
-
-function isKnowledgeOwner(
-  base: Pick<KnowledgeBase, "owner_user_id">,
-  user: SessionUser | null,
-): boolean {
-  return Boolean(user && base.owner_user_id === user.id);
-}
-
-function formatKnowledgeOwner(
-  base: Pick<
-    KnowledgeBase,
-    "owner_display_name" | "owner_username" | "owner_user_id"
-  >,
-): string {
-  const displayName = base.owner_display_name?.trim() || "";
-  const username = base.owner_username?.trim() || "";
-  return displayName || username || String(base.owner_user_id);
-}
-
-const FOLDER_ICON_COLOR = "#d97706";
-
-type DocTreeNode = TreeDataNode & { path: string; isDir: boolean };
-type MoveTreeNode = TreeDataNode & { kbId: string; path: string };
-
-function DocumentFormatIcon({
-  filename,
-  size = 14,
-  className,
-  isDir = false,
-}: {
-  filename: string;
-  size?: number;
-  className?: string;
-  isDir?: boolean;
-}) {
-  const { Icon, color } = isDir
-    ? { Icon: Folder, color: FOLDER_ICON_COLOR }
-    : fileTreeIconSpec(filename);
-  return (
-    <span
-      className={className ?? styles.docFormatIcon}
-      style={{ color, background: `${color}14` }}
-      aria-hidden
-    >
-      <Icon size={size} strokeWidth={2} />
-    </span>
-  );
-}
-
-
 export default function KnowledgeBasesPage() {
   const { t } = useTranslation();
   const { modal, message } = App.useApp();
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const deepLinkConsumedRef = useRef<string | null>(null);
   const isMobile = useIsMobile();
@@ -344,20 +238,6 @@ export default function KnowledgeBasesPage() {
   const [capability, setCapability] = useState<KnowledgeCapability | null>(
     null,
   );
-  const [catalog, setCatalog] = useState<KnowledgeOnnxModel[]>([]);
-  const [onnxDownloading, setOnnxDownloading] = useState(false);
-  const [downloadProgressOpen, setDownloadProgressOpen] = useState(false);
-  const [downloadProgress, setDownloadProgress] = useState(0);
-  const [downloadProgressLabel, setDownloadProgressLabel] = useState("");
-  const [downloadProgressModel, setDownloadProgressModel] = useState("");
-  const onnxDownloadTimer = useRef<ReturnType<typeof setInterval> | null>(null);
-  const [remoteProviders, setRemoteProviders] = useState<
-    {
-      provider_id: string;
-      provider_name: string;
-      models: { id: string; name: string }[];
-    }[]
-  >([]);
   const [loading, setLoading] = useState(true);
   const [detailLoading, setDetailLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -365,45 +245,7 @@ export default function KnowledgeBasesPage() {
   const [baseDrawerOpen, setBaseDrawerOpen] = useState(false);
   const [editingBaseId, setEditingBaseId] = useState<string | null>(null);
   const [featureModalOpen, setFeatureModalOpen] = useState(false);
-  const [featureEnabledDraft, setFeatureEnabledDraft] = useState(false);
-  const [featureSaving, setFeatureSaving] = useState(false);
-  const [featureModel, setFeatureModel] = useState<string>();
-  // 独立服务仅支持远程嵌入;本地区块保留状态但不再渲染入口。
-  const [featureBackend, setFeatureBackend] = useState<"onnx" | "remote">(
-    "remote",
-  );
-  const [featureProviderId, setFeatureProviderId] = useState<string>();
-  const [featureOptionsLoading, setFeatureOptionsLoading] = useState(false);
-  const [ocrEnabledDraft, setOcrEnabledDraft] = useState(false);
-  const [ocrBackend, setOcrBackend] = useState<"onnx" | "remote">("remote");
-  const [ocrModel, setOcrModel] = useState<string>();
-  const [ocrProviderId, setOcrProviderId] = useState<string>();
-  const [graphEnabledDraft, setGraphEnabledDraft] = useState(false);
-  const [graphProviderId, setGraphProviderId] = useState<string>();
-  const [graphModel, setGraphModel] = useState<string>();
-  const [graphProviders, setGraphProviders] = useState<
-    KnowledgeGraphOptions["remote"]
-  >([]);
-  const [pageindexLlmProviderId, setPageindexLlmProviderId] =
-    useState<string>();
-  const [pageindexLlmModel, setPageindexLlmModel] = useState<string>();
   const [graphOpen, setGraphOpen] = useState(false);
-  const [ocrRemoteProviders, setOcrRemoteProviders] = useState<
-    {
-      provider_id: string;
-      provider_name: string;
-      models: { id: string; name: string }[];
-    }[]
-  >([]);
-  const [rerankEnabledDraft, setRerankEnabledDraft] = useState(false);
-  const [rerankProviderId, setRerankProviderId] = useState<string>();
-  const [rerankModel, setRerankModel] = useState<string>();
-  const [rerankProviders, setRerankProviders] = useState<
-    KnowledgeRerankOptions["providers"]
-  >([]);
-  const [onnxExpanded, setOnnxExpanded] = useState(false);
-  const [onnxExpanding, setOnnxExpanding] = useState(false);
-  const onnxExpandedRef = useRef(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewFilename, setPreviewFilename] = useState("");
@@ -927,182 +769,13 @@ export default function KnowledgeBasesPage() {
 
   const loadCapability = useCallback(async () => {
     try {
-      const nextCapability = await knowledgeBasesApi.getCapability();
-      setCapability(nextCapability);
-      setFeatureModel(nextCapability.selected_model || undefined);
-      setFeatureBackend(nextCapability.backend);
-      setFeatureProviderId(nextCapability.provider_id || undefined);
-      setFeatureEnabledDraft(Boolean(nextCapability.feature_enabled));
-      setOcrEnabledDraft(Boolean(nextCapability.ocr?.enabled));
-      setOcrBackend(nextCapability.ocr?.backend ?? "remote");
-      setOcrModel(nextCapability.ocr?.model || "");
-      setOcrProviderId(nextCapability.ocr?.provider_id || undefined);
-      setRerankEnabledDraft(Boolean(nextCapability.rerank?.enabled));
-      setRerankProviderId(nextCapability.rerank?.provider_id || undefined);
-      setRerankModel(nextCapability.rerank?.model || undefined);
-    } catch (error) {
-      message.error(apiErrorMessage(error, t("knowledgeBases.loadFailed"), t));
-    }
-  }, [t]);
-
-  const loadEmbeddingOptions = useCallback(
-    async (allOnnx = false) => {
-      if (allOnnx) {
-        setOnnxExpanding(true);
-      } else {
-        setFeatureOptionsLoading(true);
-      }
-      try {
-        const options = await knowledgeBasesApi.getEmbeddingOptions({
-          allOnnx,
-        });
-        setCatalog(options.onnx);
-        setRemoteProviders(options.remote);
-        if (allOnnx) {
-          onnxExpandedRef.current = true;
-          setOnnxExpanded(true);
-        }
-        return options;
-      } catch (error) {
-        message.error(
-          apiErrorMessage(error, t("knowledgeBases.loadFailed"), t),
-        );
-        return undefined;
-      } finally {
-        setFeatureOptionsLoading(false);
-        setOnnxExpanding(false);
-      }
-    },
-    [t],
-  );
-
-  const loadOcrOptions = useCallback(async () => {
-    try {
-      const options = await knowledgeBasesApi.getOcrOptions();
-      setOcrRemoteProviders(options.remote);
-      return options;
-    } catch (error) {
-      message.error(apiErrorMessage(error, t("knowledgeBases.loadFailed"), t));
-      return undefined;
-    }
-  }, [t]);
-
-  const loadRerankOptions = useCallback(async () => {
-    try {
-      const options = await knowledgeBasesApi.getRerankOptions();
-      setRerankProviders(options.providers);
-    } catch (error) {
-      message.error(apiErrorMessage(error, t("knowledgeBases.loadFailed"), t));
-    }
-  }, [t]);
-
-  const loadGraphOptions = useCallback(async () => {
-    try {
-      const options = await knowledgeBasesApi.getGraphOptions();
-      setGraphProviders(options.remote);
+      // The settings drawer keeps its own drafts; the page only needs the
+      // live capability (usable flag, limits, per-feature availability).
+      setCapability(await knowledgeBasesApi.getCapability());
     } catch (error) {
       message.error(apiErrorMessage(error, t("knowledgeBases.loadFailed"), t));
     }
   }, [message, t]);
-
-  const stopOnnxDownloadWatch = useCallback(() => {
-    if (onnxDownloadTimer.current) {
-      clearInterval(onnxDownloadTimer.current);
-      onnxDownloadTimer.current = null;
-    }
-  }, []);
-
-  const applyOnnxDownloadProgress = useCallback(
-    (modelId: string, status: string, progress: number) => {
-      const pct = Math.max(0, Math.min(100, Math.round((progress || 0) * 100)));
-      setDownloadProgress(pct);
-      if (status === "loading") {
-        setDownloadProgressLabel(
-          t("models.onnxDownloadLoading", { model: modelId }),
-        );
-      } else if (status === "downloading") {
-        setDownloadProgressLabel(
-          t("models.onnxDownloading", { model: modelId }),
-        );
-      } else {
-        setDownloadProgressLabel(t("models.localDownloadPreparing"));
-      }
-    },
-    [t],
-  );
-
-  const finishOnnxDownload = useCallback(
-    async (modelId: string, status: string, error?: string | null) => {
-      stopOnnxDownloadWatch();
-      setOnnxDownloading(false);
-      setDownloadProgressOpen(false);
-      await loadEmbeddingOptions(onnxExpandedRef.current);
-      if (status === "done") {
-        try {
-          await knowledgeBasesApi.activateOnnx(modelId);
-          message.success(t("knowledgeBases.onnxServiceEnabled"));
-        } catch (activateError) {
-          message.success(t("models.onnxDownloadDone", { model: modelId }));
-          message.warning(
-            apiErrorMessage(
-              activateError,
-              t("knowledgeBases.featureSaveFailed"),
-              t,
-            ),
-          );
-        }
-        return;
-      }
-      message.error(error || t("models.onnxDownloadFailed"));
-    },
-    [loadEmbeddingOptions, stopOnnxDownloadWatch, t],
-  );
-
-  const watchOnnxDownloadStatus = useCallback(
-    (modelId: string) => {
-      stopOnnxDownloadWatch();
-      let inFlight = false;
-      let stopped = false;
-      const tick = async () => {
-        if (inFlight || stopped) return;
-        inFlight = true;
-        try {
-          const state = await knowledgeBasesApi.getOnnxDownloadStatus();
-          applyOnnxDownloadProgress(
-            state.model_name || modelId,
-            state.status,
-            state.progress,
-          );
-          if (state.status === "done" || state.status === "failed") {
-            stopped = true;
-            stopOnnxDownloadWatch();
-            await finishOnnxDownload(
-              state.model_name || modelId,
-              state.status,
-              state.error,
-            );
-          }
-        } catch (error) {
-          stopped = true;
-          stopOnnxDownloadWatch();
-          await finishOnnxDownload(
-            modelId,
-            "failed",
-            error instanceof Error ? error.message : String(error),
-          );
-        } finally {
-          inFlight = false;
-        }
-      };
-      onnxDownloadTimer.current = setInterval(() => {
-        void tick();
-      }, 500);
-      void tick();
-    },
-    [applyOnnxDownloadProgress, finishOnnxDownload, stopOnnxDownloadWatch],
-  );
-
-  useEffect(() => () => stopOnnxDownloadWatch(), [stopOnnxDownloadWatch]);
 
   const loadDetail = useCallback(
     async (id: string, options?: { silent?: boolean }) => {
@@ -1326,193 +999,6 @@ export default function KnowledgeBasesPage() {
     });
   };
 
-  const saveFeature = async (confirmed = false) => {
-    if (!featureEnabledDraft) {
-      setFeatureSaving(true);
-      try {
-        setCapability(await knowledgeBasesApi.setFeature({ enabled: false }));
-        setFeatureModalOpen(false);
-        message.success(t("knowledgeBases.featureDisabled"));
-      } catch (error) {
-        message.error(
-          apiErrorMessage(error, t("knowledgeBases.featureSaveFailed"), t),
-        );
-      } finally {
-        setFeatureSaving(false);
-      }
-      return;
-    }
-    if (!featureModel || (featureBackend === "remote" && !featureProviderId)) {
-      return;
-    }
-    if (
-      ocrEnabledDraft &&
-      ocrBackend === "remote" &&
-      (!ocrProviderId || !ocrModel)
-    ) {
-      return;
-    }
-    if (rerankEnabledDraft && (!rerankProviderId || !rerankModel)) {
-      return;
-    }
-    if (graphEnabledDraft && (!graphProviderId || !graphModel)) {
-      return;
-    }
-    if (pageindexLlmProviderId && !pageindexLlmModel) {
-      return;
-    }
-    if (
-      featureBackend === "onnx" &&
-      !catalog.find((model) => model.id === featureModel)?.downloaded
-    ) {
-      message.warning(t("knowledgeBases.downloadNeedModel"));
-      return;
-    }
-    if (
-      !confirmed &&
-      capability?.feature_enabled &&
-      (capability.backend !== featureBackend ||
-        capability.selected_model !== featureModel ||
-        capability.provider_id !==
-          (featureBackend === "remote" ? featureProviderId : "") ||
-        capability.ocr?.enabled !== ocrEnabledDraft ||
-        capability.ocr?.backend !== ocrBackend ||
-        (ocrEnabledDraft &&
-          ocrBackend === "remote" &&
-          (capability.ocr?.model !== ocrModel ||
-            capability.ocr?.provider_id !== ocrProviderId)))
-    ) {
-      modal.confirm({
-        title: t("knowledgeBases.rebuildConfirmTitle"),
-        content: t("knowledgeBases.rebuildConfirmDescription"),
-        okText: t("common.confirm"),
-        cancelText: t("common.cancel"),
-        onOk: () => void saveFeature(true),
-      });
-      return;
-    }
-    setFeatureSaving(true);
-    try {
-      const next = await knowledgeBasesApi.setFeature({
-        enabled: true,
-        backend: featureBackend,
-        model: featureModel,
-        provider_id: featureBackend === "remote" ? featureProviderId : "",
-        ocr_enabled: ocrEnabledDraft,
-        ocr_backend: ocrBackend,
-        ocr_model: ocrBackend === "remote" ? ocrModel : "rapidocr",
-        ocr_provider_id: ocrBackend === "remote" ? ocrProviderId : "",
-        rerank_enabled: rerankEnabledDraft,
-        rerank_provider_id: rerankProviderId ?? "",
-        rerank_model: rerankModel ?? "",
-        graph_enabled: graphEnabledDraft,
-        graph_provider_id: graphProviderId ?? "",
-        graph_model: graphModel ?? "",
-        pageindex_llm_provider_id: pageindexLlmProviderId ?? "",
-        pageindex_llm_model: pageindexLlmModel ?? "",
-      });
-      setCapability(next);
-      setFeatureModalOpen(false);
-      message.success(t("knowledgeBases.featureEnabled"));
-    } catch (error) {
-      message.error(
-        apiErrorMessage(error, t("knowledgeBases.featureSaveFailed"), t),
-      );
-    } finally {
-      setFeatureSaving(false);
-    }
-  };
-
-  const openSettings = () => {
-    const selectedModel = capability?.selected_model || undefined;
-    const selectedBackend = capability?.backend ?? "onnx";
-    onnxExpandedRef.current = false;
-    setOnnxExpanded(false);
-    setFeatureEnabledDraft(Boolean(capability?.feature_enabled));
-    setFeatureBackend(selectedBackend);
-    setFeatureModel(selectedModel);
-    setFeatureProviderId(capability?.provider_id || undefined);
-    setOcrEnabledDraft(Boolean(capability?.ocr?.enabled));
-    setOcrBackend(capability?.ocr?.backend ?? "onnx");
-    setOcrModel(capability?.ocr?.model || "rapidocr");
-    setOcrProviderId(capability?.ocr?.provider_id || undefined);
-    setRerankEnabledDraft(Boolean(capability?.rerank?.enabled));
-    setRerankProviderId(capability?.rerank?.provider_id || undefined);
-    setRerankModel(capability?.rerank?.model || undefined);
-    setGraphEnabledDraft(Boolean(capability?.graph?.enabled));
-    setGraphProviderId(capability?.graph?.provider_id || undefined);
-    setGraphModel(capability?.graph?.model || undefined);
-    setPageindexLlmProviderId(
-      capability?.pageindex_llm?.provider_id || undefined,
-    );
-    setPageindexLlmModel(capability?.pageindex_llm?.model || undefined);
-    setFeatureModalOpen(true);
-    void (async () => {
-      const options = await loadEmbeddingOptions(false);
-      const selectedInCatalog = Boolean(
-        selectedModel &&
-          options?.onnx.some((model) => model.id === selectedModel),
-      );
-      if (selectedBackend === "onnx" && selectedModel && !selectedInCatalog) {
-        await loadEmbeddingOptions(true);
-      }
-    })();
-    void loadOcrOptions();
-    void loadRerankOptions();
-    void loadGraphOptions();
-    void knowledgeBasesApi.getOnnxDownloadStatus().then((state) => {
-      if (state.status === "downloading" || state.status === "loading") {
-        const modelId = state.model_name;
-        setOnnxDownloading(true);
-        setDownloadProgressModel(modelId);
-        setDownloadProgressOpen(true);
-        applyOnnxDownloadProgress(modelId, state.status, state.progress);
-        watchOnnxDownloadStatus(modelId);
-      }
-    });
-  };
-
-  const startOnnxDownload = async (modelId: string) => {
-    const selected = catalog.find((model) => model.id === modelId);
-    const size = formatSizeGb(selected?.size_gb);
-    modal.confirm({
-      title: t("models.localDownloadConfirmTitle"),
-      content: t("models.localDownloadConfirmOnnx", {
-        name: modelId,
-        size: size || t("knowledgeBases.sizeUnknown"),
-      }),
-      okText: t("knowledgeBases.downloadModel"),
-      cancelText: t("common.cancel"),
-      // Return void so antd closes this confirm immediately. An async onOk
-      // stays open (OK button loading) until downloadOnnx settles, and
-      // modal.confirm is pinned at z-index 2000, above the progress dialog.
-      onOk: () => {
-        setOnnxDownloading(true);
-        setDownloadProgressModel(modelId);
-        setDownloadProgress(0);
-        setDownloadProgressLabel(t("models.localDownloadPreparing"));
-        setDownloadProgressOpen(true);
-        void knowledgeBasesApi.downloadOnnx(modelId).then(
-          () => {
-            watchOnnxDownloadStatus(modelId);
-          },
-          (error: unknown) => {
-            setOnnxDownloading(false);
-            setDownloadProgressOpen(false);
-            message.error(
-              apiErrorMessage(error, t("models.onnxDownloadFailed"), t),
-            );
-          },
-        );
-      },
-    });
-  };
-
-  const dismissDownloadProgressToBackground = () => {
-    setDownloadProgressOpen(false);
-    message.info(t("models.localDownloadBackground"));
-  };
-
   const uploadDocuments = async (files: FileList | File[] | null) => {
     if (!selected || !files || !usable || isAtDocumentLimit) return;
     if (uploadInFlightRef.current) return;
@@ -1604,6 +1090,9 @@ export default function KnowledgeBasesPage() {
   const uploadBusy = uploadState !== null;
   const canDropUpload =
     canWriteSelected && usable && !isAtDocumentLimit && !uploadBusy;
+
+  // The settings drawer seeds its own drafts from `capability` when opened.
+  const openSettings = () => setFeatureModalOpen(true);
 
   const resetDragActive = () => {
     dragDepthRef.current = 0;
@@ -3951,501 +3440,12 @@ export default function KnowledgeBasesPage() {
         </Form>
       </Drawer>
 
-      <Drawer
-        title={t("knowledgeBases.settingsTitle")}
-        placement="right"
-        width={isMobile ? "100%" : 520}
-        // Below antd's default dialog layer (1000) so confirm/progress modals
-        // opened from inside this drawer always stack above it.
-        zIndex={990}
+      <FeatureSettingsDrawer
         open={featureModalOpen}
+        capability={capability}
         onClose={() => setFeatureModalOpen(false)}
-        destroyOnHidden
-        footer={
-          <div className={styles.drawerFooter}>
-            <Button onClick={() => setFeatureModalOpen(false)}>
-              {t("common.cancel")}
-            </Button>
-            <Button
-              type="primary"
-              loading={featureSaving}
-              disabled={
-                featureEnabledDraft
-                  ? !featureModel ||
-                    (featureBackend === "remote" && !featureProviderId) ||
-                    (ocrEnabledDraft &&
-                      ocrBackend === "remote" &&
-                      (!ocrProviderId || !ocrModel)) ||
-                    (rerankEnabledDraft &&
-                      (!rerankProviderId || !rerankModel)) ||
-                    (featureBackend === "onnx" &&
-                      !catalog.find((model) => model.id === featureModel)
-                        ?.downloaded) ||
-                    featureOptionsLoading ||
-                    onnxDownloading
-                  : false
-              }
-              onClick={() => void saveFeature()}
-            >
-              {t("common.save")}
-            </Button>
-          </div>
-        }
-      >
-        <div className={styles.formOptions}>
-          <div className={styles.formOptionRow}>
-            <div className={styles.formOptionCopy}>
-              <span className={styles.switchLabel}>
-                {t("knowledgeBases.settingsOpen")}
-              </span>
-              <span className={styles.formOptionHint}>
-                {t("knowledgeBases.settingsLead")}
-              </span>
-            </div>
-            <Switch
-              size="small"
-              checked={featureEnabledDraft}
-              onChange={setFeatureEnabledDraft}
-            />
-          </div>
-        </div>
-
-        {featureEnabledDraft ? (
-          <Spin spinning={featureOptionsLoading}>
-            <div className={styles.settingsBody}>
-              <div className={styles.settingsFieldLabel}>
-                {t("knowledgeBases.selectModel")}
-              </div>
-              <Radio.Group
-                className={styles.featureBackend}
-                value={featureBackend}
-                onChange={(event) => {
-                  setFeatureBackend(event.target.value);
-                  setFeatureModel(undefined);
-                }}
-              >
-                <Radio value="remote">
-                  {t("knowledgeBases.remoteEmbedding")}
-                </Radio>
-              </Radio.Group>
-              {featureBackend === "remote" ? (
-                <div className={styles.featureFields}>
-                  <Select
-                    value={featureProviderId}
-                    onChange={(id) => {
-                      setFeatureProviderId(id);
-                      setFeatureModel(undefined);
-                    }}
-                    placeholder={t("knowledgeBases.selectProvider")}
-                    options={remoteProviders.map((provider) => ({
-                      value: provider.provider_id,
-                      label: provider.provider_name,
-                    }))}
-                    notFoundContent={t("knowledgeBases.noProviders")}
-                  />
-                  <div className={styles.onnxModelList}>
-                    {(
-                      remoteProviders.find(
-                        (provider) =>
-                          provider.provider_id === featureProviderId,
-                      )?.models ?? []
-                    ).map((model) => {
-                      const selected = featureModel === model.id;
-                      return (
-                        <button
-                          key={model.id}
-                          type="button"
-                          className={cx(
-                            styles.onnxModelItem,
-                            selected && styles.onnxModelItemActive,
-                          )}
-                          onClick={() => setFeatureModel(model.id)}
-                        >
-                          <span className={styles.onnxModelName}>
-                            {model.name}
-                          </span>
-                        </button>
-                      );
-                    })}
-                    {featureProviderId &&
-                    (remoteProviders.find(
-                      (provider) => provider.provider_id === featureProviderId,
-                    )?.models.length ?? 0) === 0 ? (
-                      <span className={styles.settingsHint}>
-                        {t("knowledgeBases.noModels")}
-                      </span>
-                    ) : null}
-                  </div>
-                </div>
-              ) : (
-                <div className={styles.onnxModelList}>
-                  {catalog.map((model) => {
-                    const selected = featureModel === model.id;
-                    const size = formatSizeGb(model.size_gb);
-                    const downloading =
-                      onnxDownloading && downloadProgressModel === model.id;
-                    return (
-                      <div
-                        key={model.id}
-                        className={cx(
-                          styles.onnxModelItem,
-                          selected && styles.onnxModelItemActive,
-                        )}
-                        onClick={() => setFeatureModel(model.id)}
-                        onKeyDown={(event) => {
-                          if (event.key === "Enter" || event.key === " ") {
-                            event.preventDefault();
-                            setFeatureModel(model.id);
-                          }
-                        }}
-                        role="button"
-                        tabIndex={0}
-                      >
-                        <div className={styles.onnxModelInfo}>
-                          <span className={styles.onnxModelName}>
-                            {model.name}
-                          </span>
-                          <span className={styles.onnxModelMeta}>
-                            {model.recommended
-                              ? t("knowledgeBases.recommended")
-                              : null}
-                            {model.recommended ? " · " : null}
-                            {size
-                              ? t("knowledgeBases.approxSize", { size })
-                              : t("knowledgeBases.sizeUnknown")}
-                            {model.downloaded
-                              ? null
-                              : ` · ${t("knowledgeBases.notDownloaded")}`}
-                          </span>
-                        </div>
-                        {model.downloaded ? null : (
-                          <Button
-                            size="small"
-                            icon={<Download size={14} />}
-                            loading={downloading}
-                            disabled={onnxDownloading && !downloading}
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              setFeatureModel(model.id);
-                              void startOnnxDownload(model.id);
-                            }}
-                          >
-                            {t("knowledgeBases.downloadModel")}
-                          </Button>
-                        )}
-                      </div>
-                    );
-                  })}
-                  {catalog.length === 0 ? (
-                    <span className={styles.settingsHint}>
-                      {t("knowledgeBases.noModels")}
-                    </span>
-                  ) : null}
-                  {catalog.length > 0 && !onnxExpanded ? (
-                    <Button
-                      type="link"
-                      loading={onnxExpanding}
-                      className={styles.showMoreOnnx}
-                      onClick={() => void loadEmbeddingOptions(true)}
-                    >
-                      {t("knowledgeBases.showMoreOnnx")}
-                    </Button>
-                  ) : null}
-                </div>
-              )}
-              <span className={styles.settingsHint}>
-                {t("knowledgeBases.enableDescription")}
-              </span>
-              <Typography.Link onClick={() => navigate("/admin/models")}>
-                {t("knowledgeBases.manageModels")}
-              </Typography.Link>
-              <div className={styles.ocrSettings}>
-                <div className={styles.formOptions}>
-                  <div className={styles.formOptionRow}>
-                    <div className={styles.formOptionCopy}>
-                      <span className={styles.switchLabel}>
-                        {t("knowledgeBases.ocrTitle")}
-                      </span>
-                      <span className={styles.formOptionHint}>
-                        {t("knowledgeBases.ocrDescription")}
-                      </span>
-                    </div>
-                    <Switch
-                      size="small"
-                      checked={ocrEnabledDraft}
-                      onChange={setOcrEnabledDraft}
-                    />
-                  </div>
-                </div>
-                {ocrEnabledDraft ? (
-                  <div className={styles.featureFields}>
-                    <Radio.Group
-                      className={styles.featureBackend}
-                      value={ocrBackend}
-                      onChange={(event) => {
-                        const backend = event.target.value as "onnx" | "remote";
-                        setOcrBackend(backend);
-                        setOcrModel(
-                          backend === "onnx" ? "rapidocr" : undefined,
-                        );
-                        setOcrProviderId(undefined);
-                      }}
-                    >
-                      <Radio value="remote">
-                        {t("knowledgeBases.ocrRemote")}
-                      </Radio>
-                    </Radio.Group>
-                    {ocrBackend === "onnx" ? (
-                      <div
-                        className={cx(
-                          styles.onnxModelItem,
-                          styles.onnxModelItemActive,
-                        )}
-                      >
-                        <div className={styles.onnxModelInfo}>
-                          <span className={styles.onnxModelName}>
-                            RapidOCR (ONNX)
-                          </span>
-                          <span className={styles.onnxModelMeta}>
-                            {t("knowledgeBases.ocrLocalHint")}
-                          </span>
-                        </div>
-                      </div>
-                    ) : (
-                      <>
-                        <Alert
-                          type="warning"
-                          showIcon
-                          message={t("knowledgeBases.ocrRemotePrivacy")}
-                        />
-                        <Select
-                          value={ocrProviderId}
-                          onChange={(id) => {
-                            setOcrProviderId(id);
-                            setOcrModel(undefined);
-                          }}
-                          placeholder={t("knowledgeBases.selectProvider")}
-                          options={ocrRemoteProviders.map((provider) => ({
-                            value: provider.provider_id,
-                            label: provider.provider_name,
-                          }))}
-                          notFoundContent={t("knowledgeBases.ocrNoProviders")}
-                        />
-                        <Select
-                          value={ocrModel}
-                          onChange={setOcrModel}
-                          placeholder={t("knowledgeBases.ocrSelectModel")}
-                          options={(
-                            ocrRemoteProviders.find(
-                              (provider) =>
-                                provider.provider_id === ocrProviderId,
-                            )?.models ?? []
-                          ).map((model) => ({
-                            value: model.id,
-                            label: model.name,
-                          }))}
-                          disabled={!ocrProviderId}
-                          notFoundContent={t("knowledgeBases.ocrNoModels")}
-                        />
-                      </>
-                    )}
-                  </div>
-                ) : null}
-              </div>
-              <div className={styles.ocrSettings}>
-                <div className={styles.formOptions}>
-                  <div className={styles.formOptionRow}>
-                    <div className={styles.formOptionCopy}>
-                      <span className={styles.switchLabel}>
-                        {t("knowledgeBases.rerankTitle")}
-                      </span>
-                      <span className={styles.formOptionHint}>
-                        {t("knowledgeBases.rerankDescription")}
-                      </span>
-                    </div>
-                    <Switch
-                      size="small"
-                      checked={rerankEnabledDraft}
-                      onChange={setRerankEnabledDraft}
-                    />
-                  </div>
-                </div>
-                {rerankEnabledDraft ? (
-                  <div className={styles.featureFields}>
-                    <Select
-                      value={rerankProviderId}
-                      onChange={(id) => {
-                        setRerankProviderId(id);
-                        setRerankModel(undefined);
-                      }}
-                      placeholder={t("knowledgeBases.selectProvider")}
-                      options={rerankProviders.map((provider) => ({
-                        value: provider.provider_id,
-                        label: provider.provider_name,
-                      }))}
-                      notFoundContent={t("knowledgeBases.rerankNoProviders")}
-                    />
-                    <Select
-                      value={rerankModel}
-                      onChange={setRerankModel}
-                      placeholder={t("knowledgeBases.rerankSelectModel")}
-                      options={(
-                        rerankProviders.find(
-                          (provider) =>
-                            provider.provider_id === rerankProviderId,
-                        )?.models ?? []
-                      ).map((model) => ({
-                        value: model.id,
-                        label: model.name,
-                      }))}
-                      disabled={!rerankProviderId}
-                    />
-                    <span className={styles.formOptionHint}>
-                      {t("knowledgeBases.rerankFallbackHint")}
-                    </span>
-                  </div>
-                ) : null}
-              </div>
-              <div className={styles.ocrSettings}>
-                <div className={styles.formOptions}>
-                  <div className={styles.formOptionRow}>
-                    <div className={styles.formOptionCopy}>
-                      <span className={styles.switchLabel}>
-                        {t("knowledgeBases.graphSettingsTitle")}
-                      </span>
-                      <span className={styles.formOptionHint}>
-                        {t("knowledgeBases.graphSettingsDescription")}
-                      </span>
-                    </div>
-                    <Switch
-                      size="small"
-                      checked={graphEnabledDraft}
-                      onChange={setGraphEnabledDraft}
-                    />
-                  </div>
-                </div>
-                {graphEnabledDraft ? (
-                  <div className={styles.featureFields}>
-                    <div className={styles.settingsFieldLabel}>
-                      {t("knowledgeBases.graphModelLabel")}
-                    </div>
-                    <Select
-                      value={graphProviderId}
-                      onChange={(id) => {
-                        setGraphProviderId(id);
-                        setGraphModel(undefined);
-                      }}
-                      placeholder={t("knowledgeBases.selectProvider")}
-                      options={graphProviders.map((provider) => ({
-                        value: provider.provider_id,
-                        label: provider.provider_name,
-                      }))}
-                      notFoundContent={t("knowledgeBases.graphNoProviders")}
-                    />
-                    <div className={styles.onnxModelList}>
-                      {(
-                        graphProviders.find(
-                          (provider) =>
-                            provider.provider_id === graphProviderId,
-                        )?.models ?? []
-                      ).map((model) => (
-                        <button
-                          key={model.id}
-                          type="button"
-                          className={cx(
-                            styles.onnxModelItem,
-                            graphModel === model.id &&
-                              styles.onnxModelItemActive,
-                          )}
-                          aria-pressed={graphModel === model.id}
-                          onClick={() => setGraphModel(model.id)}
-                        >
-                          <span className={styles.onnxModelName}>
-                            {model.name}
-                          </span>
-                        </button>
-                      ))}
-                      {graphProviderId &&
-                      (graphProviders.find(
-                        (provider) => provider.provider_id === graphProviderId,
-                      )?.models.length ?? 0) === 0 ? (
-                        <span className={styles.settingsHint}>
-                          {t("knowledgeBases.graphNoModels")}
-                        </span>
-                      ) : null}
-                    </div>
-                    <Alert
-                      type="warning"
-                      showIcon
-                      message={t("knowledgeBases.graphSettingsPrivacy")}
-                    />
-                  </div>
-                ) : null}
-              </div>
-              <div className={styles.ocrSettings}>
-                <div className={styles.formOptions}>
-                  <div className={styles.formOptionRow}>
-                    <div className={styles.formOptionCopy}>
-                      <span className={styles.switchLabel}>
-                        {t("knowledgeBases.advancedRetrievalTitle")}
-                      </span>
-                      <span className={styles.formOptionHint}>
-                        {t("knowledgeBases.advancedRetrievalDescription")}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-                <div className={styles.featureFields}>
-                  <div className={styles.settingsFieldLabel}>
-                    {t("knowledgeBases.advancedRetrievalModelLabel")}
-                  </div>
-                  <Select
-                    value={pageindexLlmProviderId}
-                    onChange={(id) => {
-                      setPageindexLlmProviderId(id);
-                      setPageindexLlmModel(undefined);
-                    }}
-                    placeholder={t("knowledgeBases.selectProvider")}
-                    options={graphProviders.map((provider) => ({
-                      value: provider.provider_id,
-                      label: provider.provider_name,
-                    }))}
-                    notFoundContent={t("knowledgeBases.graphNoProviders")}
-                    allowClear
-                  />
-                  <div className={styles.onnxModelList}>
-                    {(
-                      graphProviders.find(
-                        (provider) =>
-                          provider.provider_id === pageindexLlmProviderId,
-                      )?.models ?? []
-                    ).map((model) => (
-                      <button
-                        key={model.id}
-                        type="button"
-                        className={cx(
-                          styles.onnxModelItem,
-                          pageindexLlmModel === model.id &&
-                            styles.onnxModelItemActive,
-                        )}
-                        aria-pressed={pageindexLlmModel === model.id}
-                        onClick={() => setPageindexLlmModel(model.id)}
-                      >
-                        <span className={styles.onnxModelName}>
-                          {model.name}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                  <span className={styles.formOptionHint}>
-                    {t("knowledgeBases.advancedRetrievalFallbackHint")}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </Spin>
-        ) : null}
-      </Drawer>
+        onCapabilityChange={setCapability}
+      />
       <KnowledgeGraphModal
         open={graphOpen}
         kbId={selected?.id ?? null}
@@ -4454,30 +3454,6 @@ export default function KnowledgeBasesPage() {
         canBuild={Boolean(capability?.graph?.usable)}
         onClose={() => setGraphOpen(false)}
       />
-      <Modal
-        open={downloadProgressOpen}
-        title={t("models.localDownloadProgressTitle")}
-        onCancel={dismissDownloadProgressToBackground}
-        closable
-        maskClosable
-        destroyOnHidden={false}
-        // Above modal.confirm (zIndexPopupBase + CONTAINER_MAX_OFFSET = 2000)
-        // so this dialog is not covered while the confirm is closing.
-        zIndex={2100}
-        footer={
-          <Button onClick={dismissDownloadProgressToBackground}>
-            {t("models.localDownloadContinueBackground")}
-          </Button>
-        }
-      >
-        <div className={styles.downloadProgressLabel}>
-          {downloadProgressLabel || downloadProgressModel}
-        </div>
-        <Progress percent={downloadProgress} status="active" />
-        <span className={styles.settingsHint}>
-          {t("models.localDownloadBackgroundHint")}
-        </span>
-      </Modal>
     </PageShell>
   );
 }

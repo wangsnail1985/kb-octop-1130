@@ -9,11 +9,11 @@ from fastapi.testclient import TestClient
 
 from kb.config import AppConfig, DatabaseConfig
 from kb.db.services import build_services
-from kb.knowledge.gate import get_capability
-from kb.knowledge.graph_extract import get_graph_capability
-from kb.knowledge.ocr import get_ocr_capability
-from kb.knowledge.page_index import get_pageindex_llm_capability
-from kb.knowledge.rerank import get_rerank_capability
+from kb.knowledge.retrieval.gate import get_capability
+from kb.knowledge.graph.graph_extract import get_graph_capability
+from kb.knowledge.ingest.ocr import get_ocr_capability
+from kb.knowledge.retrieval.page_index import get_pageindex_llm_capability
+from kb.knowledge.retrieval.rerank import get_rerank_capability
 from kb.model_config import load_env_file, parse_env_text
 
 

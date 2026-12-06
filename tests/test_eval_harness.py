@@ -60,8 +60,8 @@ class TestEvalHarness:
         self, client: Any, actors: Any, fake_embedding: None
     ) -> None:
         from kb.db.services import get_services
-        from kb.knowledge.eval_metrics import parse_citations, score_case
-        from kb.knowledge.retrieve import retrieve_context
+        from kb.knowledge.evaluation.metrics import parse_citations, score_case
+        from kb.knowledge.retrieval.retrieve import retrieve_context
 
         document = CORPUS_DIR / "教师评优办法.md"
         kb_id = _create_base(client, actors.dept_admin_a1, "评测语料验证库")
@@ -108,7 +108,7 @@ class TestEvalHarness:
     def test_rejection_case_scores_when_nothing_is_cited(
         self, client: Any, actors: Any, fake_embedding: None
     ) -> None:
-        from kb.knowledge.eval_metrics import score_case
+        from kb.knowledge.evaluation.metrics import score_case
 
         case = {"id": "rej", "category": "reject", "query": "宿舍熄灯时间", "expect": [],
                 "answers": False}

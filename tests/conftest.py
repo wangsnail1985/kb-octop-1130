@@ -101,7 +101,7 @@ def fake_embedding(monkeypatch: pytest.MonkeyPatch) -> None:
     """Deterministic in-process embeddings so retrieval needs no network."""
     import hashlib
 
-    from kb.knowledge import embed as embed_module
+    from kb.knowledge.retrieval import embed as embed_module
 
     def fake_embed(services: Any, texts: list[str]) -> list[list[float]]:
         vectors = []
@@ -113,8 +113,8 @@ def fake_embedding(monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr(embed_module, "embed_knowledge_texts", fake_embed)
     # jobs/retrieve bind the symbol at import time; patch their bindings too.
-    from kb.knowledge import jobs as jobs_module
-    from kb.knowledge import retrieve as retrieve_module
+    from kb.knowledge.ingest import jobs as jobs_module
+    from kb.knowledge.retrieval import retrieve as retrieve_module
 
     monkeypatch.setattr(retrieve_module, "embed_knowledge_texts", fake_embed)
     monkeypatch.setattr(jobs_module, "embed_knowledge_texts", fake_embed)

@@ -5,7 +5,7 @@ Two layers, matching the review report's recommendation:
 - this script scores an in-repo JSONL set (``eval/campus_eval.jsonl``) through
   the real retrieval pipeline and prints recall@k / MRR / anchor hit / rejection;
 - public corpora (MIRACL-zh, T2Ranking, BEIR) are *converted* into the same
-  JSONL shape once, then scored here — see ``eval/README.md`` for the mapping.
+  JSONL shape once, then scored here — see ``docs/evaluation/README.md`` for the mapping.
 
 Usage::
 
@@ -122,8 +122,8 @@ def main() -> int:
     from kb.config import load_config
     from kb.db.services import build_services
     from kb.errors import KbError
-    from kb.knowledge.eval_metrics import aggregate, load_cases, score_case
-    from kb.knowledge.retrieve import retrieve_context
+    from kb.knowledge.evaluation.metrics import aggregate, load_cases, score_case
+    from kb.knowledge.retrieval.retrieve import retrieve_context
 
     cases = load_cases(str(args.eval))
     services = build_services(load_config())
@@ -148,7 +148,7 @@ def main() -> int:
                 k=args.k,
                 locale="zh",
             )
-            from kb.knowledge.eval_metrics import parse_citations
+            from kb.knowledge.evaluation.metrics import parse_citations
 
             results.append(score_case(case, parse_citations(text), k=args.k))
         return results

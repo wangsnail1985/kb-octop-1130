@@ -31,7 +31,7 @@ class _FakeResponse:
 
 def test_embedding_retries_a_dropped_connection(monkeypatch: pytest.MonkeyPatch) -> None:
     """A transient transport error is retried instead of failing the import."""
-    from kb.knowledge import embed as embed_module
+    from kb.knowledge.retrieval import embed as embed_module
 
     calls: list[int] = []
 
@@ -88,7 +88,7 @@ def test_embedding_retries_a_dropped_connection(monkeypatch: pytest.MonkeyPatch)
 
 def test_embedding_gives_up_after_the_retry_budget(monkeypatch: pytest.MonkeyPatch) -> None:
     """A persistent failure still surfaces instead of looping forever."""
-    from kb.knowledge import embed as embed_module
+    from kb.knowledge.retrieval import embed as embed_module
 
     calls: list[int] = []
 
@@ -123,9 +123,9 @@ def test_batch_index_embeds_every_document_in_one_call(
 ) -> None:
     """The batch path embeds all documents' chunks with a single provider call."""
     from kb.db.services import get_services
-    from kb.knowledge import embed as embed_module
-    from kb.knowledge import jobs as jobs_module
-    from kb.knowledge.jobs import index_documents_batch
+    from kb.knowledge.retrieval import embed as embed_module
+    from kb.knowledge.ingest import jobs as jobs_module
+    from kb.knowledge.ingest.jobs import index_documents_batch
 
     services = get_services()
     provider = services.provider_repo.upsert(

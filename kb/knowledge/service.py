@@ -12,23 +12,23 @@ from typing import Any, cast
 from kb.config import DEFAULT_MAX_UPLOAD_MB, upload_mb_to_bytes
 from kb.db.repos.knowledge import KnowledgeBaseRow, KnowledgeDocumentRow
 from kb.errors import ErrorCode, KbError
-from kb.knowledge.blobs import KnowledgeBlobs
-from kb.knowledge.gate import assert_knowledge_usable
-from kb.knowledge.graph import (
+from kb.knowledge.storage.blobs import KnowledgeBlobs
+from kb.knowledge.retrieval.gate import assert_knowledge_usable
+from kb.knowledge.graph.graph import (
     entity_view,
     graph_stats,
     graph_view,
     open_knowledge_graph,
 )
-from kb.knowledge.graph_extract import get_graph_capability
-from kb.knowledge.ocr import (
+from kb.knowledge.graph.graph_extract import get_graph_capability
+from kb.knowledge.ingest.ocr import (
     OCR_IMAGE_SUFFIXES,
     load_ocr_config,
     optional_ocr_extractor,
 )
-from kb.knowledge.parse import parse_document
-from kb.knowledge.plane import open_knowledge_index, open_page_index, postgres_database
-from kb.knowledge.relpath import normalize_kb_path, path_basename, path_parent
+from kb.knowledge.ingest.parse import parse_document
+from kb.knowledge.retrieval.backend import open_knowledge_index, open_page_index, postgres_database
+from kb.knowledge.storage.relpath import normalize_kb_path, path_basename, path_parent
 
 logger = logging.getLogger(__name__)
 
@@ -241,7 +241,7 @@ class KnowledgeService:
         self, kb_id: str, doc_id: str, *, actor_user_id: int, is_admin: bool = False
     ) -> dict[str, object]:
         """Return the indexed slices actually stored for one document."""
-        from kb.knowledge.plane import open_knowledge_index
+        from kb.knowledge.retrieval.backend import open_knowledge_index
 
         self.get_readable_base(kb_id, actor_user_id=actor_user_id, is_admin=is_admin)
         document = self._repo.get_document(doc_id)
@@ -797,8 +797,8 @@ class KnowledgeService:
         self.require_owner(kb_id, actor_user_id=actor_user_id, is_admin=is_admin)
         database = postgres_database(self._services)
         if database is not None:
-            from kb.knowledge.page_index import PgPageIndex
-            from kb.knowledge.pg_index import PgVectorKnowledgeIndex
+            from kb.knowledge.retrieval.page_index import PgPageIndex
+            from kb.knowledge.retrieval.pg_vector_index import PgVectorKnowledgeIndex
 
             PgVectorKnowledgeIndex(kb_id, database).delete_kb()
             PgPageIndex(kb_id, database).delete_kb()

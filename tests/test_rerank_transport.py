@@ -7,7 +7,7 @@ from typing import Any
 import httpx
 import pytest
 
-from kb.knowledge import rerank as rerank_module
+from kb.knowledge.retrieval import rerank as rerank_module
 
 
 class _FakeResponse:

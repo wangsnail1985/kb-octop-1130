@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 from kb.db.pool import DatabasePool
 from kb.db.repos._base import DbRow, bool_int, map_rows, now_ts, partial_updates
-from kb.knowledge.relpath import (
+from kb.knowledge.storage.relpath import (
     ancestor_dirs,
     normalize_kb_path,
     path_basename,

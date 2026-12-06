@@ -12,7 +12,7 @@ from typing import Any
 import pytest
 
 from kb.config import AppConfig, DatabaseConfig
-from kb.knowledge.index import Hit
+from kb.knowledge.retrieval.vector_index import Hit
 
 
 class _StubIndex:
@@ -81,7 +81,7 @@ def _hit(score: float) -> Hit:
 
 @pytest.fixture()
 def patched(monkeypatch: pytest.MonkeyPatch):
-    from kb.knowledge import retrieve as retrieve_module
+    from kb.knowledge.retrieval import retrieve as retrieve_module
 
     def install(hits: list[Hit], min_similarity: float, min_hit: float = 0.0) -> Any:
         services = _services(hits, min_similarity, min_hit)
@@ -106,7 +106,7 @@ def patched(monkeypatch: pytest.MonkeyPatch):
 
 class TestSimilarityFloor:
     def test_unanswerable_query_returns_empty(self, patched: Any) -> None:
-        from kb.knowledge.retrieve import _retrieve_context_sync
+        from kb.knowledge.retrieval.retrieve import _retrieve_context_sync
 
         services = patched([_hit(0.42), _hit(0.38)], 0.58)
         text = _retrieve_context_sync(
@@ -124,7 +124,7 @@ class TestSimilarityFloor:
         assert text == ""
 
     def test_hit_above_floor_is_returned(self, patched: Any) -> None:
-        from kb.knowledge.retrieve import _retrieve_context_sync
+        from kb.knowledge.retrieval.retrieve import _retrieve_context_sync
 
         services = patched([_hit(0.81)], 0.58)
         text = _retrieve_context_sync(
@@ -144,7 +144,7 @@ class TestSimilarityFloor:
         assert "<!--octop-kb-citations:" in text
 
     def test_floor_zero_keeps_weak_hits(self, patched: Any) -> None:
-        from kb.knowledge.retrieve import _retrieve_context_sync
+        from kb.knowledge.retrieval.retrieve import _retrieve_context_sync
 
         services = patched([_hit(0.10)], 0.0)
         text = _retrieve_context_sync(
@@ -163,7 +163,7 @@ class TestSimilarityFloor:
 
     def test_second_topic_survives_soft_floor(self, patched: Any) -> None:
         """A multi-topic question keeps the weaker second-topic hit."""
-        from kb.knowledge.retrieve import _retrieve_context_sync
+        from kb.knowledge.retrieval.retrieve import _retrieve_context_sync
 
         first = _hit(0.72)
         second = Hit(
@@ -197,7 +197,7 @@ class TestSimilarityFloor:
 
     def test_weak_hit_dropped_when_base_covers(self, patched: Any) -> None:
         """Once the base clears the gate, hits under the soft floor still go."""
-        from kb.knowledge.retrieve import _retrieve_context_sync
+        from kb.knowledge.retrieval.retrieve import _retrieve_context_sync
 
         weak = Hit(
             chunk_id="D2:0", doc_id="D2", ordinal=0,

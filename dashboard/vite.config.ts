@@ -4,7 +4,6 @@ import react from "@vitejs/plugin-react";
 import svgr from "vite-plugin-svgr";
 import path from "path";
 
-import { monacoSameOrigin } from "./vite/monaco.ts";
 import { suppressViteDisconnectReload } from "./vite/suppress-disconnect-reload.ts";
 
 // serialize-javascript@7 (pulled in by vite-plugin-pwa → @rollup/plugin-terser)
@@ -90,9 +89,7 @@ export default defineConfig(({ mode }) => {
               // production with "Cannot access 'FastColor' before initialization".
               if (id.includes("rc-")) return "vendor-antd";
               if (id.includes("/antd/")) return "vendor-antd";
-              if (id.includes("antd-style")) return "vendor-antd";
               if (id.includes("@ant-design")) return "vendor-antd";
-              if (id.includes("@xterm")) return "vendor-xterm";
               // mermaid + deps are dynamically imported — skip manualChunks so
               // Vite generates async chunks automatically.
               if (
@@ -118,11 +115,7 @@ export default defineConfig(({ mode }) => {
               )
                 return undefined;
               if (id.includes("lucide-react")) return "vendor-icons";
-              if (
-                id.includes("i18next") ||
-                id.includes("ahooks") ||
-                id.includes("jszip")
-              )
+              if (id.includes("i18next") || id.includes("jszip"))
                 return "vendor-utils";
             }
           },
@@ -132,23 +125,12 @@ export default defineConfig(({ mode }) => {
     esbuild: {
       drop: isProd ? ["debugger"] : [],
       pure: isProd ? ["console.log", "console.debug", "console.info"] : [],
-      // Disable identifier mangling to work around @xterm/xterm@6.0.0 crash in
-      // production builds: the lib ships as pre-minified ESM with a closure
-      // inside `InputHandler.requestMode` that breaks when esbuild renames
-      // the outer parameter `i` during re-minification. See
-      // https://github.com/xtermjs/xterm.js/issues/5800 — first DCS/CSI mode
-      // query from tools like vim / htop / less / opencode triggers
-      // "Uncaught ReferenceError: i is not defined" and all further input
-      // is dropped. Identifier mangling saves very little vs whitespace /
-      // dead-code removal, which remain on.
-      minifyIdentifiers: false,
     },
     define: {
       BASE_URL: JSON.stringify(apiBaseUrl),
       MOBILE: false,
     },
     plugins: [
-      monacoSameOrigin(__dirname),
       suppressViteDisconnectReload(),
       react(),
       svgr(),
@@ -203,11 +185,6 @@ export default defineConfig(({ mode }) => {
           ws: true,
         },
       },
-    },
-    optimizeDeps: {
-      // TokenUsage lazy-loads recharts; without pre-bundling the first request
-      // often 504s while Vite optimizes on demand.
-      include: ["recharts"],
     },
   };
 });
