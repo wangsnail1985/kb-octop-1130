@@ -134,6 +134,7 @@ else/                       暂存区：暂时无法归类的文件
 |---|---|
 | [`docs/guides/使用说明.md`](docs/guides/使用说明.md) | 快速开始、角色与权限、模型配置、MCP 接入、Mock 数据、检索评测 |
 | [`docs/architecture/代码结构说明.md`](docs/architecture/代码结构说明.md) | 模块划分、数据模型、关键流程、待完善项 |
+| [`docs/architecture/校级知识库优化报告.md`](docs/architecture/校级知识库优化报告.md) | **性能实测与优化方案**（含真实索引基准、堵点排序、P0–P2 路线） |
 | [`docs/需求文档.md`](docs/需求文档.md) | 功能/非功能需求与未完成部分 |
 | [`docs/evaluation/README.md`](docs/evaluation/README.md) | 两层评测体系与公开集接入方式 |
 | [`docs/evaluation/BASELINE.md`](docs/evaluation/BASELINE.md) | 业务层基线（修复前后对比 + 泛化验证） |
